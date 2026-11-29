@@ -17,3 +17,8 @@ links: []
 repository:
   url: "https://github.com/TheAxeC/ordo"
   visibility: public
+code_availability:
+  status: deposited
+  url: "https://github.com/TheAxeC/ordo"
+reproduced:
+  status: none
