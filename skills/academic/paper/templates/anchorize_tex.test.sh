@@ -1,5 +1,5 @@
 #!/bin/sh
-# Offline proof of anchorize_tex.py on scratch .tex files: a .tex of three paragraphs gives three blocks and is left byte-identical, a table with a blank line inside is one block, the paragraphs inside a document environment are separate blocks, and the manifest's blocks and the separators between them hold the whole file. Each case is kept because a wrong block span lets a patch overwrite text outside the block it names. Prints a last line starting PASS: and exits 0, or prints a line starting FAIL: and exits 1.
+# Offline proof of anchorize_tex.py on scratch .tex files: a .tex of three paragraphs gives three blocks and is left byte-identical, a table with a blank line inside is one block, the paragraphs inside a document environment are separate blocks, and the manifest's blocks and the separators between them hold the whole file. --find prints the blocks that hold a text in the manifest's order and writes no manifest, prints nothing for a text the file does not hold, finds a text wrapped across a line end but none across a blank line, matches a backslash and a quote as written, finds a text inside an environment and in a comment line and prints a block twice that holds the text twice; a blank text and --find with --print-blocks are usage errors with exit 2. Each case is kept because a wrong block span lets a patch overwrite text outside the block it names, and a wrong place found by --find lets an edit land outside its place or refuses a right one. Prints a last line starting PASS: and exits 0, or prints a line starting FAIL: and exits 1.
 set -u
 
 here=$(cd "$(dirname "$0")" && pwd)
@@ -101,6 +101,71 @@ for name, text in (("a1.tex", paragraphs), ("a2.tex", table), ("a3.tex", documen
     check("A4 the characters in blocks " + name, manifest["chars_in_blocks"] == sum(block["n_chars"] for block in manifest["blocks"]) and manifest["n_chars"] == len(text), repr(manifest))
     check("A4 the file's hash " + name, manifest["base_sha256"] == hashlib.sha256(text.encode("utf-8")).hexdigest())
 
+
+def find(path, *options):
+    """(exit status, standard output, standard error) of anchorize_tex.py <path> with options."""
+    done = subprocess.run([sys.executable, "-B", script, path, *options], capture_output=True, text=True)
+    return done.returncode, done.stdout, done.stderr
+
+
+# F1: --find 'Author Name' on a copy of the skill's article template prints the two blocks that hold it, and leaves a manifest written before as it was.
+with open(os.path.join(os.path.dirname(script), "latex_article_template.tex"), encoding="utf-8") as handle:
+    template = handle.read()
+template_path = write("f1.tex", template)
+subprocess.run([sys.executable, "-B", script, template_path], capture_output=True, text=True)
+manifest_before = read(template_path + ".block-manifest.json")
+status, stdout, stderr = find(template_path, "--find", "Author Name")
+check("F1 exit status", status == 0, repr(stderr))
+check("F1 the blocks", stdout == "B0008\nB0012\n", repr(stdout))
+check("F1 the manifest is unchanged", read(template_path + ".block-manifest.json") == manifest_before)
+fresh = write("f1-fresh.tex", template)
+find(fresh, "--find", "Author Name")
+check("F1 no manifest is written", not os.path.exists(fresh + ".block-manifest.json"))
+
+# F2: a text the file does not hold prints nothing and exits 0.
+blocks = write("f2.tex", "First paragraph.\n\nSecond paragraph.\n")
+status, stdout, stderr = find(blocks, "--find", "Third paragraph")
+check("F2 exit status and output", status == 0 and stdout == "", repr((status, stdout, stderr)))
+
+# F3: a text wrapped across a line end is found.
+wrapped = write("f3.tex", "Intro.\n\nJ. Doe, Example\nUniversity, Example City.\n")
+status, stdout, stderr = find(wrapped, "--find", "Example University")
+check("F3 the wrapped text", status == 0 and stdout == "B0002\n", repr((status, stdout, stderr)))
+
+# F4: no text is found across a blank line.
+split = write("f4.tex", "J. Doe, Example\n\nUniversity, Example City.\n")
+status, stdout, stderr = find(split, "--find", "Example University")
+check("F4 nothing across a blank line", status == 0 and stdout == "", repr((status, stdout, stderr)))
+
+# F5: a backslash and a quote are matched as written.
+accent = write("f5.tex", "Intro.\n\nJ. Doe, Universit\\'e de Exemple.\n")
+status, stdout, stderr = find(accent, "--find", "Universit\\'e")
+check("F5 a backslash", status == 0 and stdout == "B0002\n", repr((status, stdout, stderr)))
+
+# F6: a text holding a single quote, passed as one argument.
+quote = write("f6.tex", "Intro.\n\nA. O'Brien, Example Institute.\n")
+status, stdout, stderr = find(quote, "--find", "O'Brien")
+check("F6 a single quote", status == 0 and stdout == "B0002\n", repr((status, stdout, stderr)))
+
+# F7: a text inside an environment, and a text in a % comment line.
+environment = write("f7.tex", "Intro.\n\n\\begin{table}\nExample cell.\n\nOther cell.\n\\end{table}\n\n% Contact: J. Doe\nClosing paragraph.\n")
+status, stdout, stderr = find(environment, "--find", "Other cell")
+check("F7 inside an environment", status == 0 and stdout == "B0002\n", repr((status, stdout, stderr)))
+status, stdout, stderr = find(environment, "--find", "Contact: J. Doe")
+check("F7 in a comment line", status == 0 and stdout == "B0003\n", repr((status, stdout, stderr)))
+
+# F8: a text a block holds twice gives the block's id on two lines.
+twice = write("f8.tex", "Intro.\n\nExample University and Example University.\n")
+status, stdout, stderr = find(twice, "--find", "Example University")
+check("F8 two lines", status == 0 and stdout == "B0002\nB0002\n", repr((status, stdout, stderr)))
+
+# F10: an empty or blank text, and --find with --print-blocks, are usage errors.
+for label, options, reason in (("an empty text", ("--find", ""), "--find needs a text that is not blank"),
+                               ("a blank text", ("--find", "   "), "--find needs a text that is not blank"),
+                               ("--print-blocks", ("--find", "Intro", "--print-blocks"), "--find is not allowed with --print-blocks")):
+    status, stdout, stderr = find(twice, *options)
+    check("F10 " + label, status == 2 and reason in stderr and stdout == "", repr((status, stdout, stderr)))
+
 for failure in failures:
     print(failure)
 sys.exit(1 if failures else 0)
@@ -114,4 +179,4 @@ if [ "$status" -ne 0 ]; then
     exit 1
 fi
 
-echo "PASS: anchorize_tex.py leaves the .tex byte-identical, makes one block of a paragraph run and of an environment with a blank line inside, makes separate blocks of the paragraphs inside a document environment, and writes a manifest whose blocks and separators hold the whole file"
+echo "PASS: anchorize_tex.py leaves the .tex byte-identical, makes one block of a paragraph run and of an environment with a blank line inside, makes separate blocks of the paragraphs inside a document environment, writes a manifest whose blocks and separators hold the whole file, and with --find prints each place a block holds a text, wrapped or not, writing nothing"

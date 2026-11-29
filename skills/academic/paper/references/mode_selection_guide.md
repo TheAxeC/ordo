@@ -25,6 +25,7 @@ User Input ->
 |       +-- No ---------------------------> full mode (Phase 0 will conduct an interview)
 |
 +-- Have an existing paper to revise? -----------------------> revision mode
++-- Have [GAP: ...] answers or a stated change (an author, an affiliation)? --> edit mode (`paper`'s addition)
 +-- Have reviewer comments to handle?
 |   +-- Comments only, no response written yet -----------> revision-coach mode
 |   +-- Comments + an existing rebuttal/response draft ---> rebuttal-audit mode
@@ -249,6 +250,22 @@ User Input ->
 
 ---
 
+### edit mode: Gap Answers and Stated Changes (`paper`'s addition)
+
+**Applicable Scenarios**:
+- The manuscript holds `[GAP: ...]` markers, and the authors have the answers
+- A small stated change: an author, an affiliation, a funding line or an email
+
+**Not Applicable When**:
+- A change of a claim, a result number or what a citation supports (-> revision mode)
+- Referee comments or a `/writing` report to answer (-> revision mode)
+
+**Expected Output**: the changed files by patch, a word-level diff of each in the final message, and the PDF of the compile
+**Expected Duration**: Short
+**Agents Used**: the draft writer, and the citation compliance agent when an answer or a new text adds a cite command
+
+---
+
 ## Common Misselection Scenarios
 
 | User Says | Easily Misselected | Correct Choice | Reason |
@@ -260,6 +277,7 @@ User Input ->
 | "Help me search for literature" | lit-review | First confirm: Is it a literature review for a paper or a research investigation? | None |
 | "I want to plan my paper step by step" | outline-only | plan mode | Needs interactive guidance |
 | "The paper format is wrong" | revision | citation-check or format-convert | May only need format correction |
+| "Fill in the gaps" / "Change the affiliation" (`paper`'s addition) | revision | edit mode | The items are stated, and no reviewer reads them |
 
 ---
 
@@ -278,6 +296,7 @@ User Input ->
 | Reviewer comments (no response yet) | Parse + roadmap + reply skeleton | revision-coach mode |
 | Reviewer comments + a written rebuttal draft | QA the draft before sending | rebuttal-audit mode |
 | Reviewer comments + a revision already made | The response letter | response-letter mode (`paper`'s addition) |
+| Completed paper + answers to its gaps or a stated change | The gaps filled, the change made | edit mode (`paper`'s addition) |
 | Drafted paper + target venue | AI-usage disclosure statement | disclosure mode |
 
 ---
@@ -332,4 +351,6 @@ Before conversion, ALL of the following must be true:
 "did I miss any reviewer comment"       -> rebuttal-audit
 "AI disclosure for Nature"              -> disclosure
 "generate an AI usage statement"        -> disclosure
+"fill in the gaps of my manuscript"     -> edit (`paper`'s addition)
+"change an author's affiliation"        -> edit (`paper`'s addition)
 ```

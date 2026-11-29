@@ -3,8 +3,8 @@ r"""Apply a block patch to a LaTeX manuscript, fail-closed.
 
 Usage:
 
-    apply_tex_patch.py <base> <patch> --output <output> [--manifest <manifest>] [--acknowledge-structural]
-    apply_tex_patch.py <base> <patch> --check-only [--manifest <manifest>] [--acknowledge-structural]
+    apply_tex_patch.py <base> <patch> --output <output> [--manifest <manifest>] [--allowed-blocks <file>] [--acknowledge-structural]
+    apply_tex_patch.py <base> <patch> --check-only [--manifest <manifest>] [--allowed-blocks <file>] [--acknowledge-structural]
 
 The script applies the operations of a patch to the blocks that anchorize_tex.py recorded in the manifest of <base>. A block no operation names cannot be silently rewritten, because no generation pass runs over it. That property belongs to this script and not to the model, and it does not make the edits themselves better. Structural rewrites are not protected by it: they are flagged and refused unless acknowledged. Validation is complete before a byte is written, and the base file is never modified.
 
@@ -31,11 +31,14 @@ Patch document, JSON:
 - base_file is not read. base_sha256, when the patch has it, must equal the manifest's. round is copied to the apply report.
 - A block takes at most one op. An op's old_hash must equal the manifest's hash of its block, and the manifest must describe <base> as it is on disk.
 
+The file of allowed blocks, given with --allowed-blocks, holds one line per block: the block id, then one or more op kinds, separated by spaces, such as "B0012 replace_block" or "B0031 replace_block insert_after". A blank line is skipped. With it, an op on a block the file does not name, and an op of a kind its block's line does not name, are validation problems, with --check-only too.
+
 Reads:
 
 - <base>, as UTF-8.
 - The manifest anchorize_tex.py wrote, <base>.block-manifest.json unless --manifest names another.
 - <patch>, a JSON document.
+- With --allowed-blocks, the file of allowed blocks.
 
 Writes: with --output, the patched text to <output>, and the apply report to <output>.apply-report.json. With --check-only nothing is written, and --output is ignored. The base is never written.
 
@@ -45,20 +48,21 @@ When the patch is not applied, the script prints {"result": "rejected", "kind": 
 
 - stale-manifest, when the manifest does not describe <base> as it is on disk. The check stops the validation at once.
 - schema, when the patch's ops are missing or empty. The check stops the validation at once, and the problems found before it are listed with it.
-- validation, for every other problem of the patch: a schema that is not tex_revision_patch/1, a base_sha256 that differs from the manifest's, an unknown kind, a block_id the manifest does not hold, a block addressed twice, an old_hash that is not the manifest's, a block whose text in <base> is not the text the manifest hashes, no roadmap item, and a missing or blank new_text. All the problems found are listed, and none of the ops is applied.
-- structural, when the patch touches more than 0.6 of the blocks, changes the number of \section, \subsection and \subsubsection headings (starred or not), or rewrites the kind or the title of one. --acknowledge-structural applies the patch anyway and keeps the flags in the apply report.
+- validation, for every other problem of the patch: a schema that is not tex_revision_patch/1, a base_sha256 that differs from the manifest's, an unknown kind, a block_id the manifest does not hold, a block addressed twice, an old_hash that is not the manifest's, a block whose text in <base> is not the text the manifest hashes, no roadmap item, a missing or blank new_text, and, with --allowed-blocks, an op on a block the file does not name or of a kind its block's line does not name. All the problems found are listed, and none of the ops is applied.
+- structural, when the patch changes the number of \section, \subsection and \subsubsection headings (starred or not), rewrites the kind or the title of one, or, without --allowed-blocks, touches more than 0.6 of the blocks. A file of allowed blocks already confines the patch to the blocks it names, so a patch applied with it is not measured by that ratio. --acknowledge-structural applies the patch anyway and keeps the flags in the apply report.
 - output, when --output is the base file.
 - self-check, when a block no op names is not in the written output, or when the output is not the one the ops rebuild. The output is removed then.
 
 Errors, each printed on standard error:
 
 - argparse's usage message and "apply_tex_patch.py: error: ...", for a missing <base> or <patch>, an unknown option, and "--output is required unless --check-only is used". The last one is printed after the patch has passed validation.
+- The same usage message and "apply_tex_patch.py: error: --allowed-blocks <file>: ...", for a file of allowed blocks that cannot be read, and, naming the line, for a line that is not a block id followed by one or more op kinds, an unknown op kind, a block already named on an earlier line, and a block id the manifest does not hold. It is printed before the patch is validated.
 - A Python traceback, for any other failure, such as a base, a manifest or a patch that cannot be read, is not valid UTF-8 or is not valid JSON, or an output that cannot be written.
 
 Exit status:
 
 - 0 when the patch was applied or checked, or --help was printed.
-- 2 for a validation rejection (kinds stale-manifest, schema, validation and output) and for argparse's usage error. The base is untouched.
+- 2 for a validation rejection (kinds stale-manifest, schema, validation and output) and for argparse's usage error, a file of allowed blocks that is malformed or cannot be read among them. The base is untouched.
 - 3 for a structural flag that was not acknowledged. Rerun with --acknowledge-structural if the structural change is intended.
 - 4 for a self-check failure, which is a defect of this script.
 - 1 for a traceback.
@@ -87,7 +91,8 @@ def fail(code: int, kind: str, problems: list[str]) -> None:
     sys.exit(code)
 
 
-def validate(base: str, manifest: dict, patch: dict) -> list[dict]:
+def validate(base: str, manifest: dict, patch: dict,
+             allowed: dict[str, set[str]] | None = None) -> list[dict]:
     problems: list[str] = []
     if patch.get("schema") != SCHEMA:
         problems.append(f"schema must be {SCHEMA!r}, got {patch.get('schema')!r}")
@@ -118,6 +123,13 @@ def validate(base: str, manifest: dict, patch: dict) -> list[dict]:
             continue
         if bid not in by_id:
             problems.append(f"{tag}: block_id {bid!r} is not in the manifest")
+            continue
+        if allowed is not None and bid not in allowed:
+            problems.append(f"{tag}: block {bid} is not named in the file of allowed blocks")
+            continue
+        if allowed is not None and kind not in allowed[bid]:
+            problems.append(f"{tag}: kind {kind} is not allowed on block {bid}; the file of "
+                            f"allowed blocks allows {' '.join(sorted(allowed[bid]))}")
             continue
         if bid in seen_blocks:
             problems.append(
@@ -169,16 +181,18 @@ def apply_ops(base: str, resolved: list[dict]) -> str:
     return out
 
 
-def structural_flags(base: str, out: str, resolved: list[dict], n_blocks: int) -> list[str]:
+def structural_flags(base: str, out: str, resolved: list[dict], n_blocks: int,
+                     confined: bool) -> list[str]:
     """What makes a patch structural: it rewrites or removes a heading, it changes the section
     count, or it touches so many blocks that it is a rewrite in patch clothing. The measure is the
-    fraction of BLOCKS touched, which is what the blast-radius guarantee is about. How much a
+    fraction of BLOCKS touched, which is what the blast-radius guarantee is about, and a patch
+    confined by a file of allowed blocks is not measured by it. How much a
     touched block grows is reported (char_churn_ratio, net_growth_chars) but does not gate: a
     section that triples because a referee asked for a table that did not exist is not a
     restructure."""
     flags = []
     ratio = len(resolved) / max(n_blocks, 1)
-    if ratio > BLOCK_RATIO_LIMIT:
+    if not confined and ratio > BLOCK_RATIO_LIMIT:
         flags.append(f"block_touched_ratio {ratio:.3f} ({len(resolved)} of {n_blocks} blocks) "
                      f"exceeds {BLOCK_RATIO_LIMIT}")
     before, after = SECTION_RE.findall(base), SECTION_RE.findall(out)
@@ -207,6 +221,35 @@ def self_check(base: str, written: str, resolved: list[dict], manifest: dict) ->
     return problems
 
 
+def read_allowed(ap: argparse.ArgumentParser, path: str, manifest: dict) -> dict[str, set[str]]:
+    """The file of allowed blocks as {block id: allowed kinds}; a usage error for a bad file."""
+    try:
+        text = Path(path).read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError) as error:
+        ap.error(f"--allowed-blocks {path}: the file cannot be read: {error}")
+    known = {b["block_id"] for b in manifest["blocks"]}
+    allowed: dict[str, set[str]] = {}
+    named_on: dict[str, int] = {}
+    for number, line in enumerate(text.splitlines(), start=1):
+        fields = line.split()
+        if not fields:
+            continue
+        where = f"--allowed-blocks {path}: line {number}"
+        if len(fields) < 2:
+            ap.error(f"{where}: {line!r} is not a block id followed by one or more op kinds")
+        bid, kinds = fields[0], set(fields[1:])
+        unknown = sorted(kinds - KINDS)
+        if unknown:
+            ap.error(f"{where}: unknown op kind {unknown[0]!r}; the kinds are {sorted(KINDS)}")
+        if bid in named_on:
+            ap.error(f"{where}: block {bid} is already named on line {named_on[bid]}")
+        if bid not in known:
+            ap.error(f"{where}: block {bid} is not in the manifest")
+        named_on[bid] = number
+        allowed[bid] = kinds
+    return allowed
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -215,6 +258,8 @@ def main() -> None:
     ap.add_argument("--manifest", help="default: <base>.block-manifest.json")
     ap.add_argument("--output")
     ap.add_argument("--check-only", action="store_true")
+    ap.add_argument("--allowed-blocks", metavar="FILE",
+                    help="the blocks the patch may touch, each with the op kinds allowed on it")
     ap.add_argument("--acknowledge-structural", action="store_true",
                     help="proceed despite structural flags; a deliberate decision, never a default")
     args = ap.parse_args()
@@ -225,9 +270,13 @@ def main() -> None:
     manifest = json.loads(man_path.read_text(encoding="utf-8"))
     patch = json.loads(Path(args.patch).read_text(encoding="utf-8"))
 
-    resolved = validate(base, manifest, patch)
+    allowed = None
+    if args.allowed_blocks is not None:
+        allowed = read_allowed(ap, args.allowed_blocks, manifest)
+
+    resolved = validate(base, manifest, patch, allowed)
     out = apply_ops(base, resolved)
-    flags = structural_flags(base, out, resolved, manifest["n_blocks"])
+    flags = structural_flags(base, out, resolved, manifest["n_blocks"], allowed is not None)
     if flags and not args.acknowledge_structural:
         fail(3, "structural", flags + [
             "Narrow the patch, or rerun with --acknowledge-structural if the structural change is "

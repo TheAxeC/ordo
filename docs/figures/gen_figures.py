@@ -45,8 +45,8 @@ Writes these figures, each at its path under docs/figures/:
   academic/paper/outline-only.svg, academic/paper/abstract-only.svg,
   academic/paper/citation-check.svg, academic/paper/disclosure.svg, academic/paper/plan.svg,
   academic/paper/format-convert.svg, academic/paper/revision-coach.svg,
-  academic/paper/rebuttal-audit.svg, academic/paper/response-letter.svg: one figure per mode of
-  the paper skill.
+  academic/paper/rebuttal-audit.svg, academic/paper/response-letter.svg,
+  academic/paper/edit.svg: one figure per mode of the paper skill.
 - academic/paper/lifecycle.svg: the path of a manuscript through the modes of the paper skill,
   from a plan to resubmission: full mode and revision mode each hold the parts one run does,
   each part with the mode or call that runs it alone.
@@ -639,6 +639,41 @@ def paper_response_letter_graph() -> Graph:
     return graph(nodes, (Edge("W", "P"), Edge("P", "X")))
 
 
+def paper_edit_graph() -> Graph:
+    nodes = (
+        Node(
+            "F",
+            "Script: each item's blocks found in the main .tex, its inputs and cover-letter.tex",
+            "script",
+        ),
+        Node("W", "Draft writer: one replace_block op per block a gap or a change reaches"),
+        Node("A", "Script: each patch applied, only on the blocks found", "script"),
+        Node("SQ", SESSION_STOP, "stop"),
+        Node(
+            "C",
+            "Citation compliance, a fresh agent: the claims of the ops that add a cite command",
+            "maybe",
+        ),
+        Node("SS", STYLE_STOP, "stop"),
+        Node("SC", "A claim the run cannot support", "stop"),
+        Node("CF", "Script: the reference checks, the compile, one fix in the changed blocks", "script"),
+        Node("X", "A word-level diff of each file, each refused item named"),
+    )
+    edges = (
+        Edge("F", "W"),
+        Edge("W", "A", "a claim-changing item refused, not routed"),
+        Edge("A", "SQ", "an op adds a cite command"),
+        Edge("SQ", "C"),
+        Edge("C", "SS", STYLE_EDGE),
+        Edge("SS", "C", STYLE_BACK, "back"),
+        Edge("C", "SC", CLAIM_NOT_HELD),
+        Edge("C", "CF"),
+        Edge("A", "CF"),
+        Edge("CF", "X"),
+    )
+    return graph(nodes, edges)
+
+
 PAPER_MODES = (
     ("full", paper_full_graph),
     ("revision", paper_revision_graph),
@@ -652,6 +687,7 @@ PAPER_MODES = (
     ("revision-coach", paper_revision_coach_graph),
     ("rebuttal-audit", paper_rebuttal_audit_graph),
     ("response-letter", paper_response_letter_graph),
+    ("edit", paper_edit_graph),
 )
 
 
@@ -690,6 +726,12 @@ def paper_lifecycle() -> str:
         columns=3,
         node_width=218,
     )
+    edit = Lane(
+        "/paper edit",
+        parts(
+            "Gaps answered and stated changes made, such as an author: before you submit or after"
+        ),
+    )
     submit = Lane(
         "You submit: /submit",
         parts(
@@ -724,7 +766,7 @@ def paper_lifecycle() -> str:
         node_width=330,
     )
     rows = (
-        Row("FROM A PLAN TO A SUBMITTED MANUSCRIPT", (plan, full, submit)),
+        Row("FROM A PLAN TO A SUBMITTED MANUSCRIPT", (plan, full, edit, submit)),
         Row("WHEN THE JOURNAL'S COMMENTS COME BACK", (revision, resubmit)),
         Row("DOCUMENTS THAT ARE NOT SUBMITTED", (internal,), arrows=False),
     )
@@ -807,8 +849,10 @@ def paper_run_folder() -> str:
         "refs.bib and figures/ stand in the manuscript's folder. The other modes run a part of "
         "this flow: outline-only ends at outline.md, lit-review at review.md and refs.bib, "
         "abstract-only, citation-check and format-convert start one agent on a manuscript given, "
-        "and revision runs the peer reviewer, the draft writer and the citation compliance "
-        "agent on the comments, leaving items.md, revision-log.md and review-2.md."
+        "revision runs the peer reviewer, the draft writer and the citation compliance "
+        "agent on the comments, leaving items.md, revision-log.md and review-2.md, and edit "
+        "runs the draft writer on the items of an edits file, and the citation compliance agent "
+        "only for an op that adds a cite command, leaving before/ and the diffs in final.md."
     )
     label = flow_label("The files of a full run of the paper skill, from agent to agent", panels)
     return compose(

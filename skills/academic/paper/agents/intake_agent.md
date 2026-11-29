@@ -258,6 +258,7 @@ This step is `paper`'s addition to academic-paper's interview. It asks the rows 
 - The row Internal only is shown at the confirmation with its value. A value "yes" is shown as "the manuscript is marked internal only and may present a negative result". It is "yes" only when the user's request or an answer here asks for an internal record.
 - In revision mode, which has no intake agent, the session asks the Closing review, Claim check and Incremental checks questions itself, each as the table words it, and the rows Claims not to make and Earlier papers with them.
 - In citation-check mode the session asks the rows Claims not to make and Earlier papers (`SKILL.md`, Steps 6). The mode always runs the claim check and has no later patch.
+- In edit mode the session asks the rows Claims not to make and Earlier papers only when an applied op adds a cite command (`SKILL.md`, "edit", item 7), and asks no other row of this table.
 - The question on Incremental checks says, in its own words, that with this row no and Closing review yes the patches of the `/writing` pass get no check.
 - The results check of `agents/citation_compliance_agent.md` runs under either answer to Claim check.
 - In revision and citation-check mode the session also asks where the study's result files and code are, or "none", and writes the answer into the row Existing Materials.

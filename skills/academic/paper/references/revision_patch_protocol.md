@@ -59,7 +59,7 @@ A patch the user refuses at the stop is narrowed once. A narrowed patch that is 
 
 ## Paper's addition: the patch file
 
-This section is `paper`'s addition to academic-paper's protocol. Every change to the main `.tex`, a file it inputs or the `.bib` is a patch, and a patch is a JSON file of this form:
+This section is `paper`'s addition to academic-paper's protocol. Every change to the main `.tex`, a file it inputs or the `.bib`, and in edit mode to `cover-letter.tex` beside the main `.tex`, is a patch, and a patch is a JSON file of this form:
 
 ```json
 {
@@ -75,6 +75,8 @@ This section is `paper`'s addition to academic-paper's protocol. Every change to
 
 - The agent copies `base_sha256` and each `old_hash` from the manifest and never computes a hash.
 - The `kind` field of an op is `replace_block`, `insert_after` or `delete_block`. A `replace_block` or `insert_after` op has a `new_text` that is not blank.
+- A patch applied with `--allowed-blocks <file>` is rejected for an op on a block the file does not name or of a kind that block's line does not name, as `apply_tex_patch.py`'s head comment gives the file's form.
+- A patch applied with `--allowed-blocks` gets no block-ratio flag.
 - A block takes at most one op. Two ids that change one block share one op and are both named in its `roadmap_item_ids`.
 - The field `round` holds 1.
 - Each op names the ids of what it answers in `roadmap_item_ids`, and the patch has at least one.
@@ -92,6 +94,8 @@ The ids are:
 | `F<k>` | The draft writer | Finding `k` of the `/writing` report of a run's own closing review (`SKILL.md`, Steps 13) |
 | `D<r>-<m>` | The draft writer | Issue `m` of the review numbered `r`, such as `D1-2` for issue 2 of `review-1.md` |
 | `C<m>` | The citation compliance agent | Issue `m` of the citation report, in full, revision and citation-check mode, and issue `m` of a `citation-report-<nn>.md` for the patch with the number `<nn>` |
+| `G<n>` | The draft writer | The gap item `G<n>` of the edits file of edit mode, answered by a `replace_block` op on the block that holds its left side, the block whole with the marker replaced by the answer |
+| `E<n>` | The draft writer | The change item `E<n>` of the edits file of edit mode, made by a `replace_block` op on each block that holds its old text, the block whole with each place of the old text replaced by the new text |
 | `figures` | The visualization agent | The placement of each planned figure at its marker `% FIGURE: <label>` in full mode, and in the figures call the insertion of each figure after the block that discusses its result |
 | `R<m>` | The draft writer | Issue `m` of the results check in the citation report, in full and revision mode (`agents/draft_writer_agent.md`, "The results-check patch") |
 | `reference-fix` | The draft writer | The `missing:` lines of `lookup.py cite-keys` after the last writer pass of full and revision |

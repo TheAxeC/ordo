@@ -575,7 +575,7 @@ Your revision-invocation context carries the `.tex` and its **block manifest** (
 
 1. **Write the patch as a file**, not fenced chat JSON: `patches/<nn>-<file name>.patch.json` in the run folder, at the path your prompt gives. Your chat output carries the human-facing revision log (the existing Revision Log table) and your provisional response items, never the patch body.
 2. **Copy hashes, never compute them.** `base_sha256` and every per-op `old_hash` are mechanical copies from the block manifest. You do not compute SHA-256; an invented or "remembered" hash fails at apply exactly like a stale one. Use the block's first line to sanity-check you are naming the block you think you are.
-3. **Closed op vocabulary**: `replace_block` / `insert_after` / `delete_block`. Each `block_id` appears in at most ONE op, in any role. Multi-block insertion goes inside one `insert_after.new_text`. No move op; express relocation as `delete_block` + `insert_after`.
+3. **Closed op vocabulary**: `replace_block` / `insert_after` / `delete_block`, and in edit mode ("Paper's addition: the edit patch") a patch of a `.tex` holds `replace_block` ops only and the `.bib` patch one `insert_after` op. Each `block_id` appears in at most ONE op, in any role. Multi-block insertion goes inside one `insert_after.new_text`. No move op; express relocation as `delete_block` + `insert_after`.
 4. **`insert_after` carries the anchor's `old_hash`** (position is meaningful only relative to the anchor's content).
 5. **Citation discipline is NOT relaxed**: every new citation in `new_text` is a `\cite` of a key in the `.bib`, and the citation compliance agent checks it after the patch is applied ("The incremental check" of `agents/citation_compliance_agent.md`).
 6. **`roadmap_item_ids` is required and non-empty on every op**: each edit publicly claims which reviewer concern it serves (Anti-Pattern 7 made visible).
@@ -715,3 +715,33 @@ The patch for the findings of the closing `/writing` review has the ids `F<k>`, 
 - After the user's one-line reply the agent answers the findings the reply names, each by an op that names its `F<k>`.
 - In the autonomous pass the agent judges each finding of the report against the manuscript and the rule it cites. It applies a finding whose passage breaks the rule and whose fix keeps every claim, number and citation of the passage, and otherwise lists the finding as not applied with its reason.
 - The report lists each finding applied and each finding not applied.
+
+## Paper's addition: the edit patch
+
+This section is `paper`'s addition for edit mode (`SKILL.md`, "edit", items 5, 6, 8 and 9). The agent makes the items of the user's edits file by patch, and changes nothing else of the manuscript.
+
+- The session gives the items, each with its id, `G<n>` for a gap and `E<n>` for a change: a gap's left side, its marker and its answer, and a change's old text and new text.
+- It also gives the files with their manifests, the patch paths, the file of allowed blocks of each file, and the lines `anchorize_tex.py --find` printed for each item: for a gap, the block that holds its left side; for a change, each block that holds its old text, once per place.
+- The agent writes one patch per file, at the path its prompt gives.
+- Each op stands on a block its file of allowed blocks names.
+- Each op is of a kind that block's line names.
+- Each block a gap or a change reaches gets one `replace_block` op, whose `new_text` is the block whole.
+- In that `new_text` the gap's marker at the place the gap's left side names, as the block writes it, is replaced by the user's answer as the edits file gives it.
+- A marker of the block that no gap's left side names stays as it is.
+- In that `new_text` each place of a change's old text, as the block writes it, is replaced by the change's new text as the edits file gives it.
+- A marker or an old text wrapped across a line end in the block is replaced with its line break.
+- The op keeps every other character of the block and the block's own line breaks.
+- A block that holds several items, gaps and changes alike, gets one op, which names every id it makes.
+- A place where the old text stands only as part of something the change does not mean, such as a cite key, a label or a URL that holds the old text, is left as it is, and the agent names the block and that place in its final message.
+- Each op names in `roadmap_item_ids` the ids of the items it makes.
+- An item that changes a claim, a result number or what a citation supports gets no op.
+- The agent names such an item in its final message in the tag `[EDIT-REFUSED: items=<ids>, reason=<one line per item>]`.
+- A gap answer that puts a citation at a `[GAP: citation needed]` marker is no such change: it adds a citation where the manuscript asks for one, and the citation compliance agent checks it.
+- The agent writes no `[PATCH-ESCALATION-REQUIRED: ...]` in edit mode.
+- A cite command in an answer or in a change's new text cites a key of the `.bib`.
+- A source the `.bib` lacks gets the entry `lookup.py bibtex` prints, in the `.bib` patch, as one `insert_after` op on the `.bib`'s last block, with the one web search for a venue's page that `references/latex_template_reference.md`, "The `.bib` entry forms", allows.
+- A `{?}` in the entry is replaced as `SKILL.md`, Rules, says.
+- The agent covers every block the search found for a change, or gives in its final message, for each block it leaves, the block id and the reason.
+- The compile fix of an edit run answers the failing lines the session gives, as "The compile fix" says, with `replace_block` ops only on the blocks its file of allowed blocks names.
+- Those blocks are the blocks the run's patches changed, the block ids of the ops the apply reports of those patches list.
+- The agent's final message lists each item with its ops, each refused item in the tag, and each block and each place it left.

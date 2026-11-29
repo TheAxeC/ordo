@@ -45,32 +45,25 @@ next_entry: on               # copied from docs/plan.yaml; after the closing, ne
 repair_reviewer: claude:sonnet  # the model the run of /refute over a repair round runs on, at reviewer_effort.
 ```
 ```yaml
-dispatch:                    # one entry per step in flight, written by /spec, since docs/plan.yaml's workers_at_once is 5.
-- step: 1
-  executor: agent
-  worker: claude:opus
-  worktree: .agents/worktrees/29-paper-edit-1
-  base: b602b0a
-  launched: 2026-11-28
-  session_id: a08152f8d9daf8063 (claude-opus-5-5)
-  report: .scratch/29-paper-edit/agents/reviews/1-report.md
-  builder_usage: 316125 tokens, 88 tool uses, 17.9 minutes
-  brief_check: "agents/reviews/1-brief-check.md (a25ff50f02078653c, claude-opus-5-5, 242508 tokens, 56 tool uses, 9.6 minutes)"
-  reviewer_report: ".scratch/29-paper-edit/agents/reviews/1-refuter.md (a4450f537e591f342, claude-opus-5-5, 236847 tokens, 40 tool uses, 7.5 minutes)"
-  landing: not-started
-  round: 1
+dispatch: none               # step 1's entry removed once round 3 was copied into main's working tree (ruling L (3)).
 ```
 
 ## Open items (only what the user must rule on: a stop, and a proposal of the recurring-findings pass; repeated verbatim after the position line of the orchestrator's reports and the landing report until ruled or, under `self_rule: on`, until the orchestrator closes it as `plan-orchestration`'s `references/self-rule.md`, "Closing an open item", says)
 
 A finding that is neither closed in the repair rounds nor fixed at landing is an open item here, and goes where `plan-orchestration`'s "What earns a step of its own" says; what is settled belongs in the closed list.
 
-- none.
 
 ## Closed items (the log of what was raised and how it ended; no report carries it)
 
 - 2026-11-28: the drafted step list of three steps: approved by the user, with the five design decisions `/plan` listed (the shape of the script's new refusals, the edits file's format, the refusal tag, the word-level diff command, whether `edit` asks the session's questions) left to the builder and judged by the reviewer.
 - 2026-11-28: Open item G, three cases ADR 0062 does not cover (a gap and a change in one block, one marker in several places, a text wrapped across lines), raised by the brief check of step 1: ruled (1) (a), (2) (a), (3) (a) by the user.
+- 2026-11-28: Open item I, a stated change applied by the writer retyping its whole block: ruled (a) by the user, the op kind `replace_text`, sent back to step 1 as repair round 2 through step 2's line.
+- 2026-11-29: the user took the four commits from 385c39a to 6210006 off main, leaving their changes uncommitted on main.
+- 2026-11-29: Open item J, which places a `replace_text` op may reach: ended by ruling K, which removes `replace_text`.
+- 2026-11-29: ruling K (the original `apply_tex_patch.py` with `replace_block` for gaps and changes, `fill_gap` and `replace_text` removed, `--allowed-blocks` kept) and ruling L (one patch for a gap and a change in one paragraph, `--marker` removed, the fix copied into main's working tree uncommitted): given by the user.
+- 2026-11-29: repair round 3 of step 1 (rulings K and L): refuted, its four findings fixed on main, copied into main's working tree and not committed; the worktree and branch removed.
+- 2026-11-29: Open item M, entry 29's goal and gate naming `fill_gap`: ruled (a) by the user; the drafted diff approved by the user and written into `docs/roadmap.md` lines 26 and 27, not committed, and the same change made to the Goal and Gate of `plan.md`.
+- 2026-11-29: Open item H, the user's reading of the diff of step 1: approved by the user.
 
 ## The standing demands (from the user, in force)
 
@@ -94,7 +87,6 @@ A finding that is neither closed in the repair rounds nor fixed at landing is an
 
 ## Current position (rewritten before every step commit of this plan)
 
-- 2026-11-28. Nothing has landed. Step 1 is built by its builder in `.agents/worktrees/29-paper-edit-1` from base b602b0a, Open item G ruled by the user.
-- Verified: `git worktree list` names `.agents/worktrees/29-paper-edit-1` at b602b0a.
-- Next step: 1, repair round 1 (`agents/briefs/1-round-1.md`), then `/refute 29 1` over it.
-- Open on the user's side: none.
+- 2026-11-29. Steps 1 and 2 are done: step 1's work stands in main's working tree at 277c29c, not committed, and the user approved its diff (Open item H).
+- Next step: 3, the closing, once step 1's work is committed on main by the user or at the user's word.
+- Open on the user's side: the commit of step 1's work.

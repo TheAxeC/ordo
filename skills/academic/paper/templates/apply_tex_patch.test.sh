@@ -1,5 +1,5 @@
 #!/bin/sh
-# Offline proof of apply_tex_patch.py on scratch .tex files and the manifests anchorize_tex.py makes of them. A patch with a good hash replaces, inserts or deletes only the blocks it names and writes the apply report; a patch with a hash that is not the manifest's, a manifest of an earlier version of the file, two ops on one block, or one stale op among good ones is rejected with exit 2 and writes nothing; a patch that rewrites or deletes a section heading, or touches more than 0.6 of the blocks, gets exit 3 and no output unless --acknowledge-structural is given; an output equal to the patched .tex is rejected; --check-only writes nothing. Each case is kept because a wrong answer overwrites manuscript text outside the block a patch names. Prints a last line starting PASS: and exits 0, or prints a line starting FAIL: and exits 1.
+# Offline proof of apply_tex_patch.py on scratch .tex files and the manifests anchorize_tex.py makes of them. A patch with a good hash replaces, inserts or deletes only the blocks it names and writes the apply report; a patch with a hash that is not the manifest's, a manifest of an earlier version of the file, two ops on one block, or one stale op among good ones is rejected with exit 2 and writes nothing; a patch that rewrites or deletes a section heading, or touches more than 0.6 of the blocks, gets exit 3 and no output unless --acknowledge-structural is given; an output equal to the patched .tex is rejected; --check-only writes nothing. With --allowed-blocks, an op of a kind its block does not allow and an op on a block the file does not name are rejected with exit 2, under --check-only too, ops on the blocks and kinds the file allows are applied with no ratio flag, and a malformed line, an unknown kind, a block on two lines, an id the manifest does not hold and a file that cannot be read are usage errors with exit 2 that name the line or the file. Each case is kept because a wrong answer overwrites manuscript text outside the block a patch names, or outside the blocks a file of allowed blocks names, or refuses a right edit. Prints a last line starting PASS: and exits 0, or prints a line starting FAIL: and exits 1.
 set -u
 
 here=$(cd "$(dirname "$0")" && pwd)
@@ -218,6 +218,76 @@ check("P11 the flag", any("section count changes from 2 to 1" in problem for pro
 check("P11 no output", not os.path.exists(output) and not os.path.exists(output + ".apply-report.json"))
 check("P11 the base is byte-identical", read(base) == sections.encode("utf-8"))
 
+
+def allowed(name, text):
+    path = os.path.join(scratch, name + ".allowed-blocks")
+    write(path, text)
+    return path
+
+
+def rejected(label, status, report, needles):
+    """Check a validation rejection whose problems hold every needle in one problem."""
+    check(label + " exit status and kind", status == 2 and report.get("kind") == "validation", repr((status, report)))
+    check(label + " the problem", any(all(needle in problem for needle in needles) for problem in report.get("problems", [])), repr(report))
+
+
+def usage(base, patch, *options):
+    """(exit status, standard output, standard error) of apply_tex_patch.py for a usage error."""
+    done = subprocess.run([sys.executable, "-B", apply_patch, base, patch, *options], capture_output=True, text=True)
+    return done.returncode, done.stdout, done.stderr
+
+
+THREE = "Intro paragraph.\n\nFunded by the Example Foundation.\n\nJ. Doe, Example University.\n"
+
+# L1: a delete_block on a block the file allows only replace_block on.
+base, manifest = prepare("l1", THREE)
+patch = patch_for("l1", manifest, [op(manifest, 2, "delete_block")])
+status, report = run(base, patch, "--check-only", "--allowed-blocks", allowed("l1", "B0002 replace_block\n"))
+rejected("L1", status, report, ("OP001", "kind delete_block is not allowed on block B0002"))
+
+# L2: an op on a block the file does not name.
+base, manifest = prepare("l2", THREE)
+output = os.path.join(scratch, "l2.out.tex")
+patch = patch_for("l2", manifest, [op(manifest, 3, "replace_block", "J. Doe, Example Institute.")])
+status, report = run(base, patch, "--output", output, "--allowed-blocks", allowed("l2", "B0002 replace_block\n"))
+rejected("L2", status, report, ("OP001", "block B0003 is not named in the file of allowed blocks"))
+check("L2 no output", not os.path.exists(output))
+
+# L3: ops on the blocks and kinds the file names are applied.
+base, manifest = prepare("l3", THREE)
+output = os.path.join(scratch, "l3.out.tex")
+patch = patch_for("l3", manifest, [op(manifest, 2, "replace_block", "Funded by the Example Trust.", op_id="OP001"), op(manifest, 3, "insert_after", "Contact: doe@example.org.", op_id="OP002")])
+status, report = run(base, patch, "--output", output, "--allowed-blocks", allowed("l3", "B0002 replace_block\n\nB0003 replace_block insert_after\n"))
+check("L3 applied", status == 0 and os.path.exists(output) and read(output) == b"Intro paragraph.\n\nFunded by the Example Trust.\n\nJ. Doe, Example University.\n\nContact: doe@example.org.\n", repr((status, report)))
+
+# L4: replace_block on both blocks of a two-block file, both allowed: no block-ratio flag.
+base, manifest = prepare("l4", "J. Doe, Example University.\n\nYours, J. Doe.\n")
+output = os.path.join(scratch, "l4.out.tex")
+patch = patch_for("l4", manifest, [op(manifest, 1, "replace_block", "J. Doe, Example Institute.", op_id="OP001"), op(manifest, 2, "replace_block", "Yours, J. Roe.", op_id="OP002")])
+status, report = run(base, patch, "--output", output, "--allowed-blocks", allowed("l4", "B0001 replace_block\nB0002 replace_block\n"))
+check("L4 applied with no flag", status == 0 and report.get("structural_flags") == [], repr((status, report)))
+check("L4 the output", os.path.exists(output) and read(output) == b"J. Doe, Example Institute.\n\nYours, J. Roe.\n", repr(read(output) if os.path.exists(output) else None))
+
+# L5: --check-only with an op on a block the file does not name.
+base, manifest = prepare("l5", THREE)
+patch = patch_for("l5", manifest, [op(manifest, 3, "replace_block", "J. Doe, Example Institute.")])
+status, report = run(base, patch, "--check-only", "--allowed-blocks", allowed("l5", "B0002 replace_block\n"))
+rejected("L5", status, report, ("OP001", "block B0003 is not named in the file of allowed blocks"))
+
+# L6: a file of allowed blocks that is malformed or cannot be read is a usage error.
+base, manifest = prepare("l6", THREE)
+output = os.path.join(scratch, "l6.out.tex")
+patch = patch_for("l6", manifest, [op(manifest, 2, "replace_block", "Funded by the Example Trust.")])
+missing = os.path.join(scratch, "missing.allowed-blocks")
+for label, path, needles in (("a block id alone", allowed("l6a", "B0002\n"), ("line 1", "is not a block id followed by one or more op kinds")),
+                             ("an unknown kind", allowed("l6b", "B0002 replace_blok\n"), ("line 1", "unknown op kind 'replace_blok'")),
+                             ("a block on two lines", allowed("l6c", "B0002 replace_block\nB0002 insert_after\n"), ("line 2", "block B0002 is already named on line 1")),
+                             ("an id the manifest does not hold", allowed("l6d", "B0099 replace_block\n"), ("line 1", "block B0099 is not in the manifest")),
+                             ("a path that does not exist", missing, (missing, "cannot be read"))):
+    status, stdout, stderr = usage(base, patch, "--output", output, "--allowed-blocks", path)
+    check("L6 " + label, status == 2 and all(needle in stderr for needle in needles) and stdout == "", repr((status, stdout, stderr)))
+    check("L6 no output and the base untouched, " + label, not os.path.exists(output) and read(base) == THREE.encode("utf-8"))
+
 for failure in failures:
     print(failure)
 sys.exit(1 if failures else 0)
@@ -231,4 +301,4 @@ if [ "$status" -ne 0 ]; then
     exit 1
 fi
 
-echo "PASS: apply_tex_patch.py replaces, inserts after and deletes only the blocks a patch names with the manifest's hashes and writes the apply report, rejects a wrong hash, a stale manifest, two ops on a block, a stale op among good ones and an output equal to the patched .tex with exit 2 and nothing written, answers a heading change, a deleted section and more than 0.6 of the blocks with exit 3 and nothing written unless acknowledged, and writes nothing with --check-only"
+echo "PASS: apply_tex_patch.py replaces, inserts after and deletes only the blocks a patch names with the manifest's hashes and writes the apply report, rejects a wrong hash, a stale manifest, two ops on a block, a stale op among good ones and an output equal to the patched .tex with exit 2 and nothing written, answers a heading change, a deleted section and more than 0.6 of the blocks with exit 3 and nothing written unless acknowledged, writes nothing with --check-only, confines a patch to the blocks and kinds --allowed-blocks names, and refuses a malformed file of allowed blocks as a usage error"

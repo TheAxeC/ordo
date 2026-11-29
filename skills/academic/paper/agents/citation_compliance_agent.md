@@ -582,7 +582,7 @@ The screen runs on each journal or proceedings that a cited entry names. It flag
 
 ### The row Claim check
 
-The row Claim check of `config.md` says whether a full or revision run checks its claims against the sources' texts. Citation-check mode, which does not ask the row, always checks them.
+The row Claim check of `config.md` says whether a full or revision run checks its claims against the sources' texts. Citation-check mode, which does not ask the row, always checks them, and so does the agent of edit mode for the claims of the ops it checks.
 
 With the row no, the agent reads no source's text:
 
@@ -858,7 +858,8 @@ In full and revision modes, a patch of the draft writer that adds or changes a c
 - The patches that get this check are the draft writer's one rewrite of full mode's revision loop, the results-check patch, the reference fix, the compile fix, the limit cut and the findings pass.
 - A patch the agent writes itself, with the ids `C<m>`, gets no check, so a check never leads to another check.
 - An incremental check does not run the results check. The statements a results-check patch rewrites are not read again against the result files.
-- The session resumes the agent that made the first check, with one message for one patch. The agent reads the patch file `patches/<nn>-<file name>.patch.json` with the main `.tex` and its inputs as the patch left them, the outputs of `lookup.py cite-keys` and `check-urls`, and the path of the temporary folder.
+- In edit mode no first check runs. For the ops of an edit patch that add a cite command, the session starts a fresh agent, which makes no first check and does the work of this section for those ops only, whatever the rows Claim check and Incremental checks say. The cited sentences of such an op are the sentences that hold a cite command the op added (`SKILL.md`, "edit", item 7), and the other sentences of its block are not judged. It is given the patch file, the outputs of `lookup.py cite-keys` and `check-urls` on the patched files, and the path of the temporary folder, as the resumed agent is.
+- In full and revision mode the session resumes the agent that made the first check, with one message for one patch. The agent reads the patch file `patches/<nn>-<file name>.patch.json` with the main `.tex` and its inputs as the patch left them, the outputs of `lookup.py cite-keys` and `check-urls`, and the path of the temporary folder.
 - It finds the cited sentences in the new text of the patch's operations. A sentence that an operation changed and that holds a cite command is one of them.
 - It checks those sentences and the entries they cite under every section of this page, with the same lookups, the same verdicts and the same reading of the source's full text, in the ways of "Reading the source", as the first check. The temporary folder holds the fetched texts and the saved pages, and the session makes a new one when the earlier one is gone.
 - It judges no sentence the patch did not write.

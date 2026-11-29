@@ -1,6 +1,6 @@
 # 0043. Paper's modes are academic-paper's, copied, with the deviations the goal and the rulings keep
 
-Status: proposed; superseded by 0050 in the formatter's sentence that applies a venue-compliant layout value to meet a limit, in its copy on the intake's page, and in the list of the draft writer's resumed tasks of Decision 3, which gains the cut of a manuscript over a declared limit
+Status: proposed; superseded by 0050 in the formatter's sentence that applies a venue-compliant layout value to meet a limit, in its copy on the intake's page, and in the list of the draft writer's resumed tasks of Decision 3, which gains the cut of a manuscript over a declared limit; superseded by 0062 in the count of modes of its Consequences, which gains `edit`, and, for `edit`, in Decision 3's list of the modes with no intake agent, in the modes of the claim check and in the resumed agent of the incremental check, which in `edit` is a fresh agent
 
 ## Context
 
