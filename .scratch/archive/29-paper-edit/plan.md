@@ -23,6 +23,7 @@ at the closing on main, `sh skills/orchestration/land/templates/checks.sh <state
 - 2 the gate's reading: the user reads the diff of step 1 on main (`skills/academic/paper/`, the figures under `docs/figures/academic/paper/`, `README.md`, `docs/dev/building.md`, `docs/glossary.md` and ADR 0062) and approves it, or names what to change, which goes back to step 1 as a repair round. Check: the user's approval stands in this file's Rulings (orchestrator, no agent) (approved)
   - Booking (2026-11-29): done; the user approved the diff of step 1 in main's working tree (Rulings, Open item H). The diff is not committed.
 - 3 the closing: the closing report written (the cost script's output, or that the plan started no agent), the roadmap entry ticked with the gate's output, this folder moved to the archive (orchestrator, no agent) (approved)
+  - Booking (2026-11-29): done; `plan_cost.py` exited 0 and its output is `agents/reviews/closing.md` (a0cb63d), the gate ran on main at a0cb63d with every part passing, roadmap entry 29 is marked done (df89fa7) after the user approved its diff, and this folder is moved to `.scratch/archive/29-paper-edit/`.
 
 ## Step 1, Step 0
 
@@ -92,4 +93,4 @@ Each agent a plan skill started for this plan has one bullet, with its agent id,
 
 ## Blocked, and by what
 
-- 3: the commit of step 1's work on main, which the user makes or asks for, since the gate's `git status --short docs/figures` and `git ls-files` checks and the closing's commits need it.
+- Nothing: the plan is closed.

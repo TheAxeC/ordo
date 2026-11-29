@@ -87,6 +87,5 @@ A finding that is neither closed in the repair rounds nor fixed at landing is an
 
 ## Current position (rewritten before every step commit of this plan)
 
-- 2026-11-29. Steps 1 and 2 are done: step 1's work stands in main's working tree at 277c29c, not committed, and the user approved its diff (Open item H).
-- Next step: 3, the closing, once step 1's work is committed on main by the user or at the user's word.
-- Open on the user's side: the commit of step 1's work.
+- 2026-11-29. The plan is closed: step 1's work committed on main (e76b953), the closing report written (a0cb63d), roadmap entry 29 marked done (df89fa7), and this folder moved to `.scratch/archive/29-paper-edit/`.
+- Open on the user's side: nothing.
