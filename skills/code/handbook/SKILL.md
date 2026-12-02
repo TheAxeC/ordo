@@ -2,7 +2,7 @@
 name: handbook
 description: "Write a software repository's README and its documentation from the code and the existing documents, from a fixed set of kinds: the README, a getting-started guide, manual pages, reference pages, a feature map, diagrams, a one-page manual.html, API pages and a documentation index. It shows the kinds chosen and why others are left out, drafts each page with each claim's source file and every fact of a page that exists, checks the drafts with the repository's format and lint commands on a copy, and writes only the drafts the user approves. It commits the approved pages, the diagrams with their graph file, utils/figures.py, utils/manual.py and an approved exclusion line for a generated file. Triggers on: /handbook, write the README of my repository, document this repository, write the documentation of a repository, write a getting-started guide, write a manual for my project, write reference pages, write a feature map, draw diagrams of the repository, build a one-page manual, update the docs of my repository."
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # Handbook

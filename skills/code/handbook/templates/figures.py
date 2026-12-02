@@ -727,6 +727,7 @@ class FlowLayout:
             self.paths.append((points, dash))
             pending.append((index, points))
         back_labels = self._route_backs()
+        self._route_loops(placed)
         twins = {(edge.dst, edge.src) for edge in self.backs}
         for index, points in pending:
             lines = self.label_lines[index]
@@ -737,7 +738,6 @@ class FlowLayout:
                 self._put_label(points[0], points[1], lines, placed, level, sides)
         for start, end, lines, level, sides in back_labels:
             self._put_label(start, end, lines, placed, level, sides)
-        self._route_loops(placed)
 
     def _chain_points(
         self, keys: list[str], shift: float = 0
