@@ -54,6 +54,7 @@ dispatch: none               # or the block /spec writes.
 A finding that is neither closed in the repair rounds nor fixed at landing is an open item here, and goes where `plan-orchestration`'s "What earns a step of its own" says; what is settled belongs in the closed list.
 
 - Open item C (2026-12-02), raised at the landing of step 1: the drawing engine `skills/code/handbook/templates/figures.py` places each loop label after the edge labels (`_route` calls `_route_loops(placed)` last) and appends its area to `placed` without testing it against the labels already there, so a loop label can overprint an edge label. It did so in `plan-orchestration.svg`, where the B loop label and the B to FU label overlapped; the landing changed the edge's wording, which moved the label clear, and did not change the engine. The engine is the `handbook` skill's, copied into repositories as `utils/figures.py`, so its fix is outside entry 30's goal. Option (a), recommended: a roadmap entry that places loop labels before edge labels, so `_put_label` moves an edge label clear of them, with the figures of `docs/figures/` regenerated and `handbook`'s `metadata.version` raised. Pro: ends the cause for every figure here and in every repository with the engine. Con: one more entry, and every figure with a loop near an edge label can move. Option (b): no entry; a figure whose labels overprint gets new wording when someone sees it. Pro: no work now. Con: nothing finds the next overprint, as nothing found this one before the review. The lazy option is (b). It is left to the user, not closed under self-rule, since the user asks that no roadmap entry is drafted that the user did not ask for.
+- Open item D (2026-12-02), kind 4, the closing's roadmap diff: `/roadmap done 30` drafted entry 30 removed from the open order and the line `- [x] 30. A builder's report holds every item built: ...` added after entry 29 under "Done", with the gate's output run on main at 86b0df5. The draft is `/private/tmp/claude-502/-Users-axelfaes-workspace-ordo/63664fcd-f3b6-429e-a097-8144afbc2e25/scratchpad/roadmap-draft.md`. It waits for the user's approval; then the archive, the tag v11.4.0 and `utils/pin.sh v11.4.0`, which also wait for the user's approval.
 
 ## Closed items (the log of what was raised and how it ended; no report carries it)
 
@@ -86,5 +87,5 @@ A finding that is neither closed in the repair rounds nor fixed at landing is an
 
 - 2026-12-02. Step 1 has landed. Step 2, the closing, is next.
 - Verified: `checks.sh` on main, `checks: 16 commands passed`; the landing report `agents/reviews/1-landing.md`.
-- Next step: 2, the closing.
-- Open on the user's side: Open item C; C162 for review.
+- Next step: 2, the closing: the closing report is committed (86b0df5); the roadmap diff waits on Open item D.
+- Open on the user's side: Open items C and D; C162 for review.
