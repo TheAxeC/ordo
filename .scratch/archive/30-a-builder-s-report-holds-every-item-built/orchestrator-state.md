@@ -63,6 +63,7 @@ A finding that is neither closed in the repair rounds nor fixed at landing is an
 - 2026-12-02: step 1 landed; the findings of its review and of the run over round 1 closed in round 1 or at landing, listed under "Closed" in `agents/reviews/1-refuter.md`.
 - 2026-12-02: Open item C, the figure engine placing a loop label without testing it against the edge labels: fixed inline on the user's word; `_route` places the loop labels before the edge labels, `handbook` 1.1.0.
 - 2026-12-02: Open item D, the roadmap diff of entry 30: approved by the user, with the tag v11.4.0 and the pin.
+- 2026-12-02: C162, a report is sent back at most once and a second unfinished report is the stop "A finding that is the user's": agreed by the user.
 
 ## The standing demands (from the user, in force)
 
@@ -89,4 +90,4 @@ A finding that is neither closed in the repair rounds nor fixed at landing is an
 - 2026-12-02. Step 1 has landed. Step 2, the closing, is next.
 - Verified: `checks.sh` on main, `checks: 16 commands passed`; the landing report `agents/reviews/1-landing.md`.
 - Next step: 2, the closing: the roadmap entry ticked and this folder archived.
-- Open on the user's side: C162 for review.
+- Open on the user's side: nothing.
