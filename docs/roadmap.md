@@ -20,6 +20,13 @@ Status: `[ ]` open, `[~]` in progress, `[x]` done (its gate ran and passed, with
 - Waits on: <entry numbers with the reason, or nothing>
 -->
 
+## 30. A builder's report holds every item built
+
+- Status: [ ]
+- Goal: A builder reports only when every item of its brief is built; an item is handed back only when it cannot be built as written, with the run or the reference that proves it, and size, time or "did not fit" is never a reason. A report with an unbuilt item and no such proof is sent back to the same builder, unreviewed and not counted as a round. This is stated in rules 7 and 12 of the change standard (`skills/ordo/ordo-init/templates/docs/dev/change-standard.md` and `docs/dev/change-standard.md`), in `skills/ordo/ordo-init/templates/shared-rules.md`, in the term "hand-back" of `skills/ordo/ordo-init/templates/plan-terms.md` and `docs/glossary.md`, in `skills/orchestration/plan-orchestration/SKILL.md` (the builder's prompt, Steps 6 and Steps 8), and in `skills/academic/researcher/agents/research_builder_agent.md` and `skills/academic/researcher/SKILL.md` (steps 7 and 8); the round cap is unchanged.
+- Gate: At the closing on main, `grep -rn -e 'not done with the reason' -e 'stop with the evidence and the rest still lands' -e 'handed back with the reason' skills docs/dev docs/glossary.md` prints nothing; `grep -rl 'cannot be built as written' skills docs` lists each of the eight files the goal names; the step's `/refute` report, or its run over the repair round when there is one, gives every item of the brief as met; and `sh skills/orchestration/land/templates/checks.sh <the plan's state file>` prints that every command passed.
+- Waits on: nothing.
+
 # Not yet specified
 
 <!-- An entry:
