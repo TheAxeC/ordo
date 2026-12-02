@@ -48,7 +48,16 @@ repair_reviewer: claude:sonnet  # the model the run of /refute over a repair rou
 ```yaml
 dispatch:
   step: 1
-  landing: preparing
+  executor: agent
+  session_id: ad7cbca4e8d105df5 (claude-opus-5-5)
+  worker: claude:opus
+  worktree: .agents/worktrees/30-a-builder-s-report-holds-every-item-built-1
+  base: 1f45eab
+  launched: 2026-12-02
+  report: .scratch/30-a-builder-s-report-holds-every-item-built/agents/reviews/1-report.md
+  brief_check: ".scratch/30-a-builder-s-report-holds-every-item-built/agents/reviews/1-brief-check.md (a68828f1f8f10dfbb, claude-opus-5-5, 141318 tokens, 31 tool uses, 5.4 minutes)"
+  landing: not-started
+  round: 0
 ```
 
 ## Open items (only what the user must rule on: a stop, and a proposal of the recurring-findings pass; repeated verbatim after the position line of the orchestrator's reports and the landing report until ruled or, under `self_rule: on`, until the orchestrator closes it as `plan-orchestration`'s `references/self-rule.md`, "Closing an open item", says)
@@ -87,5 +96,5 @@ A finding that is neither closed in the repair rounds nor fixed at landing is an
 
 - 2026-12-02. Nothing has landed. Step 1 stopped at its brief check, before its build; Open item B is ruled.
 - Verified: the brief check of step 1, `agents/reviews/1-brief-check.md`.
-- Next step: 1, `/spec 30 1` again.
+- Next step: 1, its builder is running.
 - Open on the user's side: nothing.
