@@ -53,11 +53,12 @@ dispatch: none               # or the block /spec writes.
 
 A finding that is neither closed in the repair rounds nor fixed at landing is an open item here, and goes where `plan-orchestration`'s "What earns a step of its own" says; what is settled belongs in the closed list.
 
-- none
+- Open item B (2026-12-02), step 1, kind 3: the wording of the ruled sentences, and a name for the send-back. The full text, with the options, is under step 1's Step 0 in `plan.md`. Recommendation: (1) (a) and (2) (a).
 
 ## Closed items (the log of what was raised and how it ended; no report carries it)
 
 - 2026-12-02: the drafted step list of two steps: approved by the user, with no design decision left unsettled.
+- 2026-12-02: Open item A, the count of the send-back: closed under self-rule, C162.
 
 ## The standing demands (from the user, in force)
 
@@ -81,7 +82,7 @@ A finding that is neither closed in the repair rounds nor fixed at landing is an
 
 ## Current position (rewritten before every step commit of this plan)
 
-- 2026-12-02. The plan is opened; nothing has landed. The working tree is clean apart from this folder.
-- Verified: nothing run yet.
-- Next step: 1, because it is the only build step and nothing blocks it.
-- Open on the user's side: nothing.
+- 2026-12-02. Nothing has landed. Step 1 stopped at its brief check, before its build: Open item B waits for the user.
+- Verified: the brief check of step 1, `agents/reviews/1-brief-check.md`.
+- Next step: 1, `/spec 30 1` again once Open item B is ruled.
+- Open on the user's side: Open item B.
