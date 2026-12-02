@@ -55,9 +55,11 @@ dispatch:
   base: 1f45eab
   launched: 2026-12-02
   report: .scratch/30-a-builder-s-report-holds-every-item-built/agents/reviews/1-report.md
+  builder_usage: "206003 tokens, 47 tool uses, 7.5 minutes"
   brief_check: ".scratch/30-a-builder-s-report-holds-every-item-built/agents/reviews/1-brief-check.md (a68828f1f8f10dfbb, claude-opus-5-5, 141318 tokens, 31 tool uses, 5.4 minutes)"
+  reviewer_report: ".scratch/30-a-builder-s-report-holds-every-item-built/agents/reviews/1-refuter.md (a71ab241d52f5d0a5, claude-opus-5-5, 196903 tokens, 47 tool uses, 6.3 minutes)"
   landing: not-started
-  round: 0
+  round: 1
 ```
 
 ## Open items (only what the user must rule on: a stop, and a proposal of the recurring-findings pass; repeated verbatim after the position line of the orchestrator's reports and the landing report until ruled or, under `self_rule: on`, until the orchestrator closes it as `plan-orchestration`'s `references/self-rule.md`, "Closing an open item", says)
@@ -96,5 +98,5 @@ A finding that is neither closed in the repair rounds nor fixed at landing is an
 
 - 2026-12-02. Nothing has landed. Step 1 stopped at its brief check, before its build; Open item B is ruled.
 - Verified: the brief check of step 1, `agents/reviews/1-brief-check.md`.
-- Next step: 1, its builder is running.
+- Next step: 1, repair round 1 sent to its builder.
 - Open on the user's side: nothing.
