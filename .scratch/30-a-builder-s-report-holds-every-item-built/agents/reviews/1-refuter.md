@@ -141,3 +141,67 @@ Cases of the brief's "Cases":
 - Whether `.scratch/.../agents/reviews/1-report.md` being untracked in the worktree, rather than only in the main ledger, is as the plan intends: settled by `git -C <worktree> check-ignore -v .scratch/30-a-builder-s-report-holds-every-item-built/agents/reviews/1-report.md` and by `git log` on main, neither of which this reviewer may run.
 
 Reviewer usage: a71ab241d52f5d0a5, claude-opus-5-5, 196903 tokens, 47 tool uses, 6.3 minutes.
+
+## Repair round 1, refuted
+
+```
+$ sh skills/ordo/ordo-init/templates/sync_rules.test.sh 2>&1 | tail -1
+PASS: sync_rules.py scratch tests
+$ python3 skills/ordo/ordo-init/templates/sync_rules.py . --only glossary; echo "exit $?"
+ok: the plan-terms block equals the template
+exit 0
+$ printf '%s\0' <the 12 files of the brief + skills/ordo/ordo-init/SKILL.md> | xargs -0 perl -CSD -ne '<the character-set check>'; echo "charset exit $?"
+charset exit 0
+$ grep -rn -e 'not done with the reason' -e 'stop with the evidence and the rest still lands' -e 'handed back with the reason' skills docs/dev docs/glossary.md; echo "grep2 exit $?"
+grep2 exit 1
+$ grep -rl 'cannot be built as written' skills docs
+skills/academic/researcher/SKILL.md
+skills/academic/researcher/agents/research_builder_agent.md
+skills/ordo/ordo-init/templates/plan-terms.md
+skills/ordo/ordo-init/templates/shared-rules.md
+skills/ordo/ordo-init/templates/docs/dev/change-standard.md
+docs/glossary.md
+skills/orchestration/plan-orchestration/SKILL.md
+docs/roadmap.md
+docs/dev/change-standard.md
+$ diff <(git show 1f45eab:skills/orchestration/plan-orchestration/SKILL.md | sed -n 516p) <(sed -n 529p skills/orchestration/plan-orchestration/SKILL.md) && echo "round cap unchanged"
+round cap unchanged
+$ same7 / same12
+same7
+same12
+$ grep -n 'version:' over the three SKILL.md files: ordo-init "7.0.0", plan-orchestration "10.0.0", researcher "3.0.0"
+$ grep -rn -E '(^|[^0-9])(9\.0\.1|10\.0\.0|3\.0\.0|7\.0\.0)([^0-9]|$)' README.md docs utils skills agents -I
+  only SKILL.md line-5 versions of other skills plus the three raised ones
+$ grep -rn pipeline_version skills
+  skills/academic/researcher/agents/state_tracker_agent.md:66 and :263 read it from metadata.version
+```
+
+The round's delta: `gen_figures.py` (the two `FU` edges in `plan_orchestration`), `plan-orchestration.svg`, and line 5 of the three `SKILL.md` files. No check was removed and no change reaches beyond the findings.
+
+### Verdicts
+
+- Items 1 to 8 of "What to build": hold, as in the first run; the round changed none of their text beyond line 5 of the three skills and the two edges.
+- Every case of "Cases": met, as in the first run; the second-report case is now also drawn (B to US in the researcher figures, B to FU and F to FU in `plan-orchestration.svg`).
+- Round finding 1 (versions): closed. Round finding 4 (configured repositories): closed, in the round's report. Round finding 2 (the stop edges): drawn, the overlap handed back with proof, the proof reproduced. Round finding 3 (the researcher loop label): handed back with proof, the proof reproduced (`does not fit 104 px`, exit 1).
+
+### Findings
+
+- Standards: `docs/figures/orchestration/plan-orchestration.svg`, the loop label of node "B" (`<text x="763.1" y="348.6">not a round</text>`) and the first line of the B to FU label (`<text x="759.7" y="354.1">an item still unbuilt</text>`) overprint, 5.5 px apart at a 13 px leading. Cause: `skills/code/handbook/templates/figures.py`, `_route` puts the edge labels through `_put_label(..., placed, ...)` before `_route_loops(placed)`, which appends each loop label's area without testing it against the labels already placed. Failure scenario: a reader cannot read either label at the right of the first builder box. A wording of the B to FU label that fits ("unbuilt after a send-back") was found on a scratch copy; the engine fix ends the cause.
+- Spec, Proof, Behaviour: none.
+
+### Declined to judge
+
+- Whether to widen the paths to `skills/code/handbook/templates/figures.py`, and the wording of the researcher loop label: the orchestrator's rulings.
+- The round report's scratch-repository run for finding 4: not rerun.
+- `research.svg` and `revision.svg` not rendered this round; byte-equal to the snapshot.
+
+Reviewer usage: a952d76bbd9f17f1f, claude-sonnet-5-5, 110452 tokens, 22 tool uses, 2.7 minutes.
+
+## Closed
+
+- First run, Standards 1 (the versions not raised): closed in repair round 1; line 5 reads 10.0.0, 3.0.0 and 7.0.0.
+- First run, Standards 2 (the stop not drawn in `plan-orchestration.svg`): closed in repair round 1 by the edges B to FU and F to FU; their label overprinted the B loop label, fixed at landing by the label "unbuilt after being sent back" on all five edges to the stop.
+- First run, Behaviour 1 (the effect on configured repositories): closed in repair round 1, stated in the round's report.
+- First run, declined point (the label "not a round" in the researcher figures): sent as round finding 3; the ruled label does not fit 104 px, fixed at landing by "an item unbuilt with no proof: sent back once, not reviewed, not a return".
+- Round 1, Standards (the overprinted labels): fixed at landing as above; the count of overlapping text lines prints 0 for each of the three SVGs.
+- Round 1, the engine's placement of loop labels (`skills/code/handbook/templates/figures.py`, `_route` and `_route_loops`): outside the entry's goal, raised as Open item C.

@@ -46,33 +46,21 @@ repair_reviewer: claude:sonnet  # the model the run of /refute over a repair rou
 ```
 
 ```yaml
-dispatch:
-  step: 1
-  executor: agent
-  session_id: ad7cbca4e8d105df5 (claude-opus-5-5)
-  worker: claude:opus
-  worktree: .agents/worktrees/30-a-builder-s-report-holds-every-item-built-1
-  base: 1f45eab
-  launched: 2026-12-02
-  report: .scratch/30-a-builder-s-report-holds-every-item-built/agents/reviews/1-report.md
-  builder_usage: "206003 tokens, 47 tool uses, 7.5 minutes"
-  brief_check: ".scratch/30-a-builder-s-report-holds-every-item-built/agents/reviews/1-brief-check.md (a68828f1f8f10dfbb, claude-opus-5-5, 141318 tokens, 31 tool uses, 5.4 minutes)"
-  reviewer_report: ".scratch/30-a-builder-s-report-holds-every-item-built/agents/reviews/1-refuter.md (a71ab241d52f5d0a5, claude-opus-5-5, 196903 tokens, 47 tool uses, 6.3 minutes)"
-  landing: not-started
-  round: 1
+dispatch: none               # or the block /spec writes.
 ```
 
 ## Open items (only what the user must rule on: a stop, and a proposal of the recurring-findings pass; repeated verbatim after the position line of the orchestrator's reports and the landing report until ruled or, under `self_rule: on`, until the orchestrator closes it as `plan-orchestration`'s `references/self-rule.md`, "Closing an open item", says)
 
 A finding that is neither closed in the repair rounds nor fixed at landing is an open item here, and goes where `plan-orchestration`'s "What earns a step of its own" says; what is settled belongs in the closed list.
 
-- none
+- Open item C (2026-12-02), raised at the landing of step 1: the drawing engine `skills/code/handbook/templates/figures.py` places each loop label after the edge labels (`_route` calls `_route_loops(placed)` last) and appends its area to `placed` without testing it against the labels already there, so a loop label can overprint an edge label. It did so in `plan-orchestration.svg`, where the B loop label and the B to FU label overlapped; the landing changed the edge's wording, which moved the label clear, and did not change the engine. The engine is the `handbook` skill's, copied into repositories as `utils/figures.py`, so its fix is outside entry 30's goal. Option (a), recommended: a roadmap entry that places loop labels before edge labels, so `_put_label` moves an edge label clear of them, with the figures of `docs/figures/` regenerated and `handbook`'s `metadata.version` raised. Pro: ends the cause for every figure here and in every repository with the engine. Con: one more entry, and every figure with a loop near an edge label can move. Option (b): no entry; a figure whose labels overprint gets new wording when someone sees it. Pro: no work now. Con: nothing finds the next overprint, as nothing found this one before the review. The lazy option is (b). It is left to the user, not closed under self-rule, since the user asks that no roadmap entry is drafted that the user did not ask for.
 
 ## Closed items (the log of what was raised and how it ended; no report carries it)
 
 - 2026-12-02: the drafted step list of two steps: approved by the user, with no design decision left unsettled.
 - 2026-12-02: Open item A, the count of the send-back: closed under self-rule, C162.
 - 2026-12-02: Open item B, the wording of the ruled sentences and a name for the send-back: ruled (1) (a) and (2) (a) by the user.
+- 2026-12-02: step 1 landed; the findings of its review and of the run over round 1 closed in round 1 or at landing, listed under "Closed" in `agents/reviews/1-refuter.md`.
 
 ## The standing demands (from the user, in force)
 
@@ -96,7 +84,7 @@ A finding that is neither closed in the repair rounds nor fixed at landing is an
 
 ## Current position (rewritten before every step commit of this plan)
 
-- 2026-12-02. Nothing has landed. Step 1 stopped at its brief check, before its build; Open item B is ruled.
-- Verified: the brief check of step 1, `agents/reviews/1-brief-check.md`.
-- Next step: 1, repair round 1 sent to its builder.
-- Open on the user's side: nothing.
+- 2026-12-02. Step 1 has landed. Step 2, the closing, is next.
+- Verified: `checks.sh` on main, `checks: 16 commands passed`; the landing report `agents/reviews/1-landing.md`.
+- Next step: 2, the closing.
+- Open on the user's side: Open item C; C162 for review.

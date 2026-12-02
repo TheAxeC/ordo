@@ -2,7 +2,7 @@
 name: plan-orchestration
 description: "Run every open plan unattended in one session, or the plan named, step by step, from its ledger folder: pick the next unblocked step, prepare its brief and worktree, dispatch one builder agent in the step's worktree, have a reviewer refute the result, send its findings back to the builder for the repair rounds plan.yaml allows, read the delta, land the step with the small fixes made at landing, book it, and repeat, and under self_rule: on and next_entry: on go on to the next roadmap entry after a closing; stop only where a decision is for the user. Every project specific comes from plan.yaml and the ledger, so the same skill runs a code tool, a research project or a manuscript under Claude Code, and one orchestrator session can hand the plans to another mid-way. Triggers on: run every open plan, run the plan, next step, orchestrate the plan, plan orchestration, dispatch the next step, continue the plan, resume the plan, C<n> Agree, C<n> => <ruling> (the review of a choice taken under self-rule)."
 metadata:
-  version: "9.0.1"
+  version: "10.0.0"
 ---
 
 # Plan orchestration
@@ -105,7 +105,7 @@ The loop runs over the plans that `/plan` opened. Each step goes through the sam
      - What is never touched: the ledger beyond the builder's report, the main checkout, the user's data.
      - The reading order: the rules file, the brief, the standards, the ADRs the brief names.
      - Every requirement the step is judged on.
-     - That a shortcut is a finding, a narrower reading of an item and work inside the step called outside it among them, and that such work is done or handed back with the reason before the report.
+     - That a shortcut is a finding, a narrower reading of an item and work inside the step called outside it among them, and that such work is done before the report, or handed back only when it cannot be built as written, with the run or the reference that proves it, and that the size of the work, the time it takes and "it did not fit" are not reasons.
      - That a sentence the brief or a round gives word for word about how a script behaves is run before it is written, and one the run shows false is left unwritten and handed back with the run.
      - That the builder runs the checks the brief names for the files the step changes, and that the lines they print are what the report quotes.
      - The report path and shape.
@@ -131,6 +131,18 @@ The loop runs over the plans that `/plan` opened. Each step goes through the sam
    - The orchestrator writes the builder's tokens, tool uses and time, from its completion notice, into the dispatch entry under `builder_usage`, beside `report`, on disk.
    - The next resume-point commit of its plan carries them.
    - The report is a lead, not a fact.
+   - **The send-back.** A report that leaves an item of the brief unbuilt, with no run or reference proving that the item cannot be built as written, is sent back to the same builder before `/refute` runs.
+     - Write the message, naming each such item, to `agents/briefs/<step>-send-back.md`.
+     - Commit it, with the session's own records of the step's plan since the last resume point, as a resume point in the form "Resuming, and handing the plan over" states.
+     - Copy it into the worktree's copy of the ledger at the same path, and name that path in the message that resumes the builder.
+     - Resume the same builder by Steps 8's "How".
+     - Write no `round:`: a send-back is not a repair round and spends none of the round cap.
+     - Add the builder's tokens, tool uses and time for the send-back, from its completion notice, to `builder_usage`.
+     - The builder's next report is saved at the `report` path and read by this step from its start.
+     - A report is sent back once, and the file's existence is the count.
+     - A second report that still leaves an item unbuilt with no such proof is not reviewed, and is the stop "A finding that is the user's", by "Stops".
+     - Under the executors `inline` and `academic-paper` there is no builder to resume: the session, or the session through that skill, builds the item before the report is read, and writes no send-back file.
+     - An item handed back with its proof is not sent back: it is read as a hand-back, and the orchestrator rules on it as the bullets on a case below say.
    - A builder whose first run of the brief's "Cases" finds a case the brief's rules get wrong stops before changing any code and hands back the first run and that case, with the rule and the result.
      - Read that hand-back the same way as a report.
    - Rule on such a case when the fix stays inside the step's part.
@@ -143,7 +155,7 @@ The loop runs over the plans that `/plan` opened. Each step goes through the sam
      - The builder's final report carries the ruling.
    - Such a case whose fix changes a public shape or an established decision is a stop of the kind "A finding that is the user's", by "Stops".
    - Such a case whose fix lies outside the step's part goes where "What earns a step of its own" sends it.
-   - Done when the report is saved at the `report` path, `builder_usage` is written and the whole diff is read.
+   - Done when the report is saved at the `report` path, `builder_usage` is written, the whole diff is read, and every item of the brief is built or handed back with its proof.
 7. Invoke `/refute <entry> <step>` when the block's `review:` calls for it on this step (`every`; or `earned`, by "The review, earned").
    - A small text step is reviewed once under `every` and `earned` alike.
    - Read the diff yourself while it runs.
@@ -187,6 +199,7 @@ The loop runs over the plans that `/plan` opened. Each step goes through the sam
    - **Outside the part.** A finding outside the step's part goes where "What earns a step of its own" sends it.
    - **After each reply.** Read the whole delta.
      - Add the builder's tokens, tool uses and time for the round, from its completion notice, to `builder_usage` in the dispatch block, on disk.
+     - A reply that leaves an item of the round unbuilt, with no run or reference proving that it cannot be built as written, is a send-back inside the same round, by the bullets of Steps 6, with its file `agents/briefs/<step>-round-<n>-send-back.md`, before the delta is reviewed.
      - When the block says `refute_after_repair: yes`, invoke `/refute <entry> <step>` again over the round, a fresh reviewer on the model "The two tiers, and the models" gives the run over a repair round, its run recorded under `reviewer_report` beside the first as the `refute` skill's "Steps / Over a repair round" 6 says.
    - **The end of the rounds.** A refutation that finds nothing, or the last round the round cap allows ("Rules"), ends the rounds, and the loop goes to step 9.
    - Done when each finding is closed in a round, left to landing or raised as a stop.
@@ -241,7 +254,7 @@ The loop runs over the plans that `/plan` opened. Each step goes through the sam
 The ledger is the whole handoff. An orchestrator may stop after any step, and another Claude Code session continues from the files alone, under these rules:
 
 - Nothing needed to continue lives only in a runner's memory, its transcript, its scratch folder or a machine-local temp file: every decision, ruling, path a step depends on, sharp edge and landing report is in the ledger folder of its plan in the main checkout.
-- A step's commits are only the points another session resumes from: a stop (its open item and Step 0), the preparation commit, the dispatch entry once the builder's identity is in it, a repair round sent (its round brief and the round's entry), a step taken back out of main at its landing (its entry and Step 0), a choice taken under self-rule, a review of a choice, the landing, and a handover.
+- A step's commits are only the points another session resumes from: a stop (its open item and Step 0), the preparation commit, the dispatch entry once the builder's identity is in it, a repair round sent (its round brief and the round's entry), a send-back sent (its file), a step taken back out of main at its landing (its entry and Step 0), a choice taken under self-rule, a review of a choice, the landing, and a handover.
 - Every other ledger record (a builder's report saved, the builder's usage under `builder_usage`, a refuter report saved, a reviewer recorded, a ruling booked) is written to disk in the main checkout.
   - It is carried by the next of those commits of its plan.
 - **The form of a commit.** Every commit the session makes on main names its paths, so that it records only what it names, whatever another skill has staged.
@@ -464,7 +477,7 @@ The table holds seven kinds of stop, each for a decision for the user, and two r
 | A wrong premise | A premise found wrong that the plan cannot absorb | The stop message, below | The user's ruling |
 | A red check | A red check no fix within the plan covers | The stop message, below | The user's ruling |
 | A rule clash | A contradiction between two established rules or decisions, an ADR among them, except a ruling of the user that replaces a bullet ending "(self-rule)", which is no clash | The stop message, below | The user's ruling |
-| A finding that is the user's | A finding that changes a public shape or an established decision; or one that neither the repair rounds nor a fix at landing close (a finding outside the step's part, work the last round left undone, a changed view not fixed at landing), which goes where "What earns a step of its own" says, by a ruling of the user or, under `self_rule: on`, a choice `references/self-rule.md`, "Closing an open item", books | The stop message, below | The user's ruling |
+| A finding that is the user's | A finding that changes a public shape or an established decision; or one that neither the repair rounds nor a fix at landing close (a finding outside the step's part, work the last round left undone, a report still unfinished after its send-back, a changed view not fixed at landing), which goes where "What earns a step of its own" says, by a ruling of the user or, under `self_rule: on`, a choice `references/self-rule.md`, "Closing an open item", books | The stop message, below | The user's ruling |
 | The roadmap diff | The closing step's `/roadmap done`, which shows its diff of the roadmap | The diff, in the stop message | The user's approval of the diff |
 | A model other than the configured one | The runner served a builder, a reviewer, a brief-check agent or a diagnosis agent launched as an effort agent a model that is not the configured one: a different model family, or an older version than the newest the configured alias names in the runner's model list ("Launching a builder") | The stop message, below, with the configured value, the served model and the Claude Code version | The user's ruling |
 | No configuration | A refusal: no `plan.yaml` is in the folder the call names or in the three places at the repository root ("What it reads" 1); a path of that file refused as `/plan`'s Stops row "A path refused" says is refused here too, and that row says what the refusal shows and what resumes it, with this skill's call in place of `/plan` | The places looked in, and `/ordo-init` | `/ordo-init`, then the invocation again |
@@ -498,7 +511,7 @@ The table holds seven kinds of stop, each for a decision for the user, and two r
 | Relaunching a dead builder silently | Its partial work in the worktree is lost without the user knowing | Report it as "Resuming, and handing the plan over" says; a continuation builder takes over the worktree when the user says so |
 | Sending a finding that changes a public shape or an established decision back to the builder | The builder then takes a decision for the user | Raise it as a stop |
 | Raising a finding inside the step's part as a stop, or as a step of its own | The part is left unfinished, and the step list grows by a step per finding | Send it back in the repair rounds, as Steps 8 says |
-| Handing a miss inside the step's part back as a gap in a report | The work the user asked for is left undone | Close it in the repair rounds or at landing, or raise it to the user as an open item, by "Stops" |
+| Handing a miss inside the step's part back as a gap in a report | The work the user asked for is left undone | Send an unfinished report back to the same builder before any review, as Steps 6 says; close a miss the review finds in the repair rounds or at landing, or raise it to the user as an open item, by "Stops" |
 | Minting a step because the work is inconvenient now | The open step does not end what it exists to end | Widen the open step's path list; see "What earns a step of its own" |
 | An option that breaks a written rule, in a stop | The user is asked to weigh something that is not allowed | Leave it out; do not mention it |
 | Proposing a check for a recurring cause that is a matter of judgment | A script's output then stands in for a judgment that is made by reading | Propose a rule sentence or a change to the text that should have prevented it, and a check only for a fact a machine computes, as "The recurring-findings pass" says |
@@ -520,6 +533,7 @@ The table holds seven kinds of stop, each for a decision for the user, and two r
 - Nothing in the loop repeats without a count:
   - a full step gets one brief check (the `spec` skill's "Steps / The brief check" 4), the repair rounds of the round cap, one refutation before the first round and one over each round;
   - a small text step gets one refutation, no brief check and no repair round;
+  - each report of a builder, the first one and each round's reply, gets at most one send-back (Steps 6 and 8);
   - every step gets two stops before its build (the `spec` skill's "Steps / A stop" 3) and one return out of main (the `land` skill's Steps 6).
 - A step that cannot go on within those counts stops for the user by "Stops", and the loop moves to the next step.
 - After its last round a step lands.

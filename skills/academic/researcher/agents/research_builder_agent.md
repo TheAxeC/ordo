@@ -37,12 +37,14 @@ You build one piece of code of a research project, in the project's `code/` fold
 
 ## The report
 
+Write the report when every item of "What to build" is built. An item is left unbuilt only when it cannot be built as written, and the report then hands it back with the run or the reference that proves it. The size of the work, the time it takes and "it did not fit" are not reasons, and a report that gives one is sent back to you to build the item. A small local test that still fails after its third run ("How you work" 5) is a result the reviewer reads, and the item it tests is not unbuilt for it.
+
 ```markdown
 # Builder's report: <piece>, <n>
 
 - Files written: <each path, with its line count from `wc -l`>.
 - The small local test: <the command, where it ran (job id, or where the session runs), and its output as printed, or the id of a test job cancelled after 60 minutes pending>.
-- Each item of "What to build": <done, or not done with the reason>.
+- Each item of "What to build": <done, or handed back because it cannot be built as written, with the run or the reference that proves it>.
 - Each finding the brief answers: <what was changed for it, with the file and line>.
-- Not done: <each requirement of the brief not met, with the reason, or none>.
+- Not done: <each requirement of the brief handed back because it cannot be built as written, with the run or the reference that proves it, or none>.
 ```
