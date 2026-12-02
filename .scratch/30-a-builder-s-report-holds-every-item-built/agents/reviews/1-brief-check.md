@@ -148,4 +148,23 @@ Agent usage: a68828f1f8f10dfbb, claude-opus-5-5, 141318 tokens, 31 tool uses, 5.
 
 ## Closed (the session's change to the brief for every finding above, and each dictated line added after the check, made before the preparation commit)
 
-- Every finding above is raised in the stop of step 1 (Open item B in the state file and Step 0 of `plan.md`) or closed under self-rule (Open item A, C162); the changes the brief absorbs are listed under step 1's Step 0 and are made in the brief the next `/spec 30 1` writes, which completes this section.
+- 1. Names, finding 1 (line 520 without a count): "What to build" item 5 changes lines 520 to 523 with the count of one send-back per report (Rulings "Open item A", C162).
+- 1. Names, finding 2 (the Anti-patterns row at line 501): item 5 changes its "Do instead" to name the send-back first.
+- 1. Names, finding 3 (`researcher_revision` and `revision.svg`): item 8 adds the self-loop there; "Paths this step writes", the plan's step line and the character-set check name `revision.svg`.
+- 1. Names, finding 4 (node "F" not drawn): item 8 adds the self-loop on "F".
+- 1. Names, finding 5 (no term for the send-back): item 4 adds the term "send-back", dictated, ruled in "Open item B" (2) (a).
+- 1. Names, the weak tension with `shared-rules.md` line 15: left as it is; the new bullet is the narrower rule for a builder's report, and line 15 covers a request as a whole.
+- 3. Premises, ADRs 0053 and 0055: named under "What is on the tree" with their sentences, and under "Read".
+- 4. Cases and checks, finding 1 (case 5 without text): item 4's third sentence and item 5's Steps 6 bullets say the orchestrator rules on an item handed back with its proof.
+- 4. Cases and checks, finding 2 (case 7 on `refute/SKILL.md`): the case now checks line 516 of `plan-orchestration/SKILL.md` only.
+- 4. Cases and checks, finding 3 (an uncounted repeat): the count of one, and the stop at the second unfinished report, are in "What to build" 3, items 5 and 7, and two new cases.
+- 4. Cases and checks, finding 4 (rule 12 against rules 3, 4 and 17): the ruled rule 12 speaks of a miss only; a new case checks that a rule 3 stop stays a stop.
+- 4. Cases and checks, finding 5 (case 2 and the figures): item 8 and case 2 say no label or SVG holds the phrase.
+- 5. The question, items 4 and 8 and cases 1 and 2: kept; they are read by the refutation, which the plan's gate holds.
+- 6. Implied inputs, the executors `inline` and `academic-paper`: item 5 says the session builds the item before the report is read, and a case covers `inline`.
+- 6. Implied inputs, the record of a send-back: item 5 writes and commits `agents/briefs/<step>-send-back.md` as a resume point, and item 4 and line 244 add "a send-back sent" to the resume points.
+- 6. Implied inputs, the researcher's agent id and report file: item 7 keeps the id beside the report, and the next report replaces the report file.
+- 6. Implied inputs, a test failing after three runs: item 6 says it is a result the reviewer reads, not an unbuilt item.
+- 8. Dictated text, findings 1 to 4: the four lines are replaced by the wording ruled in "Open item B" (1) (a).
+- The dictated line added after the check, the term "send-back": holds (skill layout, "Writing for an agent", a term in one sense; prose standard, one paragraph per line, ASCII).
+- The dictated lines rewritten after the check, rule 7, rule 12 and the two shared rules: hold; each uses "hand-back" in its glossary sense, the builder as the actor, "cannot be built as written" and "it did not fit" in one form.
