@@ -19,6 +19,10 @@ repository:
   visibility: public
 code_availability:
   status: deposited
+  visibility: public
   url: "https://github.com/TheAxeC/ordo"
+  repo: ordo
+  description: "Agent skills for Claude Code and Codex that run a multi-step change as a plan: each step is briefed, built in its own git worktree, reviewed, and cherry-picked onto main once its checks pass."
+  topics: [agent-skills, ai-agents, claude-code, code-review, codex, developer-tools, git-worktree, llm-agents, orchestration]
 reproduced:
   status: none
