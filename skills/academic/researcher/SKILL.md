@@ -377,12 +377,12 @@ The session directs the work through the six stages of `references/research_stag
     - Make `logs/` beside `<copy>` with `mkdir -p`, so that the job scripts' `../../logs/` of `references/slurm.md` writes there.
     - Run `'<copy>/run_all.sh' '<the folder of the raw inputs>'` once, through the scheduler on a cluster as item 10 gives a job.
     - Compare each number and each table it yields by its values, and each figure by the values `paper.py` draws it from, with the reported one in `code/results/` and `code/figures/`, and write the comparison to `notes/reproduction-<YYYY-MM-DD>.md`, linked from the README.
-    - Call a number reproduced only after this run shows it equal to the reported one.
-    - A difference sends the work back to the stage that made the number, the table or the figure, Baseline or Experiments, and Consolidate then makes one more reproduction run.
+    - Call a number reproduced only after this run shows it equal to the reported one, or, for a number from a nondeterministic step (GPU training on another GPU type, other library versions), inside the interval the result reports (its seed interval or CI) with every claim made from it still holding; a number reported without an interval is equal or it differs. The comparison names the tolerance it used for each number.
+    - A difference beyond that tolerance sends the work back to the stage that made the number, the table or the figure, Baseline or Experiments, and Consolidate then makes one more reproduction run.
     - A second reproduction run that still differs is the stop "A number that does not reproduce".
     - Copy the reproduction run's logs into the project's `logs/` with `cp`, then remove the folder `mktemp -d` made with `rm -r` once the comparison is written.
-    - Bring `code/README.md` to the layout of `references/project_layout.md`, "The code README", from the code the reproduction run ran, its command and the files it yielded, once the comparison shows no difference.
-    - Done when the comparison shows no difference and `code/README.md`, read back, holds the eight headings of that layout, or the stop is raised.
+    - Bring `code/README.md` to the layout of `references/project_layout.md`, "The code README", from the code the reproduction run ran, its command and the files it yielded, once the comparison shows no difference beyond its tolerance.
+    - Done when the comparison shows no difference beyond that tolerance and `code/README.md`, read back, holds the eight headings of that layout, or the stop is raised.
 17. Consolidate: write the record of the experiments, `experiment-record.yaml` in the project folder, in the form of Schema 9 of `references/handoff_schemas.md`, "Experiment Provenance Intake".
     - Write `experiment_intake_declaration` with `status: experiments_declared`, `declared_at` and `declared_by: scholar`.
     - Write one entry of `experiment_provenance[]` for each experiment of `## Results and how to reproduce`: its `experiment_id`, its `title`, its `repro_lock` in the shape of `references/artifact_reproducibility_pattern.md`, its `planned_vs_executed[]` with each result file, metric and value, and its `known_limitations[]`.
