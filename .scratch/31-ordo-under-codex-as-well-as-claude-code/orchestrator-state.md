@@ -48,7 +48,15 @@ repair_reviewer: claude:sonnet  # from docs/plan.yaml.
 ```yaml
 dispatch:               # or the block /spec writes (a list when plan.yaml's workers_at_once is above 1). /spec writes the entry at the end of its preflight with step and `landing: preparing`, writes `"running: <agent id>"` into brief_check while the brief-check agent runs, base after its preparation commit and worktree before it creates the worktree, and fills the entry at its Steps 9, so that it holds: step, executor, worker, worktree (<worktree_root>/<slug>-<step>), base, launched, report (the builder's report, at the path the brief names), brief_check (the brief check's report path, with the agent's id, its served model, tokens, tool uses and time, or `none, a small text step` for a small text step), landing, round. `landing` is `preparing` while /spec runs, then `not-started`, `cherry-picking` while /land cherry-picks, and `backed-out` after a red line took the step back out of main. The orchestrator adds session_id, the builder's agent id followed by the model the runner served it (<agent id> (<served model>)), as soon as the builder is dispatched and its model read, builders_before (the agent id and served model of each builder it replaced, as <agent id> (<served model>, stopped) or <agent id> (<served model>, dead), one after another), builder_usage (the builder's tokens, tool uses and time from its completion notice) beside report when the builder's report is saved, and reviewer_report (the refuter report's path, with each reviewer's agent id, served model, tokens, tool uses and time, or, for a reviewer stopped for another model, its agent id, served model and stopped) at the review. A value that holds `: ` (brief_check while its agent runs, builder_usage after a repair round, reviewer_report after a run over a round) is written in double quotes, so the block stays valid YAML. A diagnosis agent has no key here: the session that starts it writes its id and role into plan.md's Agents section, as the diagnose skill's Rules say. A step dispatched while another in flight, of this plan or of another open plan, names a file its brief also names carries shared_paths: each shared file, the other step's plan and step, and why the merge at landing is simple, as plan-orchestration's "Two steps in flight" says; with no shared file the key is left out.
 - step: 1
-  landing: preparing
+  base: 17c8162
+  worktree: .agents/worktrees/31-ordo-under-codex-as-well-as-claude-code-1
+  executor: agent
+  worker: claude:opus
+  launched: 2026-12-21
+  report: .scratch/31-ordo-under-codex-as-well-as-claude-code/agents/reviews/1-report.md
+  round: 0
+  landing: not-started
+  session_id: ade5a8462d16ee7c6 (claude-opus-5-5)
   brief_check: ".scratch/31-ordo-under-codex-as-well-as-claude-code/agents/reviews/1-brief-check.md (a18b7dabc193f00f5, claude-opus-5-5, 195452 tokens, 46 tool uses, 7m 37s)"
 ```
 
