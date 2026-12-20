@@ -54,10 +54,11 @@ dispatch:               # or the block /spec writes (a list when plan.yaml's wor
   worker: claude:opus
   launched: 2026-12-21
   report: .scratch/31-ordo-under-codex-as-well-as-claude-code/agents/reviews/1-report.md
-  round: 0
+  round: 1
   landing: not-started
+  reviewer_report: ".scratch/31-ordo-under-codex-as-well-as-claude-code/agents/reviews/1-refuter.md (ac34158dbfd57f9c9, claude-opus-5-5, 325437 tokens, 65 tool uses, 8m 33s)"
   session_id: ade5a8462d16ee7c6 (claude-opus-5-5)
-  builder_usage: "first run, handed back: 291444 tokens, 51 tool uses, 8m 36s"
+  builder_usage: "first run, handed back: 291444 tokens, 51 tool uses, 8m 36s; the build after the cases ruling: 368217 tokens, 138 tool uses, 30m 7s"
   brief_check: ".scratch/31-ordo-under-codex-as-well-as-claude-code/agents/reviews/1-brief-check.md (a18b7dabc193f00f5, claude-opus-5-5, 195452 tokens, 46 tool uses, 7m 37s)"
 ```
 
