@@ -57,7 +57,7 @@ A finding that is neither closed in the repair rounds nor fixed at landing is an
 
 ## Closed items (the log of what was raised and how it ended; no report carries it)
 
-- none.
+- 2026-12-21: Open item A, the efforts a `plan.yaml` accepts for each runner (brief check of step 1): closed under self-rule, C163.
 
 ## The standing demands (from Axel, in force)
 
