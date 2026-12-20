@@ -57,6 +57,7 @@ dispatch:               # or the block /spec writes (a list when plan.yaml's wor
   round: 0
   landing: not-started
   session_id: ade5a8462d16ee7c6 (claude-opus-5-5)
+  builder_usage: "first run, handed back: 291444 tokens, 51 tool uses, 8m 36s"
   brief_check: ".scratch/31-ordo-under-codex-as-well-as-claude-code/agents/reviews/1-brief-check.md (a18b7dabc193f00f5, claude-opus-5-5, 195452 tokens, 46 tool uses, 7m 37s)"
 ```
 
