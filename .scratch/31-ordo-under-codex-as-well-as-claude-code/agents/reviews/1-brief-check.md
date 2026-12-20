@@ -331,3 +331,31 @@ Each record was read for its part in force: its Status line, its Decision, and e
 - How the ADR conflicts are closed (0064's "five keys", 0052's list of deviations, 0009's sources) is a ruling.
 
 Agent usage: a18b7dabc193f00f5, claude-opus-5-5, 195452 tokens, 46 tool uses, 7m 37s.
+
+## Closed
+
+Each finding is closed by a change to the brief at `agents/briefs/1.md`, except the effort vocabulary, closed by Open item A under self-rule (C163).
+
+- Codex effort `ultra` (checks 5 and 6): Open item A rules that both runners accept exactly the five levels; "What to build" 2 refuses any other effort naming the five, and "Cases" holds `ultra` refused in a `codex:` and a `claude:` block and `xhigh` accepted.
+- A Codex run started from Claude Code (check 6): settled by two `codex exec` runs, recorded under "What is on the tree": the shell inherits `CLAUDECODE=1`, and `env -u CLAUDECODE -u CLAUDE_CODE_ENTRYPOINT codex exec` clears it. The runner check stays as ruling D12 has it; its refusal says how to start the session without the other runner's variable, an empty variable counts as unset (Decision 7), and step 2's line starts its Codex session that way.
+- `task_name` collisions (checks 5 and 6): `<role>_<entry>_<step>_<n>` with the lowest free `<n>`, in the character set the tool asks for, and a refusal when the rollout lookup finds none or two (What to build 1, Decision 3).
+- `codex exec resume` and the thread id (check 6): a run showed the same id after resume, recorded under "What is on the tree".
+- Resumed agents (checks 5 and 6): time summed over every `task_complete`, a rollout with none timed from its first to its last record, the served model checked on every `turn_context`, tokens from the last `token_count`, a rollout of two models priced per turn (What to build 1 and 5, Decision 4); cases for two turns added.
+- The Codex reader of `session-retro` (checks 5 and 6): every file at any depth read by its own first record, subagent rollouts printed with `--session`, injected messages under a runner-context label, a mixed folder read file by file, the `--session` value refused outside letters, digits and `-` (What to build 6); cases added.
+- The non-plan skills under Codex (checks 1, 2, 5 and 7): the launch section gains the part on a fresh agent on the runner's default agent, under Codex `agent_type: "default"` and `fork_turns: "none"`; the ten skills name it, their files are in the paths, and ADRs 0014, 0027, 0030, 0035, 0052 and 0053 are named.
+- Files outside the paths made false (check 1): `sessions.md`, `plan-retro/SKILL.md`, `refute/templates/report.md` and `diagnose/templates/diagnosis.md` are in the paths with their changes stated; the catch-all path names the greps to run.
+- Terms (checks 1, 2 and 3): "What to build" 3 states the change of each of **configuration block**, **effort agent**, **reviewer**, **completion notice**, **cost script**, **reader, of the transcripts**, **window, of the transcripts**, **change point** and **keep point**; the premise now says which entries name Claude Code and which do not; `docs/dev/scripts.md:33,36` are rewritten (What to build 6).
+- The step line's grep check (checks 2 and 5): the case and "Verify before you report" 6 now require the launch section's lines only, the Stops rows holding neither variable's name.
+- "Each skill that starts an agent" (check 2): the launch section's two parts list the skills each covers.
+- An unknown top-level runner (check 2): a case `gemini:` refused as an unknown key.
+- Decision 2's count (check 3): 20 of 159 rollouts, corrected.
+- Retro cases 1 and 3 as tests (check 4): kept as quoted runs; the two tests are the Codex rollout case of ruling D18 and the redaction case.
+- Configuration inputs (check 6): top-level efforts beside a block, `codex:` with no value, a project holding both forms and `repair_reviewer` of the other runner are refusals in "What to build" 2 with their cases.
+- Rollout inputs (check 6): the `archived_sessions` folder searched, two files for one id an error, an id outside letters, digits and `-` an error, the third argument's usage line stated, a model the table lacks a case.
+- `pin.sh` inputs (check 6): no `~/.agents/agents`, `~/.agents/skills` created when missing, a folder reached twice linked once, a relative `CODEX_HOME` refused, a real `.toml` file refused; each a case.
+- `sync_rules.py` inputs (check 6): `--only agents`, the link targets that are no drift, `--write` replacing nothing that exists, `--only glossary` not reporting it; each a case (Decision 9).
+- The agent files' load case (check 5): it now checks the name, the level and the description against the `.md`.
+- ADR 0064's "each with the five keys" (check 7): the brief follows it; each block holds all five keys (Decision 8), and the **runner block** entry's wording agrees.
+- ADR 0009, 0027 and 0052 (check 7): refined to their current state as rules file rule 5 asks (What to build 8); 0052 gains one bullet for the tool that starts the copied files' agents.
+- The README `cp` line (check 8): preceded by `mkdir -p` and `rm -f`, as the Claude Code block does.
+- Dictated lines added or rewritten after the check, each read against the rules file and the standards pages and holding: the section name "Launching an agent"; the `task_name` form `<role>_<entry>_<step>_<n>`; the refusal's example `env -u CLAUDECODE -u CLAUDE_CODE_ENTRYPOINT codex`; the README commands `mkdir -p ~/.codex/agents` and `rm -f ~/.codex/agents/ordo-*.toml`; the usage line `python3 plan_cost.py <ledger folder> [<transcript root> [<codex sessions root>]]`. Each is found by `grep -n` of its words in `agents/briefs/1.md`.
