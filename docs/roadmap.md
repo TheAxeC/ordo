@@ -20,6 +20,13 @@ Status: `[ ]` open, `[~]` in progress, `[x]` done (its gate ran and passed, with
 - Waits on: <entry numbers with the reason, or nothing>
 -->
 
+## 31. Ordo under Codex as well as Claude Code
+
+- Status: [ ]
+- Goal: Every skill and agent of Ordo installs and runs under Codex as under Claude Code: `utils/pin.sh` links the skills into `~/.agents/skills` and the agents into Codex's agent folder as well as Claude Code's, the plan configuration takes `codex:<model>` beside `claude:<model>` for `worker`, `reviewer` and `repair_reviewer`, the skills that start agents start them under either runner, `usage.py` books a step's tokens from Codex session logs as from Claude Code's, and the README's install covers both runners.
+- Gate: On a release candidate pinned with `utils/pin.sh <tag>`, `utils/pin.sh` with no tag reports every skill linked in `~/.agents/skills` and every agent linked in Codex's agent folder; a Codex session on the pinned skills runs `/plan` to `/land` of one entry on a scratch repository with `worker: claude:<model>`, and a Claude Code session does the same with `worker: codex:<model>`, each landing booking its builder's tokens, tool uses and time from that builder's session log, the user reading both transcripts; `sh skills/orchestration/land/templates/checks.sh <state file>` of the plan prints `checks: <n> commands passed`, with `check_config.test.sh` holding a case that accepts `codex:<model>` and `pin.test.sh` a case for the links in `~/.agents/skills`.
+- Waits on: nothing.
+
 # Not yet specified
 
 <!-- An entry:
