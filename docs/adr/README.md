@@ -69,3 +69,5 @@ A record is `NNNN-<decision-as-a-phrase>.md` from `template.md`, numbered in ord
 | [0060](0060-one-standard-library-drawing-engine-kept-in-handbook-draws-every-figure.md) | One standard-library drawing engine, kept in handbook, draws every figure |
 | [0061](0061-each-writing-agent-reads-the-draft-and-the-script-outputs-from-their-files.md) | Each writing agent reads the draft and the script outputs from their files |
 | [0062](0062-paper-s-edit-mode-fills-gaps-and-makes-stated-changes-by-a-patch-the-script-confines-to-the-blocks-the-session-finds.md) | Paper's edit mode fills gaps and makes stated changes by a patch the script confines to the blocks the session finds |
+| [0063](0063-each-session-starts-its-agents-on-its-own-runner-claude-code-or-codex.md) | Each session starts its agents on its own runner, Claude Code or Codex |
+| [0064](0064-a-plan-yaml-configures-each-runner-in-a-block-of-its-own-or-one-runner-in-the-flat-form.md) | A plan.yaml configures each runner in a block of its own, or one runner in the flat form |
