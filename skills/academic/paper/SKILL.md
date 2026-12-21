@@ -193,7 +193,7 @@ Steps 1 to 6 run once, in order, before the items of the mode. Steps 7 to 15 are
    - A new agent starts only for a role's first start in a run, for each of Phase 4a, 4b, 6a and 6b of full mode, for the starts of the literature search below, and when the agent to resume is gone.
    - Every later task of a role goes to the agent that holds the role's work, resumed. In full mode that agent is the Phase 4b draft writer for the draft writer and the Phase 6b peer reviewer for the peer reviewer.
    - Resume an agent on its agent id as `plan-orchestration`'s "Launching an agent", the resume, says. The agent keeps its context, no new agent starts, and the message holds what "Agent prompts" gives for a second message.
-   - When the agent to resume is not in the runner's agent listing of `plan-orchestration`'s "Launching an agent", start a new agent of the role with a start's prompt, and give it the files the gone agent wrote.
+   - When the agent to resume is gone, as `plan-orchestration`'s "Launching an agent", the resume, says, start a new agent of the role with a start's prompt, and give it the files the gone agent wrote.
    - The literature search: the starts of the literature strategist in full, outline-only and lit-review mode, which give "Search Strategy + Source Corpus".
      - The session decides whether one strategist runs or several with a merge, and writes each start's brief itself.
      - When `config.md` gives the row Number of sources, the session splits it into a target range in each strategist start's brief, one range per start, the ranges summing to the number (`agents/literature_strategist_agent.md`, "Source Count Guidelines"). Left empty, the session decides the search with no target range.

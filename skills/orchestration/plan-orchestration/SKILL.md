@@ -444,12 +444,17 @@ An effort agent is a builder, a reviewer, a brief-check agent, a diagnosis agent
 - **The resume.** A repair round, a send-back or a cases ruling resumes the agent on its agent id with the message.
   - Under Claude Code, the runner's message tool.
   - Under Codex, `followup_task`, which gives an existing agent a new task and starts its turn when it is idle; `send_message` starts no turn.
+  - A skill that resumes an agent it started earlier in the run can resume it under Claude Code while the runner's agent listing shows it.
+  - Under Codex, such an agent can be resumed while `list_agents` gives its task name with the status `running`, `pending_init`, `completed` or `interrupted`, since `followup_task` resumes a completed or interrupted agent.
+  - An agent that can no longer be resumed is gone.
 - **The stop.**
   - Under Claude Code, the runner's stop tool on the agent id.
-  - Under Codex, `stop_agent` on the agent's task name, read from its rollout as above.
+  - Under Codex, `interrupt_agent` with the agent's task name, read from its rollout as above, as `target`.
 - **The listing.** The session tells whether an agent is still running from the runner's agent listing.
   - Under Claude Code, the runner's own agent listing.
-  - Under Codex, `list_agents`, which lists the live agents of the session's tree by task name. A recorded agent is in the listing when its task name, read from its rollout as above, is.
+  - Under Codex, `list_agents`, which lists the agents of the session's tree by task name with a status, and keeps an agent that ended.
+  - Under Codex, the runner's agent listing shows a recorded agent, and the agent is listed, only while `list_agents` gives its task name, read from its rollout as above, with the status `running` or `pending_init`.
+  - Under Codex, the runner's agent listing no longer shows an agent whose task name `list_agents` gives with the status `completed`, `interrupted` or `errored`, or does not give at all, and the agent is no longer listed.
 - **The report.** The agent's report is read from the file its prompt names.
   - Under Claude Code, an agent that wrote no report file gives its report as the final message its completion notice carries.
   - Under Codex, `wait_agent` returns no content, so an agent that wrote no report file gives its report as the last assistant message of its rollout.
