@@ -119,7 +119,7 @@ Self-check failures are not errors: they are the agent's guardrail. Document the
 
 ## Invocation protocol
 
-The orchestrator passes the input contract via the Agent tool with `model: sonnet` or higher. The agent returns the serialised compliance_report. The orchestrator validates against Schema 12 before appending to passport.
+The orchestrator passes the input contract when it starts the agent as `plan-orchestration`'s "Launching an agent", "A fresh agent on the runner's default agent" says, and on Claude Code on `sonnet` or higher. The agent returns the serialised compliance_report. The orchestrator validates against Schema 12 before appending to passport.
 
 ## Related reading
 

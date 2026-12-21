@@ -18,7 +18,7 @@ Show this to the user, then go on to section 2 at once. The user reads and think
 
 ### 2. Start the agents
 
-Start three or more agents at once, each as a fresh agent on the runner's general-purpose agent with the runner's defaults, its prompt setting no model and no effort. Each must produce a **radically different** interface for the deepened module.
+Start three or more agents at once, each as a fresh agent on the runner's default agent, as `plan-orchestration`'s "Launching an agent", "A fresh agent on the runner's default agent" says, its prompt setting no model and no effort. Each must produce a **radically different** interface for the deepened module.
 
 Give each agent a prompt of its own with the technical facts (file paths, coupling details, dependency category from `references/deepening.md`, what sits behind the seam). That prompt is independent of the explanation of the problem space written for the user in section 1. Give each agent a different design constraint:
 

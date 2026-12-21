@@ -7,7 +7,8 @@
 # A tag whose skills stand at the top level (v1.0.0 of Ordo) is pinned and linked.
 # Check mode fails with no pinned worktree, names a link into the live clone and a missing link, and passes on a fresh pin.
 # CLAUDE_CONFIG_DIR names a folder the glob also finds, which pins, or another folder that is linked; ORDO_SKILL_DIRS, split on spaces and tabs, replaces the list.
-# ~/.agents/skills: pin mode removes each link to the pinned worktree or the live clone and keeps a real folder and a link to anywhere else; check mode names such a link; the folder is left alone when ORDO_SKILL_DIRS is set.
+# ~/.agents/skills, the folder Codex reads, is a default skill folder: the first pin creates it and links every skill there with no agents folder beside it; a real folder and a link to anywhere else there are left as they are; a real folder there under a skill's name is refused before anything changes; a ~/.agents/skills that links to ~/.claude/skills is one folder; the folder is left alone when ORDO_SKILL_DIRS is set and does not list it.
+# The Codex agents: pin mode links agents/codex/<name>.toml of the tag into ~/.codex/agents, or $CODEX_HOME/agents when CODEX_HOME is set, creating the folder, and removes the link of an agent the tag drops; a tag with no agents/codex/ links none, prints its line and creates no Codex agent folder; a relative CODEX_HOME and a real file under an agent's name are refused before anything changes; check mode names a missing link; a file of agents/codex/ is no agent of the Claude Code agent folders.
 # The grouped layout, each skill in a group folder under the skills folder. A tag with two groups and a skill in each is pinned, each skill linked under its own name to its folder inside its group, and check mode passes: a failure leaves a grouped tag unpinnable.
 # A pin of a grouped tag over a pin of a flat tag, and of a flat tag over a grouped one, puts each link at the skill's place in the tag pinned: a failure leaves a link to a folder the pinned worktree no longer has, so the skill does not load.
 # A tag with one skill name in two groups, or in the flat and the grouped place, is refused before anything changes: a failure links one of the two folders unseen.
@@ -38,12 +39,13 @@ script_dir=$(CDPATH= cd "$(dirname "$0")" && pwd -P)
 
 export HOME="$test_root/my home"
 export ORDO_STABLE="$HOME/.local/share/ordo-stable"
-unset ORDO_SKILL_DIRS CLAUDE_CONFIG_DIR
+unset ORDO_SKILL_DIRS CLAUDE_CONFIG_DIR CODEX_HOME
 d1=$HOME/.claude/skills
 d2=$HOME/.claude-work/skills
 a1=$HOME/.claude/agents
 a2=$HOME/.claude-work/agents
 d3=$HOME/.agents/skills
+c1=$HOME/.codex/agents
 mkdir -p "$d1" "$d2" "$HOME/.claude-science"
 
 # Runs pin.sh with the given arguments and sets out, err and status from the run. The skills summary line and the agents line are read apart, and each must name only folders under the scratch roots.
@@ -84,9 +86,9 @@ links_state() {
     done
 }
 
-# Prints each entry of the two agent folders with its link target, one per line, to compare the entries before and after a run.
+# Prints each entry of the two agent folders and of the Codex agent folder with its link target, one per line, to compare the entries before and after a run.
 agent_links_state() {
-    for entry in "$a1"/* "$a2"/*; do
+    for entry in "$a1"/* "$a2"/* "$c1"/*; do
         printf '%s -> %s\n' "$entry" "$(readlink "$entry")"
     done
 }
@@ -123,12 +125,15 @@ run_pin
 
 run_pin v1
 [ "$status" -eq 0 ] || fail "first pin failed: $out $err"
-for dir in "$d1" "$d2"; do
+for dir in "$d1" "$d2" "$d3"; do
     for skill in alpha beta; do
         [ "$(readlink "$dir/$skill")" = "$ORDO_STABLE/skills/$skill" ] ||
             fail "$dir/$skill does not link into the pin"
     done
 done
+[ ! -e "$HOME/.agents/agents" ] || fail "pin.sh created an agents folder beside $d3"
+expect_line "$out" "pinned: 0 Codex agents linked in: $c1" "a tag with no agents/codex/ printed no Codex agents line"
+[ ! -e "$c1" ] && [ ! -L "$c1" ] || fail "a tag with no agents/codex/ created $c1"
 [ -z "$(ls -A "$HOME/.claude-science")" ] ||
     fail "pin.sh created $(ls -A "$HOME/.claude-science") in a config folder with no skills folder"
 run_pin
@@ -255,23 +260,39 @@ run_pin v2
 git -C "$repo" worktree list --porcelain | grep -q -x -F "worktree $other" ||
     fail "pinning dropped the registration of another missing worktree"
 
-# ~/.agents/skills, a folder the default list does not hold. Pin mode removes each link there to the pinned worktree or the live clone, and leaves a real folder and a link to anywhere else.
+# ~/.agents/skills: a real folder and a link to a folder outside Ordo there are left as they are, and check mode passes beside them.
 mkdir -p "$d3/find-skills" "$test_root/foreign/other"
 printf -- '---\nname: find-skills\n---\n' >"$d3/find-skills/SKILL.md"
-ln -s "$ORDO_STABLE/skills/gamma" "$d3/pinned"
-ln -s "$repo/skills/gamma" "$d3/clone"
 ln -s "$test_root/foreign/other" "$d3/other"
-run_pin
-[ "$status" -eq 1 ] || fail "check mode did not fail on a link in $d3 (exit $status)"
-expect_in "$err" "pin: $d3/pinned links to $ORDO_STABLE/skills/gamma" \
-    "check mode did not name the link in $d3"
 run_pin v2
-[ "$status" -eq 0 ] || fail "pinning with links in $d3 failed: $out $err"
-[ -L "$d3/pinned" ] && fail "the link into the pinned worktree in $d3 was not removed"
-[ -L "$d3/clone" ] && fail "the link into the live clone in $d3 was not removed"
+[ "$status" -eq 0 ] || fail "pinning beside a real folder and a foreign link in $d3 failed: $out $err"
 [ "$(readlink "$d3/other")" = "$test_root/foreign/other" ] ||
     fail "the link to a folder outside Ordo in $d3 was changed"
 [ -f "$d3/find-skills/SKILL.md" ] || fail "the real folder in $d3 was changed"
+run_pin
+[ "$status" -eq 0 ] || fail "check mode failed beside a real folder and a foreign link in $d3: $err"
+
+# A real folder in ~/.agents/skills under the name of a skill of the tag is refused before anything changes.
+rm "$d3/beta"
+mkdir "$d3/beta"
+skill_links_before=$(links_state)
+agent_links_before=$(agent_links_state)
+run_pin v2
+expect_refused v2 "a pin over a real folder in $d3"
+expect_in "$err" "pin: $d3/beta is a real directory; move it away and run again" \
+    "the real folder in $d3 was not refused with its message"
+rmdir "$d3/beta"
+ln -s "$ORDO_STABLE/skills/beta" "$d3/beta"
+
+# ~/.agents/skills a link to ~/.claude/skills is one folder: each skill is linked once and the summary line names the folder once.
+mv "$d3" "$d3.real"
+ln -s "$d1" "$d3"
+run_pin v2
+[ "$status" -eq 0 ] || fail "pinning with $d3 a link to $d1 failed: $out $err"
+expect_line "$out" "pinned: v2 ($(git -C "$repo" rev-parse --short v2)), 2 skills linked in: $d1, $d2" \
+    "a $d3 that links to $d1 was not read as one folder"
+rm "$d3"
+mv "$d3.real" "$d3"
 
 # CLAUDE_CONFIG_DIR naming a folder the glob also finds pins, and a folder only it names is linked.
 export CLAUDE_CONFIG_DIR="$HOME/.claude-work//"
@@ -292,7 +313,7 @@ unset CLAUDE_CONFIG_DIR
 
 # ORDO_SKILL_DIRS replaces the list, split on spaces and on tabs, and leaves the default folders and ~/.agents/skills alone.
 tab=$(printf '\t')
-ln -s "$ORDO_STABLE/skills/gamma" "$d3/pinned"
+rm "$d3/beta"
 export ORDO_SKILL_DIRS="$plain_root/a  $plain_root/b$tab$plain_root/c"
 run_pin v2
 [ "$status" -eq 0 ] || fail "pinning with ORDO_SKILL_DIRS set failed: $out $err"
@@ -300,8 +321,7 @@ for dir in "$plain_root/a" "$plain_root/b" "$plain_root/c"; do
     [ "$(readlink "$dir/beta")" = "$ORDO_STABLE/skills/beta" ] ||
         fail "$dir/beta not linked from ORDO_SKILL_DIRS"
 done
-[ "$(readlink "$d3/pinned")" = "$ORDO_STABLE/skills/gamma" ] ||
-    fail "the link in $d3 was removed with ORDO_SKILL_DIRS set"
+[ ! -e "$d3/beta" ] && [ ! -L "$d3/beta" ] || fail "$d3 was linked with ORDO_SKILL_DIRS set and not listing it"
 
 # A skill folder that is not an absolute path is refused before anything changes.
 export ORDO_SKILL_DIRS="$plain_root/a rel/skills"
@@ -323,10 +343,14 @@ done
 printf 'notes\n' >"$repo/agents/notes.txt"
 printf -- '---\nname: x\n---\n' >"$repo/agents/sub/x.md"
 printf -- '---\nname: hidden\n---\n' >"$repo/agents/.hidden.md"
+mkdir -p "$repo/agents/codex"
+for agent in ordo-a ordo-b; do
+    printf 'name = "%s"\n' "$agent" >"$repo/agents/codex/$agent.toml"
+done
 git -C "$repo" add -A
 git -C "$repo" -c user.name=t -c user.email=t@t commit -q -m agents
 git -C "$repo" tag v3
-git -C "$repo" rm -q agents/ordo-b.md
+git -C "$repo" rm -q agents/ordo-b.md agents/codex/ordo-b.toml
 git -C "$repo" -c user.name=t -c user.email=t@t commit -q -m drop-b
 git -C "$repo" tag v4
 
@@ -342,8 +366,15 @@ done
 expect_line "$out" "pinned: 2 agents linked in: $a1, $a2" "the first agent pin printed no agents line"
 [ ! -e "$HOME/.claude-science/agents" ] || fail "pin.sh created an agents folder beside no skills folder"
 
-# A file not ending .md, a file in a subfolder of agents/ and a hidden file are not agents: neither linked nor counted.
-for entry in notes.txt x.md sub .hidden.md; do
+# Each Codex agent of the tag is linked into ~/.codex/agents, created by the pin, and named in its own line.
+for agent in ordo-a ordo-b; do
+    [ "$(readlink "$c1/$agent.toml")" = "$ORDO_STABLE/agents/codex/$agent.toml" ] ||
+        fail "$c1/$agent.toml does not link into the pin"
+done
+expect_line "$out" "pinned: 2 Codex agents linked in: $c1" "the first Codex agent pin printed no Codex agents line"
+
+# A file not ending .md, a file in a subfolder of agents/ (agents/codex/ included) and a hidden file are not agents of the Claude Code agent folders: neither linked nor counted.
+for entry in notes.txt x.md sub .hidden.md codex ordo-a.toml; do
     [ -e "$a1/$entry" ] || [ -L "$a1/$entry" ] && fail "$a1/$entry was linked, and it is not an agent"
 done
 
@@ -355,6 +386,52 @@ run_pin
 [ "$status" -ne 0 ] || fail "check mode passed with an agent link missing"
 expect_in "$err" "pin: $a1/ordo-a.md does not link to $ORDO_STABLE/agents/ordo-a.md" \
     "check mode did not name the missing agent link"
+
+# Check mode fails naming a Codex agent link that is missing, and a pin links it again.
+run_pin v3
+[ "$status" -eq 0 ] || fail "pinning again before removing a Codex agent link failed: $out $err"
+rm "$c1/ordo-a.toml"
+run_pin
+[ "$status" -eq 1 ] || fail "check mode exited $status with a Codex agent link missing"
+expect_in "$err" "pin: $c1/ordo-a.toml does not link to $ORDO_STABLE/agents/codex/ordo-a.toml" \
+    "check mode did not name the missing Codex agent link"
+run_pin v3
+[ "$status" -eq 0 ] || fail "pinning again over a missing Codex agent link failed: $out $err"
+
+# A real file in ~/.codex/agents under the name of a Codex agent of the tag is refused before anything changes.
+rm "$c1/ordo-a.toml"
+printf 'my own codex agent\n' >"$c1/ordo-a.toml"
+skill_links_before=$(links_state)
+agent_links_before=$(agent_links_state)
+run_pin v3
+expect_refused v3 "a pin over a real file $c1/ordo-a.toml"
+expect_in "$err" "pin: $c1/ordo-a.toml is not a link; move it away and run again" \
+    "the real Codex agent file was not refused with its message"
+[ "$(cat "$c1/ordo-a.toml")" = "my own codex agent" ] || fail "a refused pin changed the real Codex agent file"
+rm "$c1/ordo-a.toml"
+ln -s "$ORDO_STABLE/agents/codex/ordo-a.toml" "$c1/ordo-a.toml"
+
+# CODEX_HOME set to an absolute path: the Codex agents are linked into $CODEX_HOME/agents, created by the pin, and not into ~/.codex/agents. A relative CODEX_HOME is refused before anything changes.
+rm -rf "$c1"
+export CODEX_HOME="$test_root/codex home"
+run_pin v3
+[ "$status" -eq 0 ] || fail "pinning with CODEX_HOME set failed: $out $err"
+[ "$(readlink "$CODEX_HOME/agents/ordo-a.toml")" = "$ORDO_STABLE/agents/codex/ordo-a.toml" ] ||
+    fail "the Codex agent was not linked into $CODEX_HOME/agents"
+[ ! -e "$c1" ] || fail "pin.sh linked into $c1 with CODEX_HOME set"
+expect_line "$out" "pinned: 2 Codex agents linked in: $CODEX_HOME/agents" "the Codex agents line does not name $CODEX_HOME/agents"
+export CODEX_HOME=rel/codex
+skill_links_before=$(links_state)
+agent_links_before=$(agent_links_state)
+run_pin v3
+expect_refused v3 "a pin with a relative CODEX_HOME"
+expect_in "$err" "pin: CODEX_HOME 'rel/codex' is not an absolute path" "the relative CODEX_HOME was not refused with its message"
+[ -z "$(ls -A "$work")" ] || fail "a pin refused for a relative CODEX_HOME wrote into $work"
+unset CODEX_HOME
+run_pin v3
+[ "$status" -eq 0 ] || fail "pinning again without CODEX_HOME failed: $out $err"
+# The case below starts, as the check of a missing agent link left it, with no entry ordo-a.md in the first agent folder.
+rm "$a1/ordo-a.md"
 
 # Check mode fails naming an agent link into the live clone; pin mode replaces it, since the tag holds the agent.
 ln -s "$repo/agents/ordo-a.md" "$a1/ordo-a.md"
@@ -428,6 +505,9 @@ for dir in "$a1" "$a2"; do
     [ "$(readlink "$dir/ordo-a.md")" = "$ORDO_STABLE/agents/ordo-a.md" ] ||
         fail "$dir/ordo-a.md lost its link when the tag dropped ordo-b.md"
 done
+[ -L "$c1/ordo-b.toml" ] && fail "$c1/ordo-b.toml still linked after the tag dropped it"
+[ "$(readlink "$c1/ordo-a.toml")" = "$ORDO_STABLE/agents/codex/ordo-a.toml" ] ||
+    fail "$c1/ordo-a.toml lost its link when the tag dropped ordo-b.toml"
 [ "$(cat "$a1/mine.md")" = "mine" ] && [ ! -L "$a1/mine.md" ] || fail "pin mode changed the user's own agent file"
 expect_line "$out" "pinned: 1 agents linked in: $a1, $a2" "the agents line does not count 1 agent"
 
@@ -469,11 +549,11 @@ expect_links() {
 run_pin g1
 [ "$status" -eq 0 ] || fail "pinning a grouped tag failed: $out $err"
 expect_links "a pin of a grouped tag" beta "$flat/one/beta" gamma "$flat/two/gamma"
-expect_line "$out" "pinned: g1 ($(git -C "$repo" rev-parse --short g1)), 2 skills linked in: $d1, $d2" \
+expect_line "$out" "pinned: g1 ($(git -C "$repo" rev-parse --short g1)), 2 skills linked in: $d1, $d2, $d3" \
     "the skills line of a grouped pin does not count 2 skills"
 run_pin
 [ "$status" -eq 0 ] || fail "check mode failed on a grouped pin: $err"
-expect_line "$out" "pinned: g1, 2 skills linked in: $d1, $d2" \
+expect_line "$out" "pinned: g1, 2 skills linked in: $d1, $d2, $d3" \
     "the skills line of check mode on a grouped pin does not count 2 skills"
 printf 'ok: a grouped tag is pinned\n'
 
@@ -556,7 +636,7 @@ run_pin g1-ledger
 [ -f "$ORDO_STABLE/.scratch/archive/done/briefs/skills/beta/SKILL.md" ] ||
     fail "the tag g1-ledger does not hold the SKILL.md inside its ledger folder"
 expect_links "a pin of a tag with a SKILL.md inside a ledger folder" beta "$flat/one/beta" gamma "$flat/two/gamma"
-expect_line "$out" "pinned: g1-ledger ($(git -C "$repo" rev-parse --short g1-ledger)), 2 skills linked in: $d1, $d2" \
+expect_line "$out" "pinned: g1-ledger ($(git -C "$repo" rev-parse --short g1-ledger)), 2 skills linked in: $d1, $d2, $d3" \
     "the skills line counts the SKILL.md inside a ledger folder"
 [ "$(ls "$d1" | tr '\n' ' ')" = "beta gamma " ] || fail "$d1 holds $(ls "$d1" | tr '\n' ' '), expected beta and gamma"
 printf 'ok: a SKILL.md inside a ledger folder is no skill\n'

@@ -1,8 +1,8 @@
 ---
 name: ordo-init
-description: "Set a repository up for the plan skills, by what the folder holds. In an empty folder it sets up a new repository: CLAUDE.md with the shared rules, docs/ with the change and prose standards, the standards pages, a roadmap, a glossary and an ADR folder, src/, utils/ with the build driver, .gitignore, LICENSE, README, the project skills and docs/plan.yaml. In an existing repository with no plan.yaml it drafts docs/plan.yaml and offers what it lacks: pages, the shared rules, the plan terms, the ignore rules. With a plan.yaml it checks that file and syncs the two blocks with their templates. The mode build writes utils/build.py from the verification page, with build, test, check and gate, and makes the page name them. It shows every draft and writes after approval. Triggers on: ordo-init, set up the plan skills, init plan.yaml, configure ordo, check plan.yaml, set up a new repo, scaffold a repository, new project repo, sync the shared rules, sync the glossary, ordo-init build, write the build driver."
+description: "Set a repository up for the plan skills, by what the folder holds. In an empty folder it sets up a new repository: CLAUDE.md with the shared rules, AGENTS.md linked to it, docs/ with the change and prose standards, the standards pages, a roadmap, a glossary and an ADR folder, src/, utils/ with the build driver, .gitignore, LICENSE, README, the project skills and docs/plan.yaml. With no plan.yaml it drafts docs/plan.yaml and offers what the repository lacks: pages, the shared rules, the plan terms, AGENTS.md, the ignore rules. With one it checks it, the two blocks and AGENTS.md. The mode build writes utils/build.py from the verification page, with build, test, check and gate, and makes the page name them. It shows every draft and writes after approval. Triggers on: ordo-init, set up the plan skills, init plan.yaml, configure ordo, check plan.yaml, set up a new repo, scaffold a repository, new project repo, sync the shared rules, sync the glossary, ordo-init build, write the build driver."
 metadata:
-  version: "7.0.0"
+  version: "7.1.0"
 ---
 
 # Set a repository up for the plan skills
@@ -107,6 +107,7 @@ Run from the repository root, the folder `<path>` names or else the current fold
 3. Draft "The tree" of `references/new-repository.md`, every file with its full text.
    - Under a quoted ruling ("What it reads" 9), a file whose full text the ruling holds is drafted as that text.
    - The plan-terms block of `docs/glossary.md` is filled from `templates/plan-terms.md`, as the shared-rules block of `CLAUDE.md` is from `templates/shared-rules.md`.
+   - The draft holds `AGENTS.md`, a link to `CLAUDE.md` with no text of its own, since `AGENTS.md` is the rules file a Codex session reads.
    - Before a file is drafted, its path is checked as Rules says of a file git ignores, and the draft marks an ignored file as that rule says.
    - A placeholder in a template (`<...>`) is filled from the answers or from the files written before.
    - Every placeholder of an installed standards page is filled from the answers, from the files written before, or with the value the template writes inside it when that is a default value (`<1000>` becomes `1000`).
@@ -154,6 +155,7 @@ Run from the repository root, the folder `<path>` names or else the current fold
    - Each placeholder "Steps / A new repository" 3 lists is named with it.
    - The step is done when the user has approved or corrected the draft, or a quoted ruling covers it.
 5. Write the files the user approved.
+   - `AGENTS.md` is written as the link `ln -s CLAUDE.md AGENTS.md`.
    - The step is done when each approved file is on disk.
 6. Install the project skills from the repository root, per source: `npx skills add <source> --skill <name> [--skill <name>...] -a claude-code -y`.
    - The CLI copies them into `.agents/skills/`, links them under `.claude/skills/`, and writes `skills-lock.json`.
@@ -187,13 +189,14 @@ Run from the repository root, the folder `<path>` names or else the current fold
 
     ```sh
     python3 <this skill's folder>/templates/sync_rules.py .
+    python3 <this skill's folder>/templates/sync_rules.py . --only agents
     python3 <this skill's folder>/templates/check_config.py --find .
     python3 <this skill's folder>/templates/check_config.py docs/plan.yaml
     LC_ALL=C grep -rn '[^ -~]' CLAUDE.md README.md docs/
     git check-ignore -q --no-index .agents/skills/probe && ! git check-ignore -q --no-index docs/plan.yaml
     ```
 
-    - The setup is done when the first three exit 0, the second prints `docs/plan.yaml`, the scan prints nothing and the `git check-ignore` line exits 0.
+    - The setup is done when the first four exit 0, the third prints `docs/plan.yaml`, the scan prints nothing and the `git check-ignore` line exits 0.
 12. Show the user each command's output.
     - The setup goes on to "Steps / A new repository" 13 without waiting.
     - The step is done when the outputs are shown.
@@ -252,6 +255,8 @@ Run from the repository root, the folder `<path>` names or else the current fold
    - A key whose value a quoted ruling states is not asked.
    - Its value is the ruling's.
    - `worker` and `reviewer` are asked with the example's value as the offered answer.
+   - The keys are drafted in the flat form, the models written `<runner>:<model>`.
+     - The block form, a top-level `claude:` or `codex:` block of the five keys `worker`, `worker_effort`, `reviewer`, `reviewer_effort` and `repair_reviewer` for each runner, as the plan skill's `templates/plan.yaml` shows it, is drafted only when the user asks for it.
    - `libraries` is asked with its two values and what each means, and with no offered answer, since the example's value is only an example.
    - `check` means `/spec` looks for a library for every capability a step builds before it writes the brief.
    - `avoid` means a step adds no new dependency.
@@ -294,6 +299,8 @@ Run from the repository root, the folder `<path>` names or else the current fold
       - Each line of "Read before you act" names the page of that kind the plan configuration names, drafted or found, or the draft offers, at its path, and a line whose page the repository has not and the draft does not offer is left out.
       - The Skills section is kept only when the repository has a `skills-lock.json`, its list filled with each skill that file names and its description.
     - Nothing is drafted for a shared-rules block that is there: the sync of "Steps / An existing repository" 15 compares it in the same run.
+    - With a `CLAUDE.md` drafted or there and no `AGENTS.md`, the draft offers `AGENTS.md` as a link to `CLAUDE.md`, the rules file a Codex session reads, written with `ln -s CLAUDE.md AGENTS.md` once approved.
+      - An `AGENTS.md` that is there is left as it is, and the link check of "Steps / A configured repository" 7, run at "Steps / An existing repository" 15, reports it when it is not a link to `CLAUDE.md`.
     - The step is done when the change or the file is drafted, or the block is there.
 12. Show, in this order:
     1. The form and why.
@@ -323,7 +330,7 @@ Run from the repository root, the folder `<path>` names or else the current fold
       - A block that differs is shown per hunk, as "Steps / A configured repository" 9 says.
       - A block the user declined at "Steps / An existing repository" 13 is not drafted again: the sync's line that the file has no single block is shown, and that block is left out of the count of blocks below.
       - The sync runs at most twice in all after a block is written or rewritten, the reruns of "Steps / A configured repository" 14 counted among them, and a second run that does not print the `ok:` line of each block is the stop "The sync still fails" ("Stops").
-    - The setup is done only when the configuration check exits 0 and the sync prints the `ok:` line of each block the repository holds.
+    - The setup is done only when the configuration check exits 0, the sync prints the `ok:` line of each block the repository holds, and the link check prints the `ok:` line of `AGENTS.md` unless the user declined the link or keeps another `AGENTS.md`.
 16. Commit the files written, a block the sync rewrote included, in one commit whose subject names the plan configuration.
     - Each file is staged with `git add -- <path> ...`.
     - The commit names the same paths: `git commit -m <message> -- <path> ...`.
@@ -348,8 +355,10 @@ Run from the repository root, the folder `<path>` names or else the current fold
    - A required key missing.
    - An unknown key.
    - A value of the wrong kind.
-     - `worker` or `reviewer` not `claude:<model>` or written with no value.
-     - `repair_reviewer` not `claude:<model>`.
+     - In the flat form, `worker` or `reviewer` not `claude:<model>` or `codex:<model>`, or written with no value, and `repair_reviewer` not of that form.
+     - In the flat form, models that name two runners.
+     - In the block form, a block that is not a mapping of the five keys, a key of a block missing or unknown, a model written with a runner prefix inside a block, or an effort outside the five levels.
+     - The flat form and the block form at once.
      - `self_rule` or `next_entry` neither `on` nor `off`.
      - `review` neither `every` nor `earned`.
      - `libraries` neither `check` nor `avoid`.
@@ -380,13 +389,19 @@ Run from the repository root, the folder `<path>` names or else the current fold
 6. After the fixes, run the configuration check again.
    - A fix made under a quoted ruling is listed with the configuration check's output, with the ruling's name and its ledger file.
    - The item is done when the configuration check's output after the fixes is shown.
-7. Run the sync: `python3 <this skill's folder>/templates/sync_rules.py .`, which compares the shared-rules block of `CLAUDE.md` and then the plan-terms block of the glossary.
+7. Run the sync: `python3 <this skill's folder>/templates/sync_rules.py .`, which compares the shared-rules block of `CLAUDE.md` and then the plan-terms block of the glossary, and never reads or writes `AGENTS.md`.
    - When the plan configuration names a glossary ("What it reads" 8), the run adds `--glossary <the glossary's path from the repository root>`, and each later run of "Steps / A configured repository" adds it too.
    - Otherwise the script runs without the option, on the glossary "What it reads" 8 gives.
    - "Steps / A configured repository" 8 to 15 follow its exit status and, on exit 2, its `error:` lines.
-   - The item is done when the sync has run and its exit status is known.
-8. Exit 0: both blocks equal their templates, so nothing is written, and the two `ok:` lines are shown with the configuration check's output.
-   - The item is done when the two lines are shown.
+   - When the sync exits 0 or 1, the link check runs next: `python3 <this skill's folder>/templates/sync_rules.py . --only agents`, which checks that `AGENTS.md` links to `CLAUDE.md` and reads no block.
+     - Its line is shown with the sync's result.
+     - `AGENTS.md is missing beside CLAUDE.md` is offered as the link to `CLAUDE.md` ("Stops").
+     - Only when the user accepts the link does the run create it, with `python3 <this skill's folder>/templates/sync_rules.py . --only agents --write`.
+     - Any other finding on `AGENTS.md` (a file, a link to another file, a dangling link) is shown with its line, and nothing is written for it: the script replaces nothing that exists, so the user moves the file away or keeps it.
+     - A link the user declines, or an `AGENTS.md` the user keeps, is not offered again in the run: its line is shown with the result, `--only agents --write` is not run, and the `ok:` line of `AGENTS.md` is left out of what the run waits for.
+   - The item is done when the sync has run and its exit status is known, and the link check has run when the sync exited 0 or 1.
+8. Exit 0: both blocks equal their templates, so nothing is written, and the two `ok:` lines are shown with the configuration check's output and the link check's line.
+   - The item is done when the lines are shown.
 9. Exit 1, when a block differs: show the diff of each block that differs, for the user's ruling per hunk ("Stops").
    - The template's text goes into the repository: `--write`, after the approval.
    - Or the repository's text is the wording wanted everywhere: the change goes into `templates/shared-rules.md` or `templates/plan-terms.md` in this skill's folder, after which every repository set up from it differs until it is synced.
@@ -536,7 +551,7 @@ Run from the repository root, the folder `<path>` names or else the current fold
 | The draft of the driver | At "Steps / The build driver" 6, from the mode and from "Steps / A new repository" 9, except a draft a quoted ruling states as that item says | The three lists, the filled driver in full or, over a driver that stands, as a diff against it, and the diffs of the verification page, of the Build section of `CLAUDE.md` and of the rules page's command block, and the commit question where "What it reads" 7 says to ask it | The user's approval or correction, and the answer to the commit question when it is asked |
 | A command that does not read back | At "Steps / The build driver" 8, when a command still differs after its one rewrite from the page's command, or from the driver's command as it stood | The command as the page or the driver held it and as the driver reads back, with the read-back's output | The user's decision, then `/ordo-init build` again |
 | A fix in the configuration check | The configuration check reports an error in a plan configuration, and no quoted ruling states its fix | The error and the proposed fix | The user's approval |
-| A hunk to rule on | The sync exits 1, except a diff whose hunks are a quoted ruling's ("Steps / A configured repository" 9) | The diff, and the commit question where "What it reads" 7 says to ask it | The user's ruling per hunk, and the answer to the commit question when it is asked |
+| A hunk to rule on | The sync exits 1, except a diff whose hunks are a quoted ruling's ("Steps / A configured repository" 9), or the link check finds `AGENTS.md` missing ("Steps / A configured repository" 7) | The diff, the link check's finding on `AGENTS.md` with the link offered when it is missing, and the commit question where "What it reads" 7 says to ask it | The user's ruling per hunk, and the answer to the commit question when it is asked |
 | The drafted sync change | The sync exits 2 with an `error:` line of "Steps / A configured repository" 10, for the shared-rules block, the plan-terms block or a missing `CLAUDE.md`, except a change a quoted ruling states ("Steps / A configured repository" 11) | The change "Steps / A configured repository" 10 drafts, and the commit question where "What it reads" 7 says to ask it | The user's approval, and the answer to the commit question when it is asked |
 | A file sync cannot use | The sync exits 2 with one of the `error:` lines of "Steps / A configured repository" 13 | The `error:` line and the file it names | The file fixed, then the sync again ("Steps / A configured repository" 14) |
 | The sync still fails | The sync run again after the change does not exit 0 on its second run ("Steps / A configured repository" 14, "Steps / An existing repository" 15) | The sync's output | The user's decision, then `/ordo-init` again |

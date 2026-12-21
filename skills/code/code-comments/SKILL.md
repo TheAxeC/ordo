@@ -2,7 +2,7 @@
 name: code-comments
 description: "Review the comments a git diff adds or changes, the uncommitted changes or a range of commits, with a finding agent and a checking agent that change nothing, and rewrite the comments the user picks in C, C++ and CMake files. Each agent reads its whole task from a prompt file the session writes with shell commands. A file over 256 KB reaches it as its diff hunks. The report shown to the user lists each comment that breaks a named rule with its place, the quoted comment and what the rule asks for, the false comments first, and proposes no replacement. The report names each file given as hunks. A rewrite is kept only when the file's code compares equal to its code before the rewrite. Triggers on: /code-comments, /code-comments <base>..<head>, review the comments of a diff, review the comments of a range, check the comments of my changes, check the comments against the code, apply the comment findings, apply <numbers>, apply all."
 metadata:
-  version: "1.1.1"
+  version: "1.2.0"
 ---
 
 # Review the comments of a diff
@@ -71,7 +71,7 @@ apply all                         after a report: rewrite the comments of every 
    - Append the pieces of `finding.md` in the order "The prompt file" gives, the non-ASCII output of each reviewed file among them.
    - Only a hit on a line the diff adds or changes, inside a comment, can become a finding, and the agents judge which lines those are.
    - Done when `finding.md` holds every piece.
-5. Start the finding agent in the background, as a fresh agent on the runner's general-purpose agent with the runner's defaults.
+5. Start the finding agent in the background, as a fresh agent on the runner's default agent, as `plan-orchestration`'s "Launching an agent", "A fresh agent on the runner's default agent" says.
    - Its prompt is the one "The prompt file" gives, with the role finding and the absolute path of `finding.md`, and sets no model and no effort.
    - Done when the runner has started the agent.
 6. When the runner reports that the finding agent ended, write `checking.md` and start the checking agent as Steps 5 starts the finding agent.
@@ -79,7 +79,7 @@ apply all                         after a report: rewrite the comments of every 
    - Its prompt is the one "The prompt file" gives, with the role checking and the absolute path of `checking.md`.
    - Done when `checking.md` holds every piece and the runner has started the agent.
 7. When the runner reports that the checking agent ended, remove the prompt folder with `rm -rf '<prompt>'`, then show the agent's final message, the report, whole as the message that ends the turn.
-   - Follow it with one line that gives both agents' tokens from their completion notices and their sum.
+   - Follow it with one line that gives both agents' tokens, read as `plan-orchestration`'s "Launching an agent", the usage, says, and their sum.
    - Done when the prompt folder is gone and the report and the token line are shown.
 
 ### The rewrite
@@ -100,7 +100,7 @@ apply all                         after a report: rewrite the comments of every 
    - A file the status lists as deleted has no copy.
    - Keep the status listing, to compare it with the listing item 6 reads.
    - Done when every file named above that exists has its copy and the prompt folder exists.
-5. Write `rewrite.md` in the prompt folder with the commands of "The prompt file", then start the rewrite agent as a fresh agent on the runner's general-purpose agent with the runner's defaults, its prompt setting no model and no effort.
+5. Write `rewrite.md` in the prompt folder with the commands of "The prompt file", then start the rewrite agent as a fresh agent on the runner's default agent, as `plan-orchestration`'s "Launching an agent", "A fresh agent on the runner's default agent" says, its prompt setting no model and no effort.
    - Its prompt is the rewrite agent's prompt "The prompt file" gives, with the absolute path of `rewrite.md`.
    - Done when the runner reports that the agent ended.
 6. Find every file the agent changed, by content.
@@ -123,7 +123,7 @@ apply all                         after a report: rewrite the comments of every 
    - It lists each picked finding with what happened to it: rewritten and compared `equal`, put back with the reason, or not rewritten with the reason.
    - It gives the compare line printed for each file.
    - It names the files put back by item 6.
-   - It gives the agent's tokens from its completion notice.
+   - It gives the agent's tokens, read as `plan-orchestration`'s "Launching an agent", the usage, says.
    - It says that nothing was committed.
    - It names the scratch folder and the prompt folder, removed once every comparison has run.
    - Done when the final message is shown and both folders are gone.
@@ -156,7 +156,7 @@ Each piece after the first starts with a line break. Its own `printf` writes it,
   ```
 
 - **Typed text.** The finding agent's final message and the picked findings are the only text the session writes itself.
-- **Writing the typed text.** The session writes it with its file-writing tool as the first piece of the prompt file. The piece stands under a heading line that names it and is copied whole from the completion notice or from the report shown.
+- **Writing the typed text.** The session writes it with its file-writing tool as the first piece of the prompt file. The piece stands under a heading line that names it and is copied whole from the agent's report, read as `plan-orchestration`'s "Launching an agent", the report, says, or from the report shown.
 - **The diff.**
 
   ```sh
@@ -326,6 +326,7 @@ Every row is a refusal, which names its cause and leaves nothing.
 | Nothing to review | The diff leaves no file to review, as when it only deletes files or touches only binary files | The diff's files and why each is left out | A diff that touches a text file |
 | No report to apply | `apply` is typed with no report shown earlier in the session | A refusal that names the missing report | `/code-comments`, then `apply` again |
 | A number the report does not hold | `apply` names a number that is not in the report | The number | `apply` again with numbers of the report |
+| The runner is not known | The runner check of `plan-orchestration`'s "Launching an agent" finds both runners or neither, before the first agent starts (Steps 5) | What that section's refusal shows | A session started on one runner, then `/code-comments` again |
 
 ## Anti-patterns
 

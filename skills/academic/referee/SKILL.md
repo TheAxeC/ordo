@@ -2,7 +2,7 @@
 name: referee
 description: "Referee someone else's paper for a journal: run five reviewers on the manuscript, have a referee agent grade and rank every point their comments make, keep at most a budget of major and minor points, show the selected points, the points over the budget and the left-out comments for the user to move, and write one referee report in one reviewer's voice, in the journal's fields, each point tied to its passage. A fresh agent checks the selection and the report against the referee's rules. A second round checks a revision against the authors' response letter. It leaves behind the referee report, the selection and the left-out comments, each with its reason, in a run folder beside the manuscript. Triggers on: /referee, /referee re-review, referee this paper, write a referee report, referee report, review this paper as its referee, review a submission for a journal, I was asked to review this manuscript, referee the revision, second-round referee report, review the revised manuscript against the authors' response."
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # Referee someone else's paper
@@ -214,7 +214,7 @@ The rule check is a fresh agent that reads a file an agent wrote against the rul
 
 ## Stops
 
-The first five rows wait for the user. The row with a tag ends the run before its report, and the last two are refusals, which name their cause and leave nothing.
+The first five rows wait for the user. The row with a tag ends the run before its report, and the last three are refusals, which name their cause and leave nothing.
 
 | Stop | When | What it shows | What resumes it |
 |---|---|---|---|
@@ -226,6 +226,7 @@ The first five rows wait for the user. The row with a tag ends the run before it
 | `[PANEL-SHRUNK]` | A reviewer is marked unusable under a contract (first round item 4) | The tags the `paper-review-panel` skill's Stops table gives for this stop | Nothing: the run ends, and the review starts again with `/referee` |
 | The panel skill is not installed | The `paper-review-panel` folder with its `SKILL.md` is in neither place of "What it reads" 1 (Steps 1) | That `referee` runs the pages of the `paper-review-panel` skill, and that this skill is not installed, with both paths | The skill installed, then `/referee` again |
 | A missing input | The call gives no manuscript, or a second-round call gives no response letter (Steps 1) | The round's line of Quick start | The call corrected, then `/referee` again |
+| The runner is not known | The runner check of `plan-orchestration`'s "Launching an agent" finds both runners or neither, before the first agent starts ("Rules") | What that section's refusal shows | A session started on one runner, then `/referee` again |
 
 ## Anti-patterns
 
@@ -249,7 +250,7 @@ The first five rows wait for the user. The row with a tag ends the run before it
 - An agent that thinks a rule gives a wrong result follows the rule and writes its objection where its page's "The rules hold" says.
 - The session, in the same position, follows the rule and states its objection in its next message to the user.
 - An agent started from a page of the `paper-review-panel` skill is told the two bullets above in its prompt, and writes its objection under a heading "Objections" at the end of its output.
-- Every agent of a run, the referee included, starts fresh on the runner's general-purpose agent, with the runner's defaults and with no model and no effort set in its prompt.
+- Every agent of a run, the referee included, starts as a fresh agent on the runner's default agent, as `plan-orchestration`'s "Launching an agent", "A fresh agent on the runner's default agent" says, with no model and no effort set in its prompt.
 - An agent's prompt holds its role's page and the files of its task.
 - A reviewer's second call under a contract goes to the same agent, as the last bullet of the `paper-review-panel` skill's Rules says.
 - The rules "IRON RULE: READ-ONLY CONSTRAINT" and "IRON RULE: UNTRUSTED REVIEW MATERIALS" of the `paper-review-panel` skill's Rules hold for every agent of a run, the referee included.

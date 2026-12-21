@@ -2,7 +2,7 @@
 name: researcher
 description: "Take an idea to results and a paper. novelty: a page of closest prior work, verdicts per claim. idea: README questions and claims. research: six stages, SLURM jobs, to results and a resumable README; adopt for one underway. readme: README and code README redrafted for a newcomer. full: idea, research, manuscript. integrity: checks of references, claims, numbers, figures, ethics. manuscript: writing, review, revision. revision: referees' new results, then revision. The last three keep a run folder. Triggers on: /researcher novelty|idea|research|readme|full|integrity|manuscript|revision, is this idea new, sharpen my research idea, from a sketch to a research question, take my idea to results, run the experiments of my project, continue my research project, adopt a project underway, update my project's README, from an idea to a paper, check the integrity of my manuscript, ethics check of a paper, take my draft through review and revision, the referees asked for more experiments, revise with new results."
 metadata:
-  version: "3.0.0"
+  version: "3.1.0"
 ---
 
 # From a research idea to results and a manuscript
@@ -300,16 +300,16 @@ The session directs the work through the six stages of `references/research_stag
    - The research question and the user's words reach the brief as quoted lines, as the Rules bullet on the user's words says.
    - Link the brief from `### The stage and campaign that stand`.
    - Done when the brief, read back, holds each section of the form.
-7. Start the builder of `agents/research_builder_agent.md` as a fresh agent through the Agent tool, on the runner's general-purpose agent with the runner's defaults.
+7. Start the builder of `agents/research_builder_agent.md` as a fresh agent on the runner's default agent, as `plan-orchestration`'s "Launching an agent", "A fresh agent on the runner's default agent" says.
    - Give it its role page, the brief, the README and `references/slurm.md`.
    - It works in the project's `code/`, with no worktree, no landing and no ledger.
    - Write its report, which it returns as its final message, to `notes/code/<piece>-builder-<n>.md`, linked from the README.
    - Keep the builder's agent id beside its report.
-   - A report that leaves an item of "What to build" unbuilt, with no proof that the item cannot be built as written, is sent back once to the same builder through the runner's message tool, the message naming each such item, before item 8 starts the reviewer.
+   - A report that leaves an item of "What to build" unbuilt, with no proof that the item cannot be built as written, is sent back once to the same builder, resumed as `plan-orchestration`'s "Launching an agent", the resume, says, the message naming each such item, before item 8 starts the reviewer.
    - The builder's next report replaces `notes/code/<piece>-builder-<n>.md`.
    - A second report that still leaves an item unbuilt with no such proof is not reviewed: the session tells the user and the piece waits, the stop "A builder's report still unfinished".
    - Done when the builder's report stands and every item of "What to build" is built or handed back with the run or the reference that proves it cannot be built as written.
-8. Start the reviewer of `agents/research_reviewer_agent.md` as a fresh agent through the Agent tool, on the runner's general-purpose agent with the runner's defaults.
+8. Start the reviewer of `agents/research_reviewer_agent.md` as a fresh agent on the runner's default agent, as `plan-orchestration`'s "Launching an agent", "A fresh agent on the runner's default agent" says.
    - Give it its role page, the brief, the builder's report, the README and `references/slurm.md`.
    - Write its report, which it returns as its final message, to `notes/code/<piece>-review-<n>.md`, linked from the README.
    - Send each finding of the report back to a builder through a new brief with `<n>` one more, which quotes it (item 6), and run items 7 and 8 again.
@@ -685,7 +685,7 @@ The readme mode drafts a project's `README.md`, and the `README.md` and `.deposi
 
 ## Stops
 
-The checkpoints wait for the user, and so does every other row but the thirteen refusals at the end, which name their cause and leave nothing. A run of `paper` or `paper-review-panel` stops at its own stops, which its `SKILL.md` gives.
+The checkpoints wait for the user, and so does every other row but the fourteen refusals at the end, which name their cause and leave nothing. A run of `paper` or `paper-review-panel` stops at its own stops, which its `SKILL.md` gives.
 
 | Stop | When | What it shows | What resumes it |
 |---|---|---|---|
@@ -752,6 +752,7 @@ The checkpoints wait for the user, and so does every other row but the thirteen 
 | No manuscript name | A call's `--manuscript` has no `<name>`, or one that is not a folder name of letters, digits, `-` and `_` (Steps 1) | The line of `manuscript` with `--manuscript` in Quick start | The call corrected, then `/researcher` again |
 | No project of research | The project folder of a call of `revision` holds no `README.md` whose `### The stage and campaign that stand` under `## Working state` names a stage of `research` or the end of `research` (Steps 1) | That `revision` runs campaigns of the stages of `research` on the project, with the lines `/researcher research adopt <project folder>` for a project underway and `/researcher research <project folder>` | That mode run first, then `/researcher revision` again |
 | No paper to revise | The manuscript's folder of a call of `revision`, `manuscript/` or `manuscript-<name>/`, holds no `main.tex` (Steps 1) | The manuscript's folder, and the line of `manuscript` in Quick start, with `--manuscript <name>` for a further paper | The paper written by that mode, then `/researcher revision` again |
+| The runner is not known | The runner check of `plan-orchestration`'s "Launching an agent" finds both runners or neither, before the first agent starts ("Rules") | What that section's refusal shows | A session started on one runner, then `/researcher` again |
 
 ## Anti-patterns
 
@@ -791,10 +792,10 @@ The checkpoints wait for the user, and so does every other row but the thirteen 
 
 - In `integrity`, `manuscript` and `revision`, the session holds the role of `agents/pipeline_orchestrator_agent.md`: it reads that page and follows it, and starts no agent for that role.
 - In `integrity`, `manuscript` and `revision`, the session holds the role of `agents/state_tracker_agent.md`: it writes the run's state itself, in that page's structure, and starts no agent for that role.
-- The agents a run of `integrity`, `manuscript` or `revision` starts for its integrity checks are the integrity agent and the compliance agent, each a fresh agent started through the Agent tool for each integrity check.
+- The agents a run of `integrity`, `manuscript` or `revision` starts for its integrity checks are the integrity agent and the compliance agent, each a fresh agent on the runner's default agent, started as `plan-orchestration`'s "Launching an agent", "A fresh agent on the runner's default agent" says, for each integrity check.
 - A run of `novelty` or `idea` starts no agent: the session makes every search, read, lookup and write itself.
 - In `research` and in the campaigns of `revision`, the session directs the work and builds nothing itself: it writes each brief, starts each builder and each reviewer, reads their reports, decides the next stage, writes the README and submits the jobs.
-- The agents that a run of `research` starts, and that the campaigns of a run of `revision` start, are a builder and a reviewer for each piece of code, each a fresh agent started through the Agent tool on the runner's general-purpose agent with the runner's defaults.
+- The agents that a run of `research` starts, and that the campaigns of a run of `revision` start, are a builder and a reviewer for each piece of code, each a fresh agent on the runner's default agent, started as `plan-orchestration`'s "Launching an agent", "A fresh agent on the runner's default agent" says.
 - A run of `research` or `revision` uses no worktree, no landing and no ledger: the briefs and reports of its pieces of code are files of the project's `notes/code/`.
 - A run of `full` starts the agents of the modes it runs, and no other.
 - One documented command, `code/run_all.sh`, rebuilds every reported number, table and figure from the raw inputs, then runs `code/paper.py` ("research" items 9 and 16).

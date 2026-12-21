@@ -2,7 +2,7 @@
 name: plan
 description: "Open a plan for one roadmap entry: create its ledger folder from the repository's plan configuration, write plan.md with the entry's goal, gate and a drafted step list for approval, the gate and each step's check asked whether it could pass without the goal being reached, each approved step tagged (approved), and orchestrator-state.md with the configuration block filled from the repository. Triggers on: open a plan, start a plan, plan <roadmap entry>, new plan for <entry>."
 metadata:
-  version: "7.0.0"
+  version: "7.1.0"
 ---
 
 # Open a plan
@@ -199,6 +199,7 @@ metadata:
    - The step is done when `plan.md` is written and the `Booked:` lines are rewritten, or the draft is shown and the stop stands.
 4. Write `orchestrator-state.md` from `templates/orchestrator-state.md`.
    - The configuration block is filled in from `plan.yaml`, every key of the block written out with the default for an optional key the file leaves out: the verify list, the rules file, the standards, the worktree root and paths, the worker, the reviewer, `libraries`, the review cadence, `repair_rounds`, `refute_after_repair`, `review_minutes`, `look`, `bench`, `adr`, `design_bar`, `design_references`, `worker_effort`, `reviewer_effort`, `self_rule`, `next_entry`, `repair_reviewer`.
+   - The five keys `worker`, `worker_effort`, `reviewer`, `reviewer_effort` and `repair_reviewer` are copied in the form `plan.yaml` holds them: the flat form as top-level keys, or the block form as the `claude:` and `codex:` blocks it holds, each block with its five keys written out (`plan-orchestration`'s "Launching an agent", the configuration read).
    - Each path of the block (the rules file, each standard, the worktree root, each worktree path and `adr`) is written as it reads from the repository root, so the briefs, `checks.sh` and every skill that reads the block read it from there, wherever `plan.yaml` stands.
    - The verify list is the verification page's commands, each test command with the filter the page names for its summary line, so the copy and the compare of the `spec` skill's Steps 1 follow one rule.
    - A `repair_reviewer` that `plan.yaml` leaves out is written with the `reviewer` value.

@@ -8,8 +8,8 @@ rules: dev/change-standard.md             # required. How a change is made; ever
 ledger_root: ../.scratch                  # required. A plan lives in <ledger_root>/<slug>/.
 archive_root: ../.scratch/archive         # required. Where a closed plan's folder moves.
 worktree_root: ../.agents/worktrees       # optional, default .agents/worktrees. Where a step's worktree is created; add it to .gitignore.
-worker: claude:opus                       # required. claude:<model> of the builder.
-reviewer: claude:opus                     # required. claude:<model> the first run of /refute, the brief check, the diagnosis agent and the lookups of /grill run on.
+worker: claude:opus                       # required. <runner>:<model> of the builder, claude:<model> or codex:<model>; the three models of the flat form name one runner.
+reviewer: claude:opus                     # required. <runner>:<model> the first run of /refute, the brief check, the diagnosis agent and the lookups of /grill run on.
 libraries: check                          # required. check: /spec looks for a library for every capability a step builds before it writes the brief; avoid: no new dependency.
 standards: []                             # optional, default []. Files every brief tells the builder to read in full, and the reviewer holds a diff to.
 worktree_paths: []                        # optional, default []. Sparse-checkout paths for a step's worktree; [] means the whole tree.
@@ -27,4 +27,19 @@ worker_effort: high                       # optional, default high. The effort a
 reviewer_effort: high                     # optional, default high. The effort a reviewer, a brief-check agent, a diagnosis agent and a lookup agent of /grill run at: low, medium, high, xhigh or max.
 self_rule: off                            # optional, default off. on: plan-orchestration runs the plan under self-rule; off: every open item waits for the user.
 next_entry: off                           # optional, default off. on, with self_rule on: after a plan closes, the orchestrator takes the next open roadmap entry; off: it stops at the closing.
-repair_reviewer: claude:opus              # optional, default the reviewer value. claude:<model> the run of /refute over a repair round runs on, at reviewer_effort.
+repair_reviewer: claude:opus              # optional, default the reviewer value. <runner>:<model> the run of /refute over a repair round runs on, at reviewer_effort.
+
+# The block form, in place of the five keys worker, worker_effort, reviewer, reviewer_effort and repair_reviewer above: a block per runner, claude: and codex:, either or both, each holding all five keys, the models written without a prefix.
+# A session reads the block of its own runner and refuses when the file has none for it; a file that holds the flat keys beside a block is refused.
+# claude:
+#   worker: opus
+#   worker_effort: high
+#   reviewer: opus
+#   reviewer_effort: high
+#   repair_reviewer: opus
+# codex:
+#   worker: gpt-6.2-sol
+#   worker_effort: high
+#   reviewer: gpt-6.2-sol
+#   reviewer_effort: high
+#   repair_reviewer: gpt-6.2-sol

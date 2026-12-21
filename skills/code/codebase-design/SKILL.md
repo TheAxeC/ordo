@@ -2,7 +2,7 @@
 name: codebase-design
 description: "Hold a repository's code to written standards pages, in two modes, and give the vocabulary of deep modules for work that designs or changes a module. The standards mode shows the rules of default pages that the repository's standards pages lack as a draft in groups, a rule the code already follows in one line with its count, and writes what the user approves. The review mode has a fresh agent that changes nothing read the code against those pages, writes the candidates as one HTML report outside the repository, each with the page and the rule it breaks, its files and lines, the problem, the fix, the benefit and how strongly it is recommended, and turns the candidate the user picks into a roadmap entry. Triggers on: /codebase-design, /codebase-design standards, /codebase-design review, fill the standards pages of a repository, review the code against the standards pages, find shallow modules, find deepening opportunities, design a module's interface, decide where a seam goes, make this code more testable."
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # Codebase design
@@ -318,13 +318,14 @@ metadata:
 
 | Stop | When | What it shows | What resumes it |
 |---|---|---|---|
+| The runner is not known | The runner check of `plan-orchestration`'s "Launching an agent" finds both runners or neither, before the first agent starts ("Rules") | What that section's refusal shows | A session started on one runner, then `/codebase-design` again |
 | No ordo-init folder | Either mode, at its Steps 1, when the `ordo-init` skill's folder is in neither place of "What it reads" 2 | A refusal that names the folder with both paths | The `ordo-init` skill installed, then the call again |
 | The user interface | Either mode, after the repository's pages are read, when no page holds a UI standard and the repository tracks no `.svelte` file | The question whether the repository has a user interface a reader sees and operates, asked once | The user's answer |
 | The draft | Steps / standards 10, before anything is written into the repository, when a rule is in groups 1 to 4 or a page is new | Each difference in full, the rules on how work is done named in one line per default page, one numbered line per rule the code follows and per rule it does not, the tools the repository lacks in one line, one line per new page, each change to `plan.yaml`, the draft's questions, how many rules were found present and the audit file's path | The user's answer or correction: a choice per difference, yes or no for group 2 and for each new page, the numbers struck and named, each question's answer |
 | The candidates | Steps / review 9, after the report is written and opened | The report's absolute path and the question which candidate to explore | The user's pick, or the user's word that none is picked |
 | The ADR offer | Steps / review 12, only when the user rejects a candidate for a reason a later review would need | The candidate, the reason and the offer to record it as an ADR | The user's yes or no |
 
-- The first row is a refusal: it names its cause and writes nothing.
+- The first two rows are refusals: each names its cause and writes nothing.
 - The skills that `review` invokes, `/ordo-init`, `/roadmap add` and `/grill`, stop as their own Stops tables say.
 
 ## Anti-patterns
@@ -349,5 +350,5 @@ metadata:
 - The mode `standards` adds, and rewrites nothing that exists.
 - The mode `review` changes the repository only through `/ordo-init`, `/roadmap add` and `/grill`, and through an ADR the user said yes to.
 - The skill makes no commit in either mode, and `/ordo-init`, `/roadmap add` and `/grill` make their own.
-- Every agent the skill starts is a fresh agent on the runner's general-purpose agent with the runner's defaults, its prompt setting no model and no effort.
+- Every agent the skill starts is a fresh agent on the runner's default agent, as `plan-orchestration`'s "Launching an agent", "A fresh agent on the runner's default agent" says, its prompt setting no model and no effort.
 - The skill reads no plan configuration for a model.

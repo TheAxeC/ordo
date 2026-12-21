@@ -7,6 +7,7 @@
 # A drifted shared-rules block beside a missing glossary writes nothing, since every input is checked before anything is written.
 # --glossary <path> checks and rewrites the plan-terms block in the file named and makes no docs/glossary.md, and a missing file named gets the no-single-block error under its own path.
 # --glossary with no path, given twice, written with "=", or naming a path that resolves outside the root gets the usage line and writes nothing, inside the root or outside it.
+# AGENTS.md, which Codex reads, is checked only under --only agents: a link whose target is CLAUDE.md or ./CLAUDE.md is no drift; a missing AGENTS.md is reported with exit 1 and --only agents --write creates the link; a real file, a link to another file and a dangling link are reported with exit 1, and --only agents --write refuses each with exit 2 and leaves it as it was; a run with no --only, or with --only glossary, neither reports a missing AGENTS.md nor creates it, and with no --only and a real AGENTS.md, --write writes a drifted block as it does with no AGENTS.md.
 
 set -u
 
@@ -25,7 +26,7 @@ terms_begin='<!-- ordo:plan-terms begin -->'
 terms_end='<!-- ordo:plan-terms end -->'
 cr=$(printf '\r')
 
-# A repository whose CLAUDE.md and docs/glossary.md are the templates with their blocks filled in, and no other file.
+# A repository whose CLAUDE.md and docs/glossary.md are the templates with their blocks filled in, and AGENTS.md a link to CLAUDE.md.
 make_repo() {
     repo=$test_root/$1
     mkdir -p "$repo/docs"
@@ -40,6 +41,7 @@ for page, source, marker in (
     block = open(f"{here}/{source}").read().strip("\n")
     open(f"{repo}/{page}", "w").write(text.replace(marker, marker + block + "\n"))
 PY
+    ln -s CLAUDE.md "$repo/AGENTS.md"
 }
 
 # Runs the command given and checks its exit status; $output holds its stdout, $errors its stderr.
@@ -107,7 +109,7 @@ expect_lines() {
 }
 
 # The usage line: exit 2, nothing on stdout, and on stderr the one line that names every argument.
-usage='Usage: sync_rules.py <repository root> [--write] [--only glossary] [--glossary <path>]'
+usage='Usage: sync_rules.py <repository root> [--write] [--only glossary|agents] [--glossary <path>]'
 expect_usage() {
     label=$1
     shift
@@ -302,5 +304,67 @@ expect_refusal "--glossary on a missing file" \
     "pages/missing.md has no single plan-terms block ($terms_begin ... $terms_end)" \
     python3 -B "$sync" "$test_root/missing" --glossary pages/missing.md
 [ ! -e "$test_root/missing/pages/missing.md" ] || fail "--glossary made the missing file"
+
+# AGENTS.md a link whose target is CLAUDE.md, or ./CLAUDE.md: no drift under --only agents, with the one line that says so.
+make_repo agents-link
+expect 0 python3 -B "$sync" "$test_root/agents-link" --only agents
+expect_lines "AGENTS.md -> CLAUDE.md" "ok: AGENTS.md links to CLAUDE.md"
+make_repo agents-dot
+ln -sfn ./CLAUDE.md "$test_root/agents-dot/AGENTS.md"
+expect 0 python3 -B "$sync" "$test_root/agents-dot" --only agents
+expect_lines "AGENTS.md -> ./CLAUDE.md" "ok: AGENTS.md links to CLAUDE.md"
+
+# AGENTS.md missing: --only glossary and a --write with no --only neither report it nor create it; --only agents reports it with exit 1; --only agents --write creates the link to CLAUDE.md, and the check then passes.
+make_repo agents-missing
+rm "$test_root/agents-missing/AGENTS.md"
+expect 0 python3 -B "$sync" "$test_root/agents-missing" --only glossary
+expect_lines "--only glossary with AGENTS.md missing" "ok: the plan-terms block equals the template"
+expect 0 python3 -B "$sync" "$test_root/agents-missing" --write
+expect_lines "--write with no --only and AGENTS.md missing" "ok: the shared-rules block equals the template" "ok: the plan-terms block equals the template"
+[ ! -e "$test_root/agents-missing/AGENTS.md" ] && [ ! -L "$test_root/agents-missing/AGENTS.md" ] ||
+    fail "--write with no --only created AGENTS.md"
+expect 1 python3 -B "$sync" "$test_root/agents-missing" --only agents
+expect_lines "AGENTS.md missing" "AGENTS.md is missing beside CLAUDE.md"
+expect 0 python3 -B "$sync" "$test_root/agents-missing" --only agents --write
+expect_lines "--write of a missing AGENTS.md" "written: AGENTS.md now links to CLAUDE.md"
+[ "$(readlink "$test_root/agents-missing/AGENTS.md")" = CLAUDE.md ] || fail "--write did not link AGENTS.md to CLAUDE.md"
+expect 0 python3 -B "$sync" "$test_root/agents-missing" --only agents
+
+# AGENTS.md a real file, a link to another file and a dangling link: each reported by --only agents with exit 1, and refused by --only agents --write with exit 2, the file or link left as it was and CLAUDE.md unchanged.
+make_repo agents-real
+rm "$test_root/agents-real/AGENTS.md"
+printf 'my own instructions\n' >"$test_root/agents-real/AGENTS.md"
+make_repo agents-other
+printf 'other\n' >"$test_root/agents-other/OTHER.md"
+ln -sfn OTHER.md "$test_root/agents-other/AGENTS.md"
+make_repo agents-dangling
+ln -sfn MISSING.md "$test_root/agents-dangling/AGENTS.md"
+for case in "agents-real|AGENTS.md is a file, not a link to CLAUDE.md" \
+    "agents-other|AGENTS.md links to OTHER.md, not to CLAUDE.md" \
+    "agents-dangling|AGENTS.md links to MISSING.md, which does not exist"; do
+    name=${case%%|*}
+    finding=${case#*|}
+    expect 1 python3 -B "$sync" "$test_root/$name" --only agents
+    expect_lines "$name" "$finding"
+    drift "$name"
+    cp "$test_root/$name/CLAUDE.md" "$test_root/$name/claude-before"
+    state_before=$(ls -l "$test_root/$name/AGENTS.md" | sed 's/.* AGENTS.md/AGENTS.md/'; cat "$test_root/$name/AGENTS.md" 2>/dev/null)
+    expect_refusal "$name --write" "$finding; --write replaces nothing, move it away and run again" \
+        python3 -B "$sync" "$test_root/$name" --only agents --write
+    cmp -s "$test_root/$name/claude-before" "$test_root/$name/CLAUDE.md" || fail "$name: a refused --write changed CLAUDE.md"
+    [ "$(ls -l "$test_root/$name/AGENTS.md" | sed 's/.* AGENTS.md/AGENTS.md/'; cat "$test_root/$name/AGENTS.md" 2>/dev/null)" = "$state_before" ] ||
+        fail "$name: a refused --write changed AGENTS.md"
+done
+
+# A repository that keeps its own AGENTS.md as a real file: a run with no --only never reads AGENTS.md, so --write writes a drifted shared-rules block, prints the two blocks' lines, exits 0 and leaves AGENTS.md as it was.
+make_repo agents-own
+rm "$test_root/agents-own/AGENTS.md"
+printf 'my own instructions\n' >"$test_root/agents-own/AGENTS.md"
+drift agents-own
+expect 0 python3 -B "$sync" "$test_root/agents-own" --write
+expect_lines "--write beside a real AGENTS.md" "written: the shared-rules block now equals the template" "ok: the plan-terms block equals the template"
+expect 0 python3 -B "$sync" "$test_root/agents-own"
+[ "$(cat "$test_root/agents-own/AGENTS.md")" = "my own instructions" ] && [ ! -L "$test_root/agents-own/AGENTS.md" ] ||
+    fail "--write with no --only changed a real AGENTS.md"
 
 printf 'PASS: sync_rules.py scratch tests\n'

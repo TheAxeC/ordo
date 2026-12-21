@@ -2,7 +2,7 @@
 name: submit
 description: "Make a submission through a web portal from a submission sheet the user approves. A fresh agent writes the sheet from the folder and the public instructions: each value the folder holds with its source, each file to upload, each declaration with its proposed answer, each thing the instructions ask that the folder lacks a question, and how much of the portal's form it could read. After the approval the session walks the portal's forms in the browser extension, fills each field from its row, adds each field the sheet lacks as a question, reads each page back and stops on the page of the final submit. It leaves every sign-in, licence, copyright transfer, consent, payment and the final submit to the user. A run folder keeps the sheet, the pages and the closing message. Triggers on: /submit, submit the manuscript through the journal's portal, fill in the submission form, submit the grant application through its portal, register for the event through its form, write a submission sheet, walk the submission portal."
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # Submit through a web portal
@@ -131,7 +131,7 @@ metadata:
 
 ## Stops
 
-The first nine rows are stops: six wait for the user, and "A sheet with nothing from the folder", "The extension not connected" and "The page of the final submit" end the run. The last three are refusals, which name their cause and leave nothing.
+The first nine rows are stops: six wait for the user, and "A sheet with nothing from the folder", "The extension not connected" and "The page of the final submit" end the run. The last four are refusals, which name their cause and leave nothing.
 
 | Stop | When | What it shows | What resumes it |
 |---|---|---|---|
@@ -147,6 +147,7 @@ The first nine rows are stops: six wait for the user, and "A sheet with nothing 
 | No URL | The call names no URL (Steps 1) | The lines of Quick start | The call corrected, then `/submit` again |
 | A URL that is no web address | The URL's scheme is neither `http` nor `https` (Steps 1) | The URL, and that the walk takes an `http` or `https` address | The call corrected, then `/submit` again |
 | A folder that does not exist | The folder the call names does not exist (Steps 1) | The folder's path | The call corrected, then `/submit` again |
+| The runner is not known | The runner check of `plan-orchestration`'s "Launching an agent" finds both runners or neither, before the first agent starts ("Rules") | What that section's refusal shows | A session started on one runner, then `/submit` again |
 
 ## Anti-patterns
 
@@ -176,4 +177,4 @@ The first nine rows are stops: six wait for the user, and "A sheet with nothing 
 - The skill converts no file: a file the portal or an instruction asks for that the folder lacks is a question to the user.
 - The run folder is `submit-runs/<YYYY-MM-DD>/` under the folder, with `<YYYY-MM-DD>` the local date, `date +%Y-%m-%d`, and it holds `submission-sheet.md`, the saved portal pages in `portal/` and, after a walk, `walk.md`.
 - The skill changes no file of the folder outside its run folder.
-- The sheet agent starts fresh on the runner's general-purpose agent, with the runner's defaults and with no model and no effort set in its prompt.
+- The sheet agent starts as a fresh agent on the runner's default agent, as `plan-orchestration`'s "Launching an agent", "A fresh agent on the runner's default agent" says, with no model and no effort set in its prompt.

@@ -2,7 +2,7 @@
 name: grill
 description: "Settle a roadmap entry's design decisions before its plan opens, by an interview in rounds: list the decisions the entry's goal and gate need, ask every decision whose prerequisites are settled in one round, each with its options, their pros and cons, a reference line for the configured design bar, one recommendation and the lazy option named, have facts looked up by agents instead of asked, and write each answer as it settles into the plan's Rulings or the entry's rulings file, each lookup agent into the Agents section of the same file, the roadmap entry, the glossary, the glossary's path in the standards list of plan.yaml and of each open plan's configuration block when it creates or lists a glossary, and a proposed ADR, written on the user's yes or, under `--self-rule`, on the orchestrator's recommendation. Triggers on: grill <entry>, grill me on the entry, settle the design decisions of an entry, interview me about the design, design decisions before the plan, stress-test the design of an entry."
 metadata:
-  version: "3.0.0"
+  version: "3.1.0"
 ---
 
 # Settle an entry's design decisions
@@ -32,8 +32,8 @@ metadata:
 ## What it reads
 
 1. The plan configuration, found and its paths read as `/plan`'s "What it reads" 1 says, a folder named in front of `<entry>` as a path from the repository root.
-   - The required keys are `roadmap`, `ledger_root`, `archive_root`, `rules`, `libraries` and `reviewer`.
-   - The optional keys are `standards` (default `[]`), `adr` (default `docs/adr`), `design_bar` (default `industry`), `design_references` (default `[]`), `reviewer_effort` (default `high`), and `self_rule` and `next_entry` (default `off`, read only for `--self-rule`), and a key left out takes its default.
+   - The required keys are `roadmap`, `ledger_root`, `archive_root`, `rules` and `libraries`, and `reviewer`, read with `reviewer_effort` as `plan-orchestration`'s "Launching an agent", the configuration read, says: at the top level in the flat form, and in the session's runner block in the block form.
+   - The optional keys are `standards` (default `[]`), `adr` (default `docs/adr`), `design_bar` (default `industry`), `design_references` (default `[]`), `reviewer_effort` (default `high` in the flat form), and `self_rule` and `next_entry` (default `off`, read only for `--self-rule`), and a key left out takes its default.
    - In the `projects:` form, the named project's keys.
    - No file is a refusal that names `/ordo-init` ("Stops").
    - A required key missing is a refusal that names the key ("Stops").
@@ -225,26 +225,23 @@ metadata:
 
 ### Looking up a fact
 
-1. Before the first lookup agent starts, check as the `spec` skill's Steps 1 does that `CLAUDE_CODE_EFFORT_LEVEL` is unset (`printenv CLAUDE_CODE_EFFORT_LEVEL` exits 1), and read whether the runner lists the effort agent `ordo-<reviewer_effort>`.
-   - A variable that is set does not end the interview: the lookups are made by the session's own reads, and the next round says so with the variable's value.
-   - An effort agent the runner does not list does not end the interview: the session prints a warning as plain text, and the lookup agents are started all the same.
-     - The warning names the missing agent.
-     - The warning says that each lookup agent follows the session: it starts on the runner's default agent, with no model named and no effort set.
-     - The warning says that the configured model and effort are therefore not applied.
-   - The item is done when the variable is unset and it is known whether the runner lists the effort agent, with the warning printed when it does not, or the next round is set to give the variable's value.
+1. Before the first lookup agent starts, run the runner check, the configuration read, the effort variable check and the listing of the effort agent `ordo-<reviewer_effort>`, as `plan-orchestration`'s "Launching an agent" says.
+   - A refusal of those checks does not end the interview: the lookups are made by the session's own reads, and the next round says so with what the refusal shows ("Stops").
+   - An effort agent the runner does not list does not end the interview: the lookup agents are started with that section's warning.
+   - The item is done when the checks pass and it is known whether the runner lists the effort agent, with the warning printed when it does not, or the next round is set to give what the refusal shows.
 2. A fact in a file the session has read, or can read in a few lines, is read by the session itself.
    - The item is done when the fact is in hand with its `path:line`, or the lookup goes to an agent under item 3.
-3. Any other lookup, when item 1 found the variable unset, starts a lookup agent as the `spec` skill's brief-check agent is launched: the effort agent `ordo-<reviewer_effort>`, on the model `reviewer` names, or, after the warning of item 1, the runner's default agent with no model named and no effort set.
+3. Any other lookup, when the checks of item 1 passed, starts a lookup agent as an effort agent of "Launching an agent": `ordo-<reviewer_effort>`, on the model `reviewer` names, with the role `lookup` in its task name under Codex, or with that section's warning after item 1 printed it.
    - It is read-only and changes nothing.
    - It invokes no skill and starts no agent.
    - It returns each fact with its source, a `path:line` or a URL it fetched.
    - The item is done when the agent is running.
-4. Right after the start, read the agent's id and the model the runner served it, from the runner's record of the agent as `plan-orchestration`'s "Launching a builder" says.
+4. Right after the start, read the agent's id and the model the runner served it, as `plan-orchestration`'s "Launching an agent" says.
    - Write the agent as one bullet `- <agent id>: grill lookup, <served model>` to the `## Agents` section of the file the interview writes its rulings to.
    - That file is the open plan's `plan.md`, or else the rulings file, its heading line written as "Steps / Writing what settled" 1 says.
    - A `plan.md` without the section gets it before `## Blocked, and by what`.
    - A rulings file without the section gets it at its end.
-   - For a lookup agent started as the effort agent, a served model that is not the configured one is the stop "A lookup agent served another model" ("Stops"): the agent is stopped through the runner's stop tool, and nothing it found is used.
+   - For a lookup agent started as the effort agent, a served model that is not the configured one is the stop "A lookup agent served another model" ("Stops"): the agent is stopped as "Launching an agent" says, and nothing it found is used.
    - The bullet of a stopped agent is written all the same, since it ran.
    - A lookup agent started after the warning of item 1 is not held to the configured model: the stop is not raised for it, and its bullet holds its served model.
    - The item is done when the file, read back, holds the bullet, and the served model is the configured one, the agent was started after the warning, or the stop is raised.
@@ -399,6 +396,10 @@ The first four rows are stops, which wait on the user. The rest are refusals, wh
 | `--self-rule` without the keys | `--self-rule` is given and the `plan.yaml` found does not hold `self_rule: on` and `next_entry: on` | A refusal that names the two keys and their values | The two keys set to `on`, then `/grill` again, or `/grill` without `--self-rule` |
 | `--self-rule` for an entry under "Not yet specified" | `--self-rule` is given and `<entry>` stands under "Not yet specified" | A refusal that names the entry and `/roadmap add <entry>`, which names its gate | `/roadmap add <entry>`, then `/grill` again, or `/grill` without `--self-rule` |
 | An unknown bar | `design_bar` or `--bar` is not `industry`, `state-of-the-art` or `novel` | The three values | A value of the three, then `/grill` again |
+| The configured effort cannot apply | Under Claude Code, the effort variable check of `plan-orchestration`'s "Launching an agent" finds the variable set ("Steps / Looking up a fact" 1); no lookup agent starts, and the interview goes on with the session's own reads | The variable's value, in the next round | The variable unset, then lookup agents in a new session |
+| The runner is not known | The runner check of `plan-orchestration`'s "Launching an agent" finds both runners or neither ("Steps / Looking up a fact" 1); no lookup agent starts, and the interview goes on with the session's own reads | What that section's refusal shows, in the next round | A session started on one runner, then lookup agents in it |
+| The configuration names another runner | The configuration read of `plan-orchestration`'s "Launching an agent" finds a flat form fixed to the other runner, or a block form without the session's block ("Steps / Looking up a fact" 1); no lookup agent starts, and the interview goes on with the session's own reads | The runner the file is fixed to, or the missing block, in the next round | The plan configuration changed, or the session started on the runner it names, then lookup agents |
+| No rollout of the agent | Under Codex, the agent id of `plan-orchestration`'s "Launching an agent" finds no rollout of a lookup agent, or more than one ("Steps / Looking up a fact" 4); nothing that agent found is used | The task name and the files found | The rollouts put right, then the lookup started again |
 
 ## Anti-patterns
 

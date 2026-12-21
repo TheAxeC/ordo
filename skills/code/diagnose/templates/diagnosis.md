@@ -2,7 +2,7 @@
 
 Every quoted command output carries `<REDACTED>` in place of the value of a secret in it, as the rules file's rule on secrets in quoted command output says. A diagnosis of the same step later is appended below under its own heading at the level of the title above, `# Diagnosis: <the symptom in a few words>`, which names its finding or quotes its part.
 
-Diagnosis agent: <the agent's id, its served model, its tokens, tool uses and time from its completion notice, filled by the session, or "none, run by a person">
+Diagnosis agent: <the agent's id, its served model, its tokens, tool uses and time read as `plan-orchestration`'s "Launching an agent", the usage, says, filled by the session, or "none, run by a person">
 
 ## Symptom
 

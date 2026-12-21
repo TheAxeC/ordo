@@ -22,6 +22,7 @@ The `integrity` and `manuscript` modes are a copy of academic-pipeline's files a
 - the ethics check is built from the page `paper` held for it, read by the integrity agent as the last part of its record;
 - no rule puts a recorded null result into the manuscript; the record of the experiments keeps its list of such results, so that a claim cannot contradict one;
 - the record of the experiments is written by the `research` mode at its last stage, and for a project that did not go through `research` the integrity check asks once and builds it with the user;
+- the agents of the copied files are started with the runner's agent tool, as `plan-orchestration`'s section "Launching an agent" says, which ADR 0063 forces;
 - left out: the claim audit before finalizing and the cross-model check, which are off by default in the source and call another vendor's model; the source's patch scripts, since `paper` has its own; the collaboration observer, whose rubric asks other projects to link it and not to copy it; the research stage, the finalizing stage and the process summary, which the goal does not name.
 
 A file `NOTICE.md` at the repository root names `paper`, `paper-review-panel` and the `integrity` and `manuscript` parts of `researcher` as adapted from Academic Research Skills by Cheng-I Wu, with the link, says they were changed, and says those parts are under CC BY-NC 4.0. `README.md` points at it in one line.

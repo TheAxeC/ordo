@@ -21,7 +21,7 @@
 ### <the behaviour to repeat, stated as what was done>
 
 - Place: <the reader's line: id, line, timestamp, label and text; one Place line for each place>
-- What happened: <what the Claude Code session did, in plain words>
+- What happened: <what the session did, under Claude Code or Codex, in plain words>
 - Proposal: <the file and section of the text that produced the behaviour, or, when no text did, the file and section the sentence goes into and the sentence that would make the behaviour repeat>
 - Decision: <approved | corrected: ... | declined>
 
@@ -30,7 +30,7 @@
 ### <the behaviour to change, stated as what was done>
 
 - Place: <the reader's line: id, line, timestamp, label and text; one Place line for each place>
-- What happened: <what the Claude Code session did, in plain words>
+- What happened: <what the session did, under Claude Code or Codex, in plain words>
 - Proposal: <the file and section, and the sentence to add | the sentence as it stands and the sentence it becomes | where the written rule should be read>
 - Decision: <approved | corrected: ... | declined>
 

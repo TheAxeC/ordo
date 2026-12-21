@@ -1,6 +1,6 @@
 # Ordo
 
-Ordo is a set of agent skills for Claude Code for two kinds of work: running a multi-step change to a repository as a plan, and taking research from an idea to a submitted paper or grant application.
+Ordo is a set of agent skills for Claude Code and Codex for two kinds of work: running a multi-step change to a repository as a plan, and taking research from an idea to a submitted paper or grant application.
 
 The name comes from the *ordo*, the book a church prints each year that lists, for each day, which services are held and in what order. The skills do the same for a repository's work. The roadmap lists what is to be done, each plan sets out its steps in order, and the skills carry the steps out one by one.
 
@@ -35,7 +35,7 @@ You or the model can invoke every skill, so that an agent can make a run of it, 
 |---|---|
 | `ordo-init` | Sets a repository up: a new repository, a drafted `plan.yaml` or a check of an existing one, and with `build` the script `utils/build.py`. |
 | `ordo-help` | Prints the command sequence and where each open plan stands, lists every skill, or names the skills that fit what you want to do. |
-| `session-retro` | Reads the transcripts of Claude Code sessions and reports what went well and what went wrong, each point with a proposed change. |
+| `session-retro` | Reads the transcripts of Claude Code sessions and the rollouts of Codex sessions and reports what went well and what went wrong, each point with a proposed change. |
 
 ### `skills/code/`
 
@@ -102,9 +102,9 @@ The plan skills are `plan`, `spec`, `refute`, `land`, `ordo-help` and `plan-orch
 
 `/ordo-init` sets up a new repository in an empty folder, drafts `docs/plan.yaml` in an existing one and checks one that is there, writing only what you approve. It keeps the rules every such repository shares in `CLAUDE.md`, and the plan skills' terms in its glossary, equal to their templates. Its `SKILL.md` states the rest.
 
-The skills read the first `plan.yaml` in the folder named in front of the entry, such as `apps/web` in `/plan apps/web/12`, then in `.scratch/`, `docs/` or `.agents/`. A path in it is read relative to its folder, so a root-relative path in `.agents/plan.yaml` needs `../` in front, or the file moves to `docs/plan.yaml` with each path written from `docs/`. Eight keys are required: `roadmap`, `verification`, `rules`, `ledger_root`, `archive_root`, `worker`, `reviewer` and `libraries`. The `plan` skill's `templates/plan.yaml` describes every key and each optional key's default, and `templates/plan.projects.yaml` holds the same keys for each of several projects, a plan then named `<project>/<entry>`. Git must ignore the steps' worktree folder and not the `plan.yaml`. The `plan` skill's "What it reads" 1 states the rest.
+The skills read the first `plan.yaml` in the folder named in front of the entry, such as `apps/web` in `/plan apps/web/12`, then in `.scratch/`, `docs/` or `.agents/`. A path in it is read relative to its folder, so a root-relative path in `.agents/plan.yaml` needs `../` in front, or the file moves to `docs/plan.yaml` with each path written from `docs/`. Six keys are always required: `roadmap`, `verification`, `rules`, `ledger_root`, `archive_root` and `libraries`. In the flat form `worker` and `reviewer` are required as well, written `<runner>:<model>`. In the block form a `claude:` or `codex:` block, or both, holds the five keys `worker`, `worker_effort`, `reviewer`, `reviewer_effort` and `repair_reviewer` in their place, and `worker` and `reviewer` are then not written at the top level. The `plan` skill's `templates/plan.yaml` describes every key and each optional key's default, and `templates/plan.projects.yaml` holds the same keys for each of several projects, a plan then named `<project>/<entry>`. Git must ignore the steps' worktree folder and not the `plan.yaml`. The `plan` skill's "What it reads" 1 states the rest.
 
-When a plan that started an agent closes, the cost script computes what each agent role cost. It reads the response bodies Claude Code writes when it runs with `CLAUDE_CODE_ENABLE_TELEMETRY=1` and `OTEL_LOG_RAW_API_BODIES=file:<folder>`, a folder that grows with each request and holds its prompt. The script finds the folder in `OTEL_LOG_RAW_API_BODIES` of Claude Code's settings files. `plan-orchestration`'s `templates/plan_cost.py` head comment states the rest.
+When a plan that started an agent closes, the cost script computes what each agent role cost. It reads the response bodies Claude Code writes when it runs with `CLAUDE_CODE_ENABLE_TELEMETRY=1` and `OTEL_LOG_RAW_API_BODIES=file:<folder>`, a folder that grows with each request and holds its prompt. The script finds the folder in `OTEL_LOG_RAW_API_BODIES` of Claude Code's settings files. It prices a Codex agent from the rollout Codex keeps under `~/.codex/sessions`. `plan-orchestration`'s `templates/plan_cost.py` head comment states the rest.
 
 `/land` runs `land.sh` from the `land` skill's folder, never copied into the ledger folder, to cherry-pick the step onto `main` and run the verify list (the commands that must pass) there through `checks.sh`. The `land` skill's section "The landing script" states the rest.
 
@@ -125,7 +125,7 @@ When a plan that started an agent closes, the cost script computes what each age
 - git, POSIX `sh`, and `python3` with PyYAML; the script that runs the verify list, the `land` skill's `templates/checks.sh`, also needs `bash`.
 - `perl`, for the ASCII check of `docs/dev/building.md` and for `sync_rules.test.sh`.
 - `node` and `npx` on `PATH`, for the skills CLI, which installs Ordo and the skills `ordo-init` installs into a repository.
-- Claude Code.
+- Claude Code or Codex. A session starts its agents on its own runner, and the plan configuration names the models of either runner, or of both in a block per runner.
 
 ## Install
 
@@ -146,7 +146,19 @@ rm -f ~/.claude/agents/ordo-*.md
 cp /tmp/ordo/agents/*.md ~/.claude/agents/
 ```
 
-For a second Claude Code account, run the last three commands again with `$CLAUDE_CONFIG_DIR/agents` in place of `~/.claude/agents`. Leave `CLAUDE_CODE_EFFORT_LEVEL` unset, since it overrides the effort each definition sets. When Claude Code lists no `ordo-<level>` agent for an effort level the plan configuration names, `spec`, `refute`, `plan-orchestration`, `diagnose` and `grill` print a warning that names the missing agent. They then start the agent on Claude Code's default agent, with no model named and no effort set. `writing`, `code-comments`, `codebase-design`, `paper`, `paper-review-panel`, `referee`, `submit` and `grant` start every agent on Claude Code's default agent with its defaults.
+For a second Claude Code account, run the last three commands again with `$CLAUDE_CONFIG_DIR/agents` in place of `~/.claude/agents`.
+
+Under Codex, the skills CLI's copy in `~/.agents/skills` is the folder Codex reads skills from, so `npx skills add` installs the skills for Codex too. Codex reads the five agent definitions `agents/codex/ordo-low.toml` to `agents/codex/ordo-max.toml` from `~/.codex/agents`, or `$CODEX_HOME/agents` when that variable is set. Copy them from the clone after each install or update, with `$CODEX_HOME/agents` in place of `~/.codex/agents` when that variable is set:
+
+```sh
+mkdir -p ~/.codex/agents
+rm -f ~/.codex/agents/ordo-*.toml
+cp /tmp/ordo/agents/codex/*.toml ~/.codex/agents/
+```
+
+A Codex session reads a repository's rules from `AGENTS.md`, which `ordo-init` writes as a link to `CLAUDE.md`. Start a Codex session from a shell that Claude Code did not start, or with `env -u CLAUDECODE -u CLAUDE_CODE_ENTRYPOINT codex`, since the skills refuse to start agents when both runners' variables are set. 
+
+Under Claude Code, leave `CLAUDE_CODE_EFFORT_LEVEL` unset, since it overrides the effort each definition sets. When the runner lists no `ordo-<level>` agent for an effort level the plan configuration names, `spec`, `refute`, `plan-orchestration`, `diagnose` and `grill` print a warning that names the missing agent. They then start the agent without the configured model and effort. `writing`, `code-comments`, `codebase-design`, `paper`, `paper-review-panel`, `referee`, `submit`, `grant` and `researcher` start every agent on the runner's default agent with its defaults. `plan-orchestration`'s section "Launching an agent" states how each runner starts them.
 
 To change Ordo itself, with the installed skills held at a tagged version while the change is made, follow [`docs/dev/working-on-ordo.md`](docs/dev/working-on-ordo.md).
 

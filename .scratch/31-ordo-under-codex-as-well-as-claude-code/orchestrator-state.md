@@ -18,6 +18,7 @@ verify:                      # commands run once, at landing on main, in order; 
 - python3 skills/ordo/ordo-init/templates/sync_rules.py . --only glossary
 - sh skills/ordo/ordo-init/templates/utils/build.test.sh 2>&1 | tail -1
 - sh utils/pin.test.sh 2>&1 | tail -1
+- sh skills/ordo/session-retro/templates/transcript_window.test.sh 2>&1 | tail -1
 - sh skills/code/wizard/templates/template.test.sh 2>&1 | tail -1
 - >-
   git ls-files -coz --exclude-standard | xargs -0 sh -c 'for f; do if [ -e "$f" ]; then printf "%s\0" "$f"; fi; done' sh | xargs -0 perl -CSD -ne 'my $bad_char = $ARGV =~ /\.md\z/ ? qr/[^\x20-\x7E\x{2705}\n]/ : qr/[^\x20-\x7E\n]/; if (/$bad_char/) { print "$ARGV:$.: $_"; $bad = 1 } close ARGV if eof; END { $? ||= 1 if $bad }'
@@ -46,20 +47,7 @@ repair_reviewer: claude:sonnet  # from docs/plan.yaml.
 ```
 
 ```yaml
-dispatch:               # or the block /spec writes (a list when plan.yaml's workers_at_once is above 1). /spec writes the entry at the end of its preflight with step and `landing: preparing`, writes `"running: <agent id>"` into brief_check while the brief-check agent runs, base after its preparation commit and worktree before it creates the worktree, and fills the entry at its Steps 9, so that it holds: step, executor, worker, worktree (<worktree_root>/<slug>-<step>), base, launched, report (the builder's report, at the path the brief names), brief_check (the brief check's report path, with the agent's id, its served model, tokens, tool uses and time, or `none, a small text step` for a small text step), landing, round. `landing` is `preparing` while /spec runs, then `not-started`, `cherry-picking` while /land cherry-picks, and `backed-out` after a red line took the step back out of main. The orchestrator adds session_id, the builder's agent id followed by the model the runner served it (<agent id> (<served model>)), as soon as the builder is dispatched and its model read, builders_before (the agent id and served model of each builder it replaced, as <agent id> (<served model>, stopped) or <agent id> (<served model>, dead), one after another), builder_usage (the builder's tokens, tool uses and time from its completion notice) beside report when the builder's report is saved, and reviewer_report (the refuter report's path, with each reviewer's agent id, served model, tokens, tool uses and time, or, for a reviewer stopped for another model, its agent id, served model and stopped) at the review. A value that holds `: ` (brief_check while its agent runs, builder_usage after a repair round, reviewer_report after a run over a round) is written in double quotes, so the block stays valid YAML. A diagnosis agent has no key here: the session that starts it writes its id and role into plan.md's Agents section, as the diagnose skill's Rules say. A step dispatched while another in flight, of this plan or of another open plan, names a file its brief also names carries shared_paths: each shared file, the other step's plan and step, and why the merge at landing is simple, as plan-orchestration's "Two steps in flight" says; with no shared file the key is left out.
-- step: 1
-  base: 17c8162
-  worktree: .agents/worktrees/31-ordo-under-codex-as-well-as-claude-code-1
-  executor: agent
-  worker: claude:opus
-  launched: 2026-12-21
-  report: .scratch/31-ordo-under-codex-as-well-as-claude-code/agents/reviews/1-report.md
-  round: 1
-  landing: not-started
-  reviewer_report: ".scratch/31-ordo-under-codex-as-well-as-claude-code/agents/reviews/1-refuter.md (ac34158dbfd57f9c9, claude-opus-5-5, 325437 tokens, 65 tool uses, 8m 33s)"
-  session_id: ade5a8462d16ee7c6 (claude-opus-5-5)
-  builder_usage: "first run, handed back: 291444 tokens, 51 tool uses, 8m 36s; the build after the cases ruling: 368217 tokens, 138 tool uses, 30m 7s"
-  brief_check: ".scratch/31-ordo-under-codex-as-well-as-claude-code/agents/reviews/1-brief-check.md (a18b7dabc193f00f5, claude-opus-5-5, 195452 tokens, 46 tool uses, 7m 37s)"
+dispatch: none               # or the block /spec writes (a list when plan.yaml's workers_at_once is above 1). /spec writes the entry at the end of its preflight with step and `landing: preparing`, writes `"running: <agent id>"` into brief_check while the brief-check agent runs, base after its preparation commit and worktree before it creates the worktree, and fills the entry at its Steps 9, so that it holds: step, executor, worker, worktree (<worktree_root>/<slug>-<step>), base, launched, report (the builder's report, at the path the brief names), brief_check (the brief check's report path, with the agent's id, its served model, tokens, tool uses and time, or `none, a small text step` for a small text step), landing, round. `landing` is `preparing` while /spec runs, then `not-started`, `cherry-picking` while /land cherry-picks, and `backed-out` after a red line took the step back out of main. The orchestrator adds session_id, the builder's agent id followed by the model the runner served it (<agent id> (<served model>)), as soon as the builder is dispatched and its model read, builders_before (the agent id and served model of each builder it replaced, as <agent id> (<served model>, stopped) or <agent id> (<served model>, dead), one after another), builder_usage (the builder's tokens, tool uses and time from its completion notice) beside report when the builder's report is saved, and reviewer_report (the refuter report's path, with each reviewer's agent id, served model, tokens, tool uses and time, or, for a reviewer stopped for another model, its agent id, served model and stopped) at the review. A value that holds `: ` (brief_check while its agent runs, builder_usage after a repair round, reviewer_report after a run over a round) is written in double quotes, so the block stays valid YAML. A diagnosis agent has no key here: the session that starts it writes its id and role into plan.md's Agents section, as the diagnose skill's Rules say. A step dispatched while another in flight, of this plan or of another open plan, names a file its brief also names carries shared_paths: each shared file, the other step's plan and step, and why the merge at landing is simple, as plan-orchestration's "Two steps in flight" says; with no shared file the key is left out.
 ```
 
 ## Open items (only what the user must rule on: a stop, and a proposal of the recurring-findings pass; repeated verbatim after the position line of the orchestrator's reports and the landing report until ruled or, under `self_rule: on`, until the orchestrator closes it as `plan-orchestration`'s `references/self-rule.md`, "Closing an open item", says)
@@ -93,7 +81,7 @@ A finding that is neither closed in the repair rounds nor fixed at landing is an
 
 ## Current position (rewritten before every step commit of this plan)
 
-- 2026-12-20. The plan is opened; nothing has landed. The working tree is clean apart from this plan's opening commit.
-- Verified: nothing run yet for this plan.
-- Next step: 1, because it is the first and step 2 runs on its landing. Roadmap entry 31 (Ordo under Codex as well as Claude Code). Plan step 1 of 3: Ordo under Codex, built. Next: step 2, the gate's runs.
+- 2026-12-21. Step 1 landed on main: Ordo installs and runs under Codex and keeps working under Claude Code (the booking under step 1 in `plan.md`, the landing report `agents/reviews/1-landing.md`).
+- Verified: the 17 commands of the verify list pass on main (`checks: 17 commands passed`).
+- Next step: 2. Roadmap entry 31 (Ordo under Codex as well as Claude Code). Plan step 2 of 3: the gate's runs. Next: step 3, the closing.
 - Open on Axel's side: none.

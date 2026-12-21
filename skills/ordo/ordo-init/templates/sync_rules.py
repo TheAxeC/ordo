@@ -1,21 +1,30 @@
 #!/usr/bin/env python3
-"""Compare a repository's shared-rules block and plan-terms block with their templates, and rewrite them on request.
+"""Compare a repository's shared-rules block and plan-terms block with their templates and rewrite them on request, or, with --only agents, check that its AGENTS.md links to its CLAUDE.md and create the link on request.
 
-Usage: sync_rules.py <repository root> [--write] [--only glossary] [--glossary <path>]
+Usage: sync_rules.py <repository root> [--write] [--only glossary|agents] [--glossary <path>]
 
 The shared-rules block is the text of CLAUDE.md between the lines "<!-- ordo:shared-rules begin -->" and "<!-- ordo:shared-rules end -->"; its template is shared-rules.md beside this script. The plan-terms block is the text of the glossary between "<!-- ordo:plan-terms begin -->" and "<!-- ordo:plan-terms end -->"; its template is plan-terms.md beside this script. The glossary is docs/glossary.md in the root, or with --glossary <path> the file at that path, read from the root; <glossary> below stands for docs/glossary.md or for the path as given. The path and the root are resolved through links, and the path must resolve inside the root; an absolute path inside the root is accepted. A marker string is counted wherever it stands, inside a line of prose too. Each block is compared line by line, so a CRLF file whose block holds the template's lines equals it.
 
-The shared-rules block is checked first, then the plan-terms block. --only glossary checks the plan-terms block alone, for a repository with no shared-rules block, and then neither CLAUDE.md nor shared-rules.md is read. Every file is read and every block located before anything is written or printed on stdout, so an error in any file writes nothing. Each file in error prints its own "error:" line, in the order the files are read: shared-rules.md, CLAUDE.md, plan-terms.md, the glossary.
+The shared-rules block is checked first, then the plan-terms block. --only glossary checks the plan-terms block alone, for a repository with no shared-rules block, and then neither CLAUDE.md nor shared-rules.md is read. --only agents checks AGENTS.md alone, and then no block is read. AGENTS.md is read or written only under --only agents, so a repository that keeps its own AGENTS.md takes the blocks' check and write.
 
---write replaces the text between the two markers of each block that differs with its template and keeps every byte outside them. It writes the block with the file's own line ending: CRLF or LF, whichever most of its lines end with, and the first line's ending on a tie. It then reads the file back to check that it holds what was written. CLAUDE.md is written first, and a failed write or read-back of it stops before the glossary is written.
+AGENTS.md is the rules file Codex reads, kept as a link to the CLAUDE.md beside it in the root. It is no drift when it is a link that resolves to that CLAUDE.md, whatever its target is written as (CLAUDE.md, ./CLAUDE.md or the file's absolute path). Otherwise it is one finding, printed as one line on stdout with the drift's exit status: AGENTS.md missing beside CLAUDE.md, a file that is not a link, a link to a target that does not exist, or a link to another file. The check needs CLAUDE.md in the root, as the shared-rules block does. Every file is read and every block located before anything is written or printed on stdout, so an error in any file writes nothing. Each file in error prints its own "error:" line, in the order the files are read: shared-rules.md, CLAUDE.md, plan-terms.md, the glossary.
 
-Exit status: 0 when every block checked equals its template (or was just rewritten with --write); 1 when a block differs, with the unified diff of each differing block printed under its file's name; 2 when CLAUDE.md is missing, when CLAUDE.md or the glossary has no single block (a missing glossary included), when a file cannot be read or is not UTF-8, and when --write cannot write a file or the file does not read back as written. The "ok:" and "written:" lines and the diffs go to stdout, the shared-rules block's first; each "error:" line goes to stderr.
+--write replaces the text between the two markers of each block that differs with its template and keeps every byte outside them. --only agents --write creates AGENTS.md as a link whose target is CLAUDE.md when AGENTS.md is missing, and reads it back; it replaces nothing that exists, so an AGENTS.md that is a file, a dangling link or a link to another file is refused. It writes the block with the file's own line ending: CRLF or LF, whichever most of its lines end with, and the first line's ending on a tie. It then reads the file back to check that it holds what was written. CLAUDE.md is written first, and a failed write or read-back of it stops before the glossary is written.
+
+Exit status: 0 when every block checked equals its template (or was just rewritten with --write) and AGENTS.md, under --only agents, links to CLAUDE.md (or was just linked); 1 when a block differs, with the unified diff of each differing block printed under its file's name, or AGENTS.md has a finding; 2 when CLAUDE.md is missing, when CLAUDE.md or the glossary has no single block (a missing glossary included), when a file cannot be read or is not UTF-8, and when --write cannot write a file or the file does not read back as written. The "ok:" and "written:" lines and the diffs go to stdout, the shared-rules block's first; each "error:" line goes to stderr.
 
 The lines on stdout, besides the diffs, which are labelled "CLAUDE.md (shared rules)" or "<glossary> (plan terms)" against "template":
     ok: the shared-rules block equals the template
     ok: the plan-terms block equals the template
+    ok: AGENTS.md links to CLAUDE.md
     written: the shared-rules block now equals the template
     written: the plan-terms block now equals the template
+    written: AGENTS.md now links to CLAUDE.md
+The findings on AGENTS.md, exit 1:
+    AGENTS.md is missing beside CLAUDE.md
+    AGENTS.md is a file, not a link to CLAUDE.md
+    AGENTS.md links to <target>, which does not exist
+    AGENTS.md links to <target>, not to CLAUDE.md
 
 The error lines of exit 2. The first two name a block to draft:
     error: CLAUDE.md has no single shared-rules block (<begin marker> ... <end marker>)
@@ -26,7 +35,8 @@ The others name a file to fix before the check can run:
     error: cannot read <path>: <reason>
     error: cannot write <path>: <reason>
     error: <path> does not read back as written
-The usage line, on stderr, also exits 2 and writes nothing: for no root or a second root, for --only with no value, with a value other than glossary, given twice, or written as --only=glossary, and for --glossary with no path, given twice, written as --glossary=<path>, or with a path that resolves outside the root.
+    error: <finding on AGENTS.md other than a missing one>; --write replaces nothing, move it away and run again (under --only agents --write)
+The usage line, on stderr, also exits 2 and writes nothing: for no root or a second root, for --only with no value, with a value other than glossary or agents, given twice, or written as --only=<value>, and for --glossary with no path, given twice, written as --glossary=<path>, or with a path that resolves outside the root.
 """
 import difflib
 import os
@@ -73,10 +83,10 @@ def line_ending(text):
 
 
 def arguments(argv):
-    """The root, --write, --only glossary and the path of --glossary (None without it), in any order; None when the usage line is due."""
+    """The root, --write, the value of --only (None without it) and the path of --glossary (None without it), in any order; None when the usage line is due."""
     root = None
     write = False
-    only = False
+    only = None
     glossary = None
     rest = list(argv)
     while rest:
@@ -84,9 +94,9 @@ def arguments(argv):
         if arg == "--write":
             write = True
         elif arg == "--only":
-            if only or not rest or rest.pop(0) != "glossary":
+            if only is not None or not rest or rest[0] not in ("glossary", "agents"):
                 return None
-            only = True
+            only = rest.pop(0)
         elif arg == "--glossary":
             if glossary is not None or not rest:
                 return None
@@ -131,6 +141,35 @@ def load(root, here, block):
     return path, text, start, stop, template.replace("\r\n", "\n").strip("\n")
 
 
+def agents_finding(root):
+    """None when AGENTS.md is a link that resolves to the CLAUDE.md beside it, else the finding that says what it is."""
+    path = os.path.join(root, "AGENTS.md")
+    if not os.path.lexists(path):
+        return "AGENTS.md is missing beside CLAUDE.md"
+    if not os.path.islink(path):
+        return "AGENTS.md is a file, not a link to CLAUDE.md"
+    target = os.readlink(path)
+    if not os.path.exists(path):
+        return f"AGENTS.md links to {target}, which does not exist"
+    if os.path.realpath(path) != os.path.realpath(os.path.join(root, "CLAUDE.md")):
+        return f"AGENTS.md links to {target}, not to CLAUDE.md"
+    return None
+
+
+def link_agents(root):
+    """Creates AGENTS.md as a link to CLAUDE.md and reads it back; False after an error line."""
+    path = os.path.join(root, "AGENTS.md")
+    try:
+        os.symlink("CLAUDE.md", path)
+    except OSError as error:
+        print(f"error: cannot write {path}: {error.strerror}", file=sys.stderr)
+        return False
+    if agents_finding(root) is not None:
+        print(f"error: {path} does not read back as written", file=sys.stderr)
+        return False
+    return True
+
+
 def rewrite(path, text, start, stop, template):
     """Writes the template between the markers and reads the file back; False after an error line."""
     eol = line_ending(text)
@@ -163,10 +202,20 @@ def main(argv):
     plan_terms = PLAN_TERMS
     if glossary is not None:
         plan_terms = dict(PLAN_TERMS, page=glossary, label=f"{glossary} (plan terms)")
-    blocks = [plan_terms] if only else [SHARED_RULES, plan_terms]
+    blocks = {None: [SHARED_RULES, plan_terms], "glossary": [plan_terms], "agents": []}[only]
     loaded = [load(root, here, block) for block in blocks]
     if None in loaded:
         return 2
+    agents = only == "agents"
+    finding = None
+    if agents:
+        if not os.path.isfile(os.path.join(root, "CLAUDE.md")):
+            print(f"error: no CLAUDE.md in {root}", file=sys.stderr)
+            return 2
+        finding = agents_finding(root)
+        if write and finding is not None and finding != "AGENTS.md is missing beside CLAUDE.md":
+            print(f"error: {finding}; --write replaces nothing, move it away and run again", file=sys.stderr)
+            return 2
     status = 0
     for block, (path, text, start, stop, template) in zip(blocks, loaded):
         current = text[start:stop].replace("\r\n", "\n").strip("\n")
@@ -181,6 +230,16 @@ def main(argv):
                 current.splitlines(), template.splitlines(), block["label"], "template", lineterm=""
             )
             print("\n".join(diff))
+            status = 1
+    if agents:
+        if finding is None:
+            print("ok: AGENTS.md links to CLAUDE.md")
+        elif write:
+            if not link_agents(root):
+                return 2
+            print("written: AGENTS.md now links to CLAUDE.md")
+        else:
+            print(finding)
             status = 1
     return status
 

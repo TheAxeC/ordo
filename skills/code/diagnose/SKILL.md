@@ -2,7 +2,7 @@
 name: diagnose
 description: "Find the cause of a defect before changing anything: one command run red on the exact symptom, the case shrunk until each remaining part is needed for the red, three to five ranked hypotheses that each name the result that would falsify them, one change per probe tied to one hypothesis, the fix with a test run red without it where the failure costs something, and the cause written where it is kept. Run by a person, it waits for the reply to the hypotheses before the first probe. Run unattended in a plan's loop, it runs in a fresh agent, probes on a scratch copy, leaves the step's worktree unchanged and hands the fix over by where the defect was found. It leaves behind the diagnosis record. Triggers on: diagnose, diagnose this, debug this, this is broken, find the cause of, why does this fail, why is this slow, this got slower, this test is flaky, fails only sometimes, the cause is not known, diagnose the finding, find the cause a step's text asks for."
 metadata:
-  version: "3.0.0"
+  version: "3.1.0"
 ---
 
 # Diagnose a defect
@@ -347,7 +347,7 @@ metadata:
 
 ## Stops
 
-The first five rows are stops. The cause not found, inside a plan, is a decision for the user and leaves an open item, and the other stops leave none. The last five rows are refusals.
+The first five rows are stops. The cause not found, inside a plan, is a decision for the user and leaves an open item, and the other stops leave none. The last nine rows are refusals.
 
 | Stop | When | What it shows | What resumes it |
 |---|---|---|---|
@@ -361,6 +361,10 @@ The first five rows are stops. The cause not found, inside a plan, is a decision
 | No report | Inside a plan, for a finding, the report the finding is in is not on disk | The path where the report is read | The report written, then `/diagnose` again |
 | No finding | Inside a plan, for a finding, the report holds no finding under the name given | A refusal that names the finding and lists the findings the report has | `/diagnose` again with a name the report holds |
 | No part to investigate | Inside a plan, for `premise`, the step is not in the step list or its text holds no part that asks for a cause to be found | The step, and its text quoted | `/spec <entry> <step>`, which writes the brief with no investigation |
+| The configured effort cannot apply | Inside a plan with no person present, under Claude Code, the effort variable check of `plan-orchestration`'s "Launching an agent" finds the variable set ("Rules") | The variable's value | The variable unset, then `/diagnose` again in a new session |
+| The runner is not known | Inside a plan with no person present, the runner check of `plan-orchestration`'s "Launching an agent" finds both runners or neither ("Rules") | What that section's refusal shows | A session started on one runner, then `/diagnose` again |
+| The configuration names another runner | Inside a plan with no person present, the configuration read of `plan-orchestration`'s "Launching an agent" finds a flat form fixed to the other runner, or a block form without the session's block ("Rules") | The runner the file is fixed to, or the missing block | The plan configuration changed, or the session started on the runner it names, then `/diagnose` again |
+| No rollout of the agent | Under Codex, the agent id of `plan-orchestration`'s "Launching an agent" finds no rollout of the diagnosis agent, or more than one ("Rules") | The task name and the files found | The rollouts put right, then `/diagnose` again |
 
 - After the refusal "No dispatch entry" for a finding of a reviewer's report, the step is prepared with `/spec`, then `/diagnose` runs again.
 - After the refusal "No dispatch entry" for a red line, `/diagnose` runs again once `/land` has taken the step back out of main and before `/spec` prepares it again.
@@ -386,18 +390,11 @@ The first five rows are stops. The cause not found, inside a plan, is a decision
 - Inside a plan with no person present, the skill runs in a fresh agent, the diagnosis agent, for every form: `<finding>` and `round <n>`, `red line`, `brief check <n>` and `premise`.
   - Run by a person, the skill stays in the person's session.
 - The session that holds the skill, the orchestrator or the `/spec` session, starts the diagnosis agent.
-  - It starts the agent as the effort agent `ordo-<reviewer_effort>` on the model the configuration block's `reviewer:` names, and checks it as the `refute` skill's Steps 1 checks its reviewer:
-    - `CLAUDE_CODE_EFFORT_LEVEL` is unset.
-    - The runner lists the effort agent.
-    - When the runner does not list it, the session prints a warning as plain text and starts the agent all the same.
-      - The warning names the missing agent.
-      - The warning says that the agent follows the session: it starts on the runner's default agent, with no model named and no effort set.
-      - The warning says that the configured model and effort are therefore not applied.
-      - An agent started with the warning is not held to the configured model: the stop "A model other than the configured one" is not raised for it, and its served model is written in its numbered item and in the record's head as for any diagnosis agent.
-    - The session reads the agent's id and served model right after the start.
-    - For an agent started as the effort agent, a served model that is not the configured one is the stop "A model other than the configured one".
-      - The agent is stopped.
-      - Nothing it wrote is used.
+  - It starts the agent as an effort agent of `plan-orchestration`'s "Launching an agent", `ordo-<reviewer_effort>`, on the model the configuration block's `reviewer:` names, with the role `diagnosis` in its task name under Codex.
+  - The runner check, the configuration read, the effort variable check, the listing of the effort agent, the warning, the agent id, the served model and the stop on another model are as that section says.
+    - A refusal of those checks is that section's refusal ("Stops"), and no diagnosis agent starts.
+    - An agent started with the warning is not held to the configured model, and its served model is written in its numbered item and in the record's head as for any diagnosis agent.
+    - For an agent started as the effort agent, a served model that is not the configured one is the stop "A model other than the configured one" of the session that holds the skill, and nothing the agent wrote is used.
 - The session makes the refusals of Steps 1 before it starts the diagnosis agent.
 - The diagnosis agent changes no file of the main checkout or of the step's worktree.
 - The diagnosis agent starts no agent and invokes no skill other than reading this skill's text. Every read and every probe of the diagnosis runs in the diagnosis agent's own session.
@@ -409,7 +406,7 @@ The first five rows are stops. The cause not found, inside a plan, is a decision
   - The item reads `<n>. <agent id>: diagnosis of step <k>, <served model>`.
   - It stands under the heading "Agents the cost script leaves unpriced:", which the session makes when the section has none.
   - An agent stopped for another model is written `<n>. <agent id>: diagnosis of step <k>, <served model>, stopped`.
-- The record's head holds the agent's id, its served model, and its tokens, tool uses and time from its completion notice, which the session fills.
+- The record's head holds the agent's id, its served model, and its tokens, tool uses and time, read as "Launching an agent", the usage, says, which the session fills.
 - Inside a plan, the step's worktree, when the step has one, is never changed and every probe runs on the scratch copy of Steps 3, so `plan-orchestration`'s rule that a finding whose cause is not known is diagnosed read-only holds.
 - The skill runs against the user's real home, the installed skills or the pinned checkout only with the user's leave.
 - A red command that would touch the user's real home, the installed skills or the pinned checkout runs with those paths redirected, as Steps 3 says.

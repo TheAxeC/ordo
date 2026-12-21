@@ -2,7 +2,7 @@
 name: plan-retro
 description: "Read every refuter report of a repository's plans, open and archived, group the findings by the kind of defect, count the kinds that come back across steps and plans, and for each one propose the change that stops it at its source: a rule sentence on the rules page, a change to the text that should have prevented the defect, a page added to the standards the briefs point at, or, for a fact a machine computes, a check the user approves. Writes a retro report and changes nothing else until the user approves. Triggers on: plan-retro, retro, run a retro, what do the reviews keep finding, mine the refuter reports."
 metadata:
-  version: "2.0.0"
+  version: "2.1.0"
 ---
 
 # Retro over the refuter reports
@@ -24,7 +24,7 @@ metadata:
 |---|---|
 | One step's findings, before it lands | `/refute <entry> <step>`, then `/land` |
 | The recurring findings of the plan that is running | `plan-orchestration`'s recurring-findings pass |
-| What went well and what went wrong in the Claude Code sessions, from their transcripts | `/session-retro` |
+| What went well and what went wrong in the sessions, from Claude Code's transcripts and Codex's rollouts | `/session-retro` |
 
 ## What it reads
 

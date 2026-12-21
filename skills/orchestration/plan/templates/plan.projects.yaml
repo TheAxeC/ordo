@@ -1,5 +1,6 @@
 # Example plan.yaml for a repository with several projects. Copy it to docs/plan.yaml and replace the names and paths.
 # Each project takes the keys of plan.yaml, with the same required keys and the same defaults. A plan is then named <project>/<entry>.
+# Each project holds the five keys worker, worker_effort, reviewer, reviewer_effort and repair_reviewer in the flat form, as below, or in the block form of plan.yaml, a claude: or codex: block indented under the project; a project that holds both forms is refused.
 # Every path is relative to the folder that holds this file, and leads to another folder of the repository through "..".
 
 projects:

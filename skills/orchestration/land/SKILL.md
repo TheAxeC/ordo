@@ -2,7 +2,7 @@
 name: land
 description: "Bring a refuted step from its worktree onto main and book it: the step's builder and reviewers stopped, a wip commit in the worktree, the cherry-pick of the whole range onto main, the verification commands on main, the look at the changed views where the configuration block's look: says, the interleaved A/B against the staged base binaries, the booking in the plan with each agent's tokens, tool uses and time, the state file rewritten, the landing report, the commit that names its paths, the worktree and its branches removed. Refuses while a finding is left neither closed nor raised to the user as an open item, or with any red line. Triggers on: land <entry> <step>, land the step, cherry-pick the step, book the step."
 metadata:
-  version: "6.0.0"
+  version: "6.1.0"
 ---
 
 # Land a step
@@ -47,8 +47,8 @@ metadata:
 ## Steps
 
 1. Stop the step's builder and every reviewer of the step, before anything in the worktree is committed.
-   - An agent is stopped through the runner's stop tool.
-   - Then the runner's agent listing must show none of them left.
+   - An agent is stopped as `plan-orchestration`'s "Launching an agent", the stop, says, on the runner of the session.
+   - Then the runner's agent listing of that section must show none of them left.
    - A check that fails is a refusal before main is touched ("Stops").
 2. Set `landing: cherry-picking` in the step's dispatch entry.
    - Then compare the plan's verify list with the verification page's commands, as the `spec` skill's Steps 1 says.
@@ -123,7 +123,7 @@ metadata:
    - A change past the noise band is a finding, fixed before the booking.
 9. Append the booking to `plan.md` (or the part file the plan names): what landed and where, every premise correction, every finding outside the brief with the open item it was raised as, the verification lines, the A/B.
    - The verification lines it quotes carry `<REDACTED>` in place of the value of a secret, as the rules file's rule on secrets in quoted command output says.
-   - The booking states the builder's, each reviewer's and each brief-check agent's tokens, tool uses and time, from their completion notices, read from the dispatch block's `builder_usage`, `reviewer_report` and `brief_check`, and each diagnosis agent's, read from the head of its diagnosis record.
+   - The booking states the builder's, each reviewer's and each brief-check agent's tokens, tool uses and time, as `plan-orchestration`'s "Launching an agent", the usage, says they are read, from the dispatch block's `builder_usage`, `reviewer_report` and `brief_check`, and each diagnosis agent's, read from the head of its diagnosis record.
    - A `brief_check` that reads `none, a small text step` names no agent, and the booking states none for it.
    - The booking also appends to `plan.md`'s `## Agents` section one bullet per agent the step's dispatch entry names, `- <agent id>: <role>, <served model>`, with the roles below.
      - The builder from `session_id`, and each builder under `builders_before`: `builder of step <n>`.

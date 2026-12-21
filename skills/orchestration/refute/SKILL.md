@@ -2,7 +2,7 @@
 name: refute
 description: "Review a built step without changing anything: a fresh reviewer reads the diff against the brief and the repository's standards, reruns the checks the brief names and every command the builder's report quotes, treats an unreproduced claim as a finding (a count, a path or a measurement only when a decision rests on it), and writes a report that gives a verdict per item of the brief and per case (holds, violated or not applicable; met, partial, unmet or not verifiable) and findings under four headings (spec, proof, standards, behaviour), each with its failure scenario. Run once per step before its first repair round, and once alone for a small text step. Run again over each repair round when the configuration block says refute_after_repair: yes, up to repair_rounds. One more round is allowed only for a red verification command or an unbuilt acceptance item whose fix is too large for landing. Triggers on: refute <entry> <step>, review the step, refute the diff, run the refuter."
 metadata:
-  version: "6.0.0"
+  version: "6.1.0"
 ---
 
 # Refute a step
@@ -25,7 +25,7 @@ metadata:
 | The findings are closed or raised as open items and the step is ready for main | `/land <entry> <step>` |
 | Every step of the plan, unattended, the reviews included | `/plan-orchestration <entry>` |
 | What the reviews keep finding across plans | `/plan-retro` |
-| What went well and what went wrong in the Claude Code sessions of a plan | `/session-retro <entry>` |
+| What went well and what went wrong in the sessions of a plan, under either runner | `/session-retro <entry>` |
 
 ## What it reads
 
@@ -47,18 +47,14 @@ metadata:
 
 ## Steps
 
-1. Dispatch one reviewer as the effort agent `ordo-<reviewer_effort>` (the configuration block's `reviewer_effort`, `high` when the block has no such key), on the model the configuration block's `reviewer:` names, once per step before its first repair round.
+1. Dispatch one reviewer as an effort agent of `plan-orchestration`'s "Launching an agent", `ordo-<reviewer_effort>` (the configuration block's `reviewer_effort`, `high` when the block has no such key), on the model the configuration block's `reviewer:` names, with the role `reviewer` in its task name under Codex, once per step before its first repair round.
    - A small text step gets this one run, whatever the configuration block's `review:` says.
    - A small text step has no run over a repair round.
-   - Before the dispatch, check that `CLAUDE_CODE_EFFORT_LEVEL` is unset: `printenv CLAUDE_CODE_EFFORT_LEVEL` exits 1.
-     - A variable that is set is the refusal "The configured effort cannot apply" ("Stops"), and no reviewer is dispatched.
-   - Before the dispatch, check that the runner lists that agent among its agent types.
-   - When the runner does not list it, the orchestrator or the session prints a warning as plain text and dispatches the reviewer all the same.
-     - The warning names the missing agent.
-     - The warning says that the reviewer follows the session: it starts on the runner's default agent, with no model named and no effort set.
-     - The warning says that the configured model and effort are therefore not applied.
-   - Right after the dispatch, the orchestrator or the session reads the reviewer's agent id and the model the runner served it, from the runner's record of the agent as `plan-orchestration`'s "Launching a builder" says.
-   - For a reviewer dispatched as the effort agent, a served model that is not the configured one is the stop "A model other than the configured one" ("Stops"): the reviewer is stopped through the runner's stop tool, and nothing it wrote is used.
+   - Before the dispatch, the runner check, the configuration read, the effort variable check and the listing of the effort agent run as "Launching an agent" says.
+     - A refusal of those checks is that section's refusal ("Stops"), and no reviewer is dispatched.
+     - An effort agent the runner does not list is no refusal: the reviewer is dispatched with that section's warning.
+   - The start, the agent id, the served model and the stop on another model are as "Launching an agent" says, run by the orchestrator or the session.
+   - For a reviewer dispatched as the effort agent, a served model that is not the configured one is the stop "A model other than the configured one" ("Stops"), and nothing the reviewer wrote is used.
    - A reviewer dispatched with the warning is not held to the configured model: the stop is not raised for it, and its served model is recorded as Steps 7 says, or for a run over a repair round as "Steps / Over a repair round" 6 says.
    - The configured model is the model the configuration block's `reviewer:` names for the first run, and for a run over a repair round the model "Steps / Over a repair round" 1 gives.
    - The stopped reviewer is recorded under the `reviewer_report` of the step's dispatch entry, after the records before it.
@@ -83,8 +79,8 @@ metadata:
    - The report's usage line stays as the template gives it, since the session fills it (Steps 7).
    - Done when the report holds the verification lines, a verdict for each item and case, the four headings and "Declined to judge".
 7. The orchestrator or the session saves the report at `agents/reviews/<step>-refuter.md`.
-   - It records the report's path under the `reviewer_report` field of the step's dispatch entry, after the records before it, followed by, in parentheses, the reviewer's agent id, its served model (Steps 1), and its tokens, tool uses and time from its completion notice: `<path> (<agent id>, <served model>, <tokens> tokens, <tool uses> tool uses, <time>)`.
-   - It fills the report's usage line with the same agent id, served model, tokens, tool uses and time, from the completion notice.
+   - It records the report's path under the `reviewer_report` field of the step's dispatch entry, after the records before it, followed by, in parentheses, the reviewer's agent id, its served model (Steps 1), and its tokens, tool uses and time, read as "Launching an agent", the usage, says: `<path> (<agent id>, <served model>, <tokens> tokens, <tool uses> tool uses, <time>)`.
+   - It fills the report's usage line with the same agent id, served model, tokens, tool uses and time.
    - It checks the saved report with the character-set check.
      - A character outside the set is written in place by its name in angle brackets, such as `<tab>` or `<em dash>`.
    - Both are written to disk in the main checkout.
@@ -110,7 +106,7 @@ metadata:
    - a claim of closure the reviewer's own rerun does not reproduce.
 5. It reruns the checks the brief's "Verify before you report" names again.
 6. The orchestrator or the session appends the run's verdicts, findings and points declined to judge to the same file under "Repair round <n>, refuted", in the shape `templates/report.md` gives it.
-   - It fills the run's usage line from the completion notice, as Steps 7 says.
+   - It fills the run's usage line as Steps 7 says.
    - It checks the appended text with the character-set check, as Steps 7 says.
    - It records the run in the same field of the step's dispatch entry, after the records before it, as `over round <n>: <agent id>, <served model>, <tokens> tokens, <tool uses> tool uses, <time>`, written to disk and carried by the next resume-point commit of its own plan as Steps 7 says.
    - Done when the run's section is appended and its record is in `reviewer_report`.
@@ -196,11 +192,14 @@ The first row is a stop, a decision for the user: it leaves an open item, booked
 
 | Stop | When | What it shows | What resumes it |
 |---|---|---|---|
-| A model other than the configured one | The runner served a reviewer dispatched as the effort agent a model that is not the configured one: a different model family, or an older version than the newest the configured alias names in the runner's model list (Steps 1) | The open item, booked in the open items, with the configured model (Steps 1), the served model and the Claude Code version | The user's ruling, then `/refute` again |
+| A model other than the configured one | The runner served a reviewer dispatched as the effort agent a model that is not the configured one: a different model family, or an older version than the newest the configured alias names in the runner's model list (Steps 1) | The open item, booked in the open items, with the configured model (Steps 1), the served model and the runner's version | The user's ruling, then `/refute` again |
 | A required key missing | A required key is not in the `plan.yaml` found, in the folder the call names or else at the repository root; the refusal names it; a path of that file refused as `/plan`'s Stops row "A path refused" says is refused here too, and that row says what the refusal shows and what resumes it, with this skill's call in place of `/plan` | The key | The key added, then `/refute` again |
 | No ledger folder | No folder under `<ledger_root>/` holds a `plan.md` that opens with `# Plan: <entry>` | A refusal that names `/plan` | `/plan`, then the step prepared and built |
 | No report | No builder's report on disk | The report path the builder was told to write to | The report written, then `/refute` again |
-| The configured effort cannot apply | `CLAUDE_CODE_EFFORT_LEVEL` is set, which runs every agent at its level whatever the definition says (Steps 1) | The variable's value | The variable unset, then `/refute` again in a new session |
+| The configured effort cannot apply | Under Claude Code, the effort variable check of `plan-orchestration`'s "Launching an agent" finds the variable set (Steps 1) | The variable's value | The variable unset, then `/refute` again in a new session |
+| The runner is not known | The runner check of `plan-orchestration`'s "Launching an agent" finds both runners or neither (Steps 1) | What that section's refusal shows | A session started on one runner, then `/refute` again |
+| The configuration names another runner | The configuration read of `plan-orchestration`'s "Launching an agent" finds a flat form fixed to the other runner, or a block form without the session's block (Steps 1) | The runner the file is fixed to, or the missing block | The plan configuration changed, or the session started on the runner it names, then `/refute` again |
+| No rollout of the agent | Under Codex, the agent id of `plan-orchestration`'s "Launching an agent" finds no rollout of the reviewer, or more than one (Steps 1) | The task name and the files found | The rollouts put right, then `/refute` again |
 
 ## Anti-patterns
 

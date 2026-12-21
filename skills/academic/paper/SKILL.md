@@ -2,7 +2,7 @@
 name: paper
 description: "Write, revise, plan and format a LaTeX manuscript with twelve roles, each a fresh agent: intake, literature strategist, structure architect, argument builder, draft writer, citation compliance, abstract, peer reviewer, formatter, Socratic mentor, visualization and revision coach. Thirteen modes: full, outline-only, revision, abstract-only, lit-review, format-convert, citation-check, plan, revision-coach, disclosure, rebuttal-audit, response-letter and edit. Two calls, draft-review and figures, run one role. Every change is a patch applied by script, and every cited claim rests on a passage read in the run. Triggers on: /paper, write a paper, outline a paper, revise a manuscript, write the response letter, parse reviewer comments, audit my rebuttal, write an abstract, review the literature, check the citations, write an AI disclosure, help me plan my paper, convert my paper to DOCX, convert the citations to <style>, review my draft, draw the figures, fill the gaps of my paper, change an author or affiliation."
 metadata:
-  version: "5.1.0"
+  version: "5.2.0"
 ---
 
 # Write and revise a manuscript
@@ -160,7 +160,7 @@ Steps 1 to 6 run once, in order, before the items of the mode. Steps 7 to 15 are
 3. Find the prose standard and the writing pages as "What it reads" 1 says.
    - Done when the absolute path of the prose standard and of each of the three pages is known, or the refusal is raised.
 4. Read the model identifier that the AI disclosure names.
-   - Every role starts as a fresh agent on the runner's general-purpose agent with the runner's defaults. The prompt sets no model and no effort.
+   - Every role starts as a fresh agent on the runner's default agent, as `plan-orchestration`'s "Launching an agent", "A fresh agent on the runner's default agent" says. The prompt sets no model and no effort.
    - Read from the runner's model list the identifier of the model the roles run on, as the session metadata of `references/disclosure_mode_protocol.md` that names the model of this run.
    - A runner that gives no identifier leaves it a gap. The AI disclosure then lists `[GAP: model identifier]` among its gaps, and the final message lists it.
    - Done when the identifier is known or recorded as a gap.
@@ -189,11 +189,11 @@ Steps 1 to 6 run once, in order, before the items of the mode. Steps 7 to 15 are
    - A temporary folder that is gone when an incremental check or a compile is due is made again with `mktemp -d`, and the run goes on with its path.
    - Done when the folder's absolute path is known.
 8. Start a role agent, or resume one.
-   - Start it as a fresh agent through the Agent tool, on the general-purpose agent with the runner's defaults (Steps 4). Its prompt is the prompt the session writes for its role and its task, as "Agent prompts" says.
+   - Start it as a fresh agent on the runner's default agent, as `plan-orchestration`'s "Launching an agent", "A fresh agent on the runner's default agent" says (Steps 4). Its prompt is the prompt the session writes for its role and its task, as "Agent prompts" says.
    - A new agent starts only for a role's first start in a run, for each of Phase 4a, 4b, 6a and 6b of full mode, for the starts of the literature search below, and when the agent to resume is gone.
    - Every later task of a role goes to the agent that holds the role's work, resumed. In full mode that agent is the Phase 4b draft writer for the draft writer and the Phase 6b peer reviewer for the peer reviewer.
-   - Resume an agent by sending it a second message with the runner's message tool on its agent id. The agent keeps its context, no new agent starts, and the message holds what "Agent prompts" gives for a second message.
-   - When the runner no longer lists the agent to resume, start a new agent of the role with a start's prompt, and give it the files the gone agent wrote.
+   - Resume an agent on its agent id as `plan-orchestration`'s "Launching an agent", the resume, says. The agent keeps its context, no new agent starts, and the message holds what "Agent prompts" gives for a second message.
+   - When the agent to resume is not in the runner's agent listing of `plan-orchestration`'s "Launching an agent", start a new agent of the role with a start's prompt, and give it the files the gone agent wrote.
    - The literature search: the starts of the literature strategist in full, outline-only and lit-review mode, which give "Search Strategy + Source Corpus".
      - The session decides whether one strategist runs or several with a merge, and writes each start's brief itself.
      - When `config.md` gives the row Number of sources, the session splits it into a target range in each strategist start's brief, one range per start, the ranges summing to the number (`agents/literature_strategist_agent.md`, "Source Count Guidelines"). Left empty, the session decides the search with no target range.
@@ -1073,6 +1073,7 @@ A run stops only at the stops its mode lists under its heading in "Steps", and t
 | An argument that does not exist | An argument is missing, names a file or folder that does not exist, is a `--manuscript` name that is not one folder name, or is an edits file with no item (edit item 1) | The mode's line of Quick start, or the path | The call corrected, then `/paper` again |
 | The `.bib` is not one file | The lines of "What it reads" 4 name none, more than one, or a file that does not exist | The lines, or the missing file | The manuscript corrected, then `/paper` again |
 | No prose standard | Neither of the two places of "What it reads" 1 holds the prose standard, or a page of the `writing` folder that it names is missing | Both paths, or the path of the page | A prose standard at one of them, or the `writing` skill installed, then `/paper` again |
+| The runner is not known | The runner check of `plan-orchestration`'s "Launching an agent" finds both runners or neither, before the first agent starts (Steps 4) | What that section's refusal shows | A session started on one runner, then `/paper` again |
 
 ## Anti-patterns
 

@@ -6,14 +6,20 @@ Usage: check_config.py <path of plan.yaml>
 
 The first form checks the file at the path given, absolute or relative to the current folder, and opens no other configuration. The repository root is the top level of the git repository that holds the file, which git names. Every path a key holds (roadmap, verification, rules, ledger_root, archive_root, worktree_root, adr, and each entry of standards and worktree_paths) is read relative to the folder that holds the file, and that folder and the repository root are resolved through symbolic links first. A path may lead out of the file's folder through .., and is an error when it resolves outside the repository. A key left out takes its default, and a default that is a path (adr, worktree_root) is read from the repository root.
 
-The keys, which of them are required and each optional key's default come from the plan skill's templates/plan.yaml. The plan skill's folder is the folder plan beside this skill's folder, as in an installation, or, when that folder holds no templates/plan.yaml, the folder plan in a group folder beside this skill's group folder, as in the repository; this skill's folder is read with every link resolved. The default of repair_reviewer is the configured reviewer. The first form prints one line per error and per note, each naming the file by its path from the repository root, and exits 1 when there is an error, 0 otherwise. A path named in a line is written from the repository root, as it resolves. The errors:
+The keys, which of them are required and each optional key's default come from the plan skill's templates/plan.yaml. The five keys worker, worker_effort, reviewer, reviewer_effort and repair_reviewer stand in one of two forms. In the flat form they are top-level keys, each model written claude:<model> or codex:<model>. In the block form they stand in a top-level mapping per runner, claude: and codex:, either or both, each holding all five keys, its models written without a prefix; worker and reviewer are then not required at the top level, and no note is printed for the five. In the projects: form each project takes either form. The plan skill's folder is the folder plan beside this skill's folder, as in an installation, or, when that folder holds no templates/plan.yaml, the folder plan in a group folder beside this skill's group folder, as in the repository; this skill's folder is read with every link resolved. The default of repair_reviewer is the configured reviewer. The first form prints one line per error and per note, each naming the file by its path from the repository root, and exits 1 when there is an error, 0 otherwise. A path named in a line is written from the repository root, as it resolves. The errors:
 
 - no path given, or more than one; a path that is not a file; a file in no git repository; each of these is printed with the path as given;
 - the plan skill's templates/plan.yaml is in neither <folder>/plan nor <folder>/*/plan, the two places named with their paths; nothing is then checked;
 - key written twice: <key>, a key written twice in one mapping, after its project's name and a colon when the mapping is a project under projects:; the file is then not checked further;
 - keys beside projects: [...], a key other than projects at the top of the projects: form;
-- a required key missing, or an unknown key;
-- a value of the wrong kind: a worker or reviewer that is not claude:<model> (one written with no value included), a review that is neither every nor earned, a libraries that is neither check nor avoid, and any other value whose kind differs from its default's;
+- a required key missing, or an unknown key (a top-level key other than claude and codex that the template does not hold, such as gemini, included);
+- the flat form and the block form at once: <keys> beside <runner>:, one or more of the five keys at the top level beside a runner block;
+- the models name two runners, claude and codex: <key> '<value>', ..., a flat form whose worker, reviewer and repair_reviewer name both runners;
+- <runner> is not a mapping of the five keys: <value>, a claude: or codex: that is not a mapping, one with no value included;
+- <runner>: required key missing: <key> and <runner>: unknown key: <key>, a runner block that lacks one of the five keys or holds another key;
+- <runner>: <key> is written with a runner prefix inside its block: <value>, and <runner>: <key> is not a model name: <value>, a model of a block that starts with claude: or codex:, or is not text without spaces;
+- <runner>: <key> is not low, medium, high, xhigh or max: <value>, an effort of a block, on either runner;
+- a value of the wrong kind: a worker or reviewer of the flat form that is not claude:<model> or codex:<model> (one written with no value included), a review that is neither every nor earned, a libraries that is neither check nor avoid, and any other value whose kind differs from its default's;
 - <key> is not a path under the repository root, a path that resolves outside the repository, and for adr an absolute path as well;
 - ledger_root or worktree_root is the repository root;
 - the projects <name> and <name> have one ledger_root: <folder>, two or more projects of the projects: form whose ledger_root values resolve to one folder, since a rulings file under the ledger root is named by the entry's number alone; the line names the folder from the repository root and every project that names it;
@@ -22,7 +28,7 @@ The keys, which of them are required and each optional key's default come from t
 - design_references is not a list of text;
 - worker_effort or reviewer_effort is not low, medium, high, xhigh or max;
 - self_rule or next_entry is not a boolean, which YAML reads from on, off, yes, no, true and false written in lower case, with a capital first letter or in all upper case (oN and tRUE stay text); any other value, nothing and quoted text included, is neither on nor off;
-- repair_reviewer is not claude:<model>, nothing or a list included;
+- repair_reviewer of the flat form is not claude:<model> or codex:<model>, nothing or a list included;
 - a page the configuration names that does not exist, a worktree root git does not ignore (the default .agents/worktrees when the key is left out), or a configuration file git ignores.
 
 For adr, design_bar, design_references, worker_effort, reviewer_effort, self_rule, next_entry and repair_reviewer the value check above replaces the kind check, so a wrong value gives one error. The notes: each optional key left out, with the default that applies (self_rule and next_entry name default off, repair_reviewer says the reviewer's value applies, adr and worktree_root say the default is read from the repository root); next_entry on while self_rule is off or left out, which acts only under self-rule and is not noted when self_rule has an error; and the default adr folder docs/adr when adr names it and it does not exist yet.
@@ -42,11 +48,14 @@ ROOT_KEYS = ("ledger_root", "archive_root", "worktree_root")
 NOT_THE_ROOT = ("ledger_root", "worktree_root")
 PATH_DEFAULTS = ("adr", "worktree_root")
 SEARCH_PLACES = (".scratch", "docs", ".agents")
-MODEL = re.compile(r"^claude:\S+$")
+MODEL = re.compile(r"^(claude|codex):\S+$")
+BLOCK_MODEL = re.compile(r"^\S+$")
 DESIGN_BARS = ("industry", "state-of-the-art", "novel")
 EFFORTS = ("low", "medium", "high", "xhigh", "max")
 MERGE_TAG = "tag:yaml.org,2002:merge"
 SWITCHES = ("self_rule", "next_entry")
+RUNNERS = ("claude", "codex")
+RUNNER_KEYS = ("worker", "worker_effort", "reviewer", "reviewer_effort", "repair_reviewer")
 VALUE_CHECKED = ("adr", "design_bar", "design_references", "worker_effort", "reviewer_effort", "self_rule", "next_entry", "repair_reviewer")
 
 
@@ -178,6 +187,46 @@ def is_model(value):
     return isinstance(value, str) and MODEL.match(value) is not None
 
 
+def check_flat_models(prefix, config, errors):
+    """Check the flat form's models: each claude:<model> or codex:<model>, all of them naming one runner."""
+    runners = {}
+    for key in ("worker", "reviewer", "repair_reviewer"):
+        if key not in config:
+            continue
+        if not is_model(config[key]):
+            errors.append(f"{prefix}{key} is not claude:<model> or codex:<model>: {config[key]!r}")
+        else:
+            runners.setdefault(config[key].split(":", 1)[0], []).append(key)
+    if len(runners) > 1:
+        named = ", ".join(f"{key} {config[key]!r}" for key in ("worker", "reviewer", "repair_reviewer") if is_model(config.get(key)))
+        errors.append(f"{prefix}the models name two runners, {' and '.join(runners)}: {named}")
+
+
+def check_block(prefix, runner, block, errors):
+    """Check one runner block: a mapping that holds exactly the five keys, each model without a runner prefix and each effort one of the five levels."""
+    if not isinstance(block, dict):
+        errors.append(f"{prefix}{runner} is not a mapping of the five keys: {block!r}")
+        return
+    for key in RUNNER_KEYS:
+        if key not in block:
+            errors.append(f"{prefix}{runner}: required key missing: {key}")
+    for key in block:
+        if key not in RUNNER_KEYS:
+            errors.append(f"{prefix}{runner}: unknown key: {key}")
+    for key in ("worker", "reviewer", "repair_reviewer"):
+        value = block.get(key)
+        if key not in block:
+            continue
+        if isinstance(value, str) and value.split(":", 1)[0] in RUNNERS and ":" in value:
+            errors.append(f"{prefix}{runner}: {key} is written with a runner prefix inside its block: {value!r}")
+        elif not (isinstance(value, str) and BLOCK_MODEL.match(value)):
+            errors.append(f"{prefix}{runner}: {key} is not a model name: {value!r}")
+    for key in ("worker_effort", "reviewer_effort"):
+        value = block.get(key)
+        if key in block and not (isinstance(value, str) and value in EFFORTS):
+            errors.append(f"{prefix}{runner}: {key} is not low, medium, high, xhigh or max: {value!r}")
+
+
 def default_note(prefix, key, default):
     """The note for an optional key left out: the default that applies, which for repair_reviewer is the configured reviewer."""
     if key in SWITCHES:
@@ -198,14 +247,23 @@ def check_switch(prefix, key, value, errors):
 def check_project(paths, label, config, keys, errors, notes):
     """Check one project's keys, or the keys of the one-project form; return the folder its ledger_root resolves to, or None when it has none or an error."""
     prefix = f"{label}: " if label else ""
+    blocks = [runner for runner in RUNNERS if runner in config]
+    if blocks:
+        flat = [key for key in RUNNER_KEYS if key in config]
+        if flat:
+            errors.append(f"{prefix}the flat form and the block form at once: {', '.join(flat)} beside {' and '.join(runner + ':' for runner in blocks)}")
+        for runner in blocks:
+            check_block(prefix, runner, config[runner], errors)
     for key, default in keys.items():
+        if blocks and key in RUNNER_KEYS:
+            continue
         if key not in config:
             if default is None:
                 errors.append(f"{prefix}required key missing: {key}")
             else:
                 notes.append(default_note(prefix, key, default))
     for key in config:
-        if key not in keys:
+        if key not in keys and key not in RUNNERS:
             errors.append(f"{prefix}unknown key: {key}")
     for key in PAGE_KEYS:
         value = config.get(key)
@@ -231,9 +289,7 @@ def check_project(paths, label, config, keys, errors, notes):
                 roots[key] = None
     if "worktree_root" not in config:
         roots["worktree_root"] = os.path.join(paths.root, keys["worktree_root"])
-    for key in ("worker", "reviewer", "repair_reviewer"):
-        if key in config and not is_model(config[key]):
-            errors.append(f"{prefix}{key} is not claude:<model>: {config[key]!r}")
+    check_flat_models(prefix, config, errors)
     for key in SWITCHES:
         if key in config:
             check_switch(prefix, key, config[key], errors)

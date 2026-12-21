@@ -4,14 +4,14 @@ The modes `integrity` and `manuscript` of `researcher` run this check at the ite
 
 Stage 2.5 and Stage 4.5 of `manuscript`, and each run of `integrity`, run this check. `<stage>` is `2.5` or `4.5`, and `<n>` is the check's number at that stage: 1 for the first check, one more for each correction round.
 
-1. Start the integrity agent as a fresh agent through the Agent tool, on the runner's general-purpose agent with the runner's defaults.
+1. Start the integrity agent as a fresh agent on the runner's default agent, as `plan-orchestration`'s "Launching an agent", "A fresh agent on the runner's default agent" says.
    - Give it `agents/integrity_verification_agent.md`, its mode (Mode 1 at Stage 2.5, Mode 2 at Stage 4.5), the manuscript of "What it reads" 2, `experiment-record.yaml`, the path of `material-passport.yaml`, the path of `lookup.py` and the pages of "What it reads" 11.
    - At Stage 4.5, also give it the records of Stage 2.5, which it compares as a supplementary check only.
    - Ask it to run the AI Research Failure Mode Checklist of `references/ai_research_failure_modes.md` at its stage, as that page's "How the checklist runs at each stage" says, and to write each of the 7 modes with its outcome (CLEAR, SUSPECTED or INSUFFICIENT EVIDENCE) and its evidence in its record.
    - It runs every phase of its page at its depth, Phase A to Phase E, then the ethics check of `references/ethics.md` as Phase F, the last part of its record.
    - Write its record, which it returns as its final message, to `integrity-<stage>-<n>.md` in the run folder.
    - Done when `integrity-<stage>-<n>.md` stands with its verdict, its ethics check and the outcome of each failure mode.
-2. Start the compliance agent after it, through the Agent tool, as `agents/compliance_agent.md`, "Invocation protocol", says.
+2. Start the compliance agent after it, as a fresh agent on the runner's default agent, as `agents/compliance_agent.md`, "Invocation protocol", says.
    - Give it the input contract of that page, with `stage` set to `<stage>`, the `compliance_mode` the manuscript's design gives, the manuscript, the path of `material-passport.yaml`, the answers of the stop "The run's configuration" and the pages of "What it reads" 12.
    - Write its `compliance_report`, which it returns as its final message, to `compliance-<stage>-<n>.md` in the run folder, and append it to `compliance_history[]` of `material-passport.yaml`.
    - Done when `compliance-<stage>-<n>.md` stands with its `block_decision` and `material-passport.yaml` holds the entry.

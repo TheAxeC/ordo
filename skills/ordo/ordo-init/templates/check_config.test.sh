@@ -2,7 +2,8 @@
 # Exercise check_config.py on scratch repositories, each case one configuration it must refuse or pass, or one search it must answer.
 # Each case is kept because its failure accepts a wrong configuration, reads another file than the one meant, or refuses a right one so that a setup cannot finish.
 # The check is run on the path of the file. The example configuration of each form passes at docs/plan.yaml, as does a file at .agents/plan.yaml under .agents/* with !.agents/plan.yaml after it, a project that takes another's keys through a merge key (<<: *base) and overrides some of them, and two projects whose ledger roots are two folders, one inside the other.
-# A configuration is refused, with the line that names the file and its error, when it misses a required key (reviewer; worker in a project of the projects: form, named with its project), holds an unknown key, gives two projects of the projects: form ledger_root values that resolve to one folder (named with the folder and both projects), names a page that does not exist, leaves the worktree root not ignored, is itself ignored by git, writes a key twice (in a project with its name, beside a merge key and inside a merge key's mapping included), or holds a wrong value: a worker that is not claude:<model>, repair_rounds of the wrong kind, libraries, design_bar, design_references, worker_effort, self_rule, repair_reviewer and adr, which names a folder that does not exist or one outside the repository.
+# A configuration is refused, with the line that names the file and its error, when it misses a required key (reviewer; worker in a project of the projects: form, named with its project), holds an unknown key, gives two projects of the projects: form ledger_root values that resolve to one folder (named with the folder and both projects), names a page that does not exist, leaves the worktree root not ignored, is itself ignored by git, writes a key twice (in a project with its name, beside a merge key and inside a merge key's mapping included), or holds a wrong value: a worker that is neither claude:<model> nor codex:<model>, repair_rounds of the wrong kind, libraries, design_bar, design_references, worker_effort, self_rule, repair_reviewer and adr, which names a folder that does not exist or one outside the repository.
+# The runners: a flat form whose models are all codex:<model> passes, one whose models name both runners (repair_reviewer included) is refused naming both; the block form with both runner blocks, with codex: alone and with an effort of xhigh passes; a block missing a key, holding an unknown key, an effort ultra on either runner, a model with a runner prefix or a model that is not text, a block that is text or empty, and a key of the flat form beside a block are each refused with the line that names it; a top-level gemini: is an unknown key; in the projects: form a project in the block form beside a flat one passes and a project holding both forms is refused with its name.
 # The search: --find prints the first plan.yaml of the folder named, .scratch, docs and .agents, with one file, with two, with a folder named with a trailing slash and with a folder that holds no file; it exits 1 with the places named when there is no file, and with the folder named when the folder lies outside the repository.
 # The paths: a file in apps/web reads its pages and its ledger root from apps/web, and a page that exists only at the repository root is named missing by its path from the repository root; a path that resolves outside the repository is refused with its key, and so is a ledger root that is the repository root, while ledger_root: . in .scratch/plan.yaml passes; a file with no worktree_root passes when git ignores .agents/worktrees and is refused when it does not; a file with no adr key at docs/plan.yaml is noted with the default docs/adr; a repository reached through a symbolic link prints what its real path prints.
 # The arguments: no argument, a repository root in place of a file, and a file in no git repository each exit 1 with an error line.
@@ -177,18 +178,96 @@ while IFS='|' read -r key value want; do
     set_key "$name" "$key" "$value"
     expect_error "$name" ": $want"
 done <<'CASES'
-worker|opus|worker is not claude:<model>: 'opus'
-worker|codex:gpt-5.6-sol|worker is not claude:<model>: 'codex:gpt-5.6-sol'
+worker|opus|worker is not claude:<model> or codex:<model>: 'opus'
 repair_rounds|one|repair_rounds is a str, its default is a int
 libraries|maybe|libraries is neither check nor avoid: 'maybe'
 design_bar|best|design_bar is not industry, state-of-the-art or novel: 'best'
 design_references|WCAG|design_references is not a list of text: 'WCAG'
 worker_effort|huge|worker_effort is not low, medium, high, xhigh or max: 'huge'
 self_rule|maybe|self_rule is neither on nor off: 'maybe'
-repair_reviewer|sonnet|repair_reviewer is not claude:<model>: 'sonnet'
+repair_reviewer|sonnet|repair_reviewer is not claude:<model> or codex:<model>: 'sonnet'
 adr|decisions|adr names a folder that does not exist: docs/decisions
 adr|../../elsewhere|adr is not a path under the repository root: '../../elsewhere'
 CASES
+
+# The flat form names one runner: codex:<model> for every model passes; a claude model beside a codex one, repair_reviewer included, is refused naming both runners.
+make_repo flat-codex
+set_key flat-codex worker codex:gpt-6.2-sol
+set_key flat-codex reviewer codex:gpt-6.2-sol
+set_key flat-codex repair_reviewer codex:gpt-6.2-sol
+expect_pass flat-codex
+make_repo flat-two-runners
+set_key flat-two-runners reviewer codex:gpt-6.2-sol
+expect_error flat-two-runners ": the models name two runners, claude and codex: worker 'claude:opus', reviewer 'codex:gpt-6.2-sol', repair_reviewer 'claude:opus'"
+make_repo flat-two-runners-repair
+set_key flat-two-runners-repair repair_reviewer codex:gpt-6.2-sol
+expect_error flat-two-runners-repair ": the models name two runners, claude and codex: worker 'claude:opus', reviewer 'claude:opus', repair_reviewer 'codex:gpt-6.2-sol'"
+
+# The block form: the five keys leave the top level for a block per runner, written by write_blocks <repository> <text of the blocks>.
+write_blocks() {
+    file=$test_root/$1/docs/plan.yaml
+    sed -i.bak -e '/^worker:/d' -e '/^worker_effort:/d' -e '/^reviewer:/d' -e '/^reviewer_effort:/d' -e '/^repair_reviewer:/d' "$file"
+    printf '%s\n' "$2" >>"$file"
+}
+# A block with the five keys, for the runner $1 and the model $2, indented under its runner key.
+block() {
+    printf '%s:\n  worker: %s\n  worker_effort: high\n  reviewer: %s\n  reviewer_effort: high\n  repair_reviewer: %s\n' "$1" "$2" "$2" "$2"
+}
+make_repo blocks-both
+write_blocks blocks-both "$(block claude opus)
+$(block codex gpt-6.2-sol)"
+expect_pass blocks-both
+make_repo block-codex
+write_blocks block-codex "$(block codex gpt-6.2-sol)"
+expect_pass block-codex
+make_repo block-xhigh
+write_blocks block-xhigh "$(block codex gpt-6.2-sol | sed 's/worker_effort: high/worker_effort: xhigh/')"
+expect_pass block-xhigh
+
+# A block form is refused, with the line that names what was found: a missing key, an unknown key, an effort other than the five on either runner, a model with a runner prefix, a block that is not a mapping, and any of the five keys at the top level beside a block.
+case_number=0
+# Each case is a sed edit of the codex block, a line written after it (none when empty), and the error.
+while IFS='|' read -r edit after want; do
+    case_number=$((case_number + 1))
+    name=block-$case_number
+    make_repo "$name"
+    write_blocks "$name" "$(block codex gpt-6.2-sol | sed "$edit")"
+    [ -z "$after" ] || printf '%s\n' "$after" >>"$test_root/$name/docs/plan.yaml"
+    expect_error "$name" ": $want"
+done <<'CASES'
+/reviewer_effort/d||codex: required key missing: reviewer_effort
+s/^//|  wroker: gpt-6.2-sol|codex: unknown key: wroker
+s/worker_effort: high/worker_effort: ultra/||codex: worker_effort is not low, medium, high, xhigh or max: 'ultra'
+s/^codex:/claude:/;s/worker_effort: high/worker_effort: ultra/||claude: worker_effort is not low, medium, high, xhigh or max: 'ultra'
+s/worker: gpt/worker: codex:gpt/||codex: worker is written with a runner prefix inside its block: 'codex:gpt-6.2-sol'
+s/worker: gpt-6.2-sol/worker: 5/||codex: worker is not a model name: 5
+s/^//|worker: codex:gpt-6.2-sol|the flat form and the block form at once: worker beside codex:
+s/^//|worker_effort: high|the flat form and the block form at once: worker_effort beside codex:
+CASES
+make_repo block-string
+write_blocks block-string "codex: gpt-6.2-sol"
+expect_error block-string ": codex is not a mapping of the five keys: 'gpt-6.2-sol'"
+make_repo block-empty
+write_blocks block-empty "codex:"
+expect_error block-empty ": codex is not a mapping of the five keys: None"
+make_repo block-gemini
+printf '%s\n' "$(block gemini gpt-6.2-sol)" >>"$test_root/block-gemini/docs/plan.yaml"
+expect_error block-gemini ": unknown key: gemini"
+
+# The projects: form takes either form per project: tool-a flat beside tool-b in the block form passes, and a project holding both forms is refused with its name.
+make_projects_block() {
+    make_projects_repo "$1"
+    file=$test_root/$1/docs/plan.yaml
+    awk -v keep="$2" '
+        /^  [^ ]/ { in_b = ($0 == "  tool-b:") }
+        in_b && /^    (worker|worker_effort|reviewer|reviewer_effort|repair_reviewer):/ && keep == "" { next }
+        { print }' "$file" >"$file.new" && mv "$file.new" "$file"
+    block codex gpt-6.2-sol | sed 's/^/    /' >>"$file"
+}
+make_projects_block projects-block ""
+expect_pass projects-block
+make_projects_block projects-both-forms keep
+expect_error projects-both-forms ": tool-b: the flat form and the block form at once: worker"
 
 # A key written twice is refused with its name, whatever its position and the loader's last-value rule.
 make_repo twice-effort

@@ -440,3 +440,92 @@ Files outside the brief's path list, each found by the grep of a changed name th
 4. **The verify grep `general-purpose agent`** (Verify 6) would hit the launch section's own required sentence on Claude Code's general-purpose agent. That sentence is written as "the Agent tool with `subagent_type: general-purpose`", so the grep prints nothing and the rule is stated in full.
 5. **"A Claude Code agent priced as on the unchanged tree."** The output's third line is `prices.txt`'s first comment line. The brief requires that line to name OpenAI's page beside Claude's, so that one line changes. Every other line is unchanged.
 6. **`sync_rules.py .` with no `--only`** in this repository exits 2 with `error: no CLAUDE.md in <worktree>`, because `/CLAUDE.md` is ignored here (`git check-ignore -v CLAUDE.md` prints `.gitignore:6:/CLAUDE.md`). Only `AGENTS.md`, the link, is tracked. The verify list runs `--only glossary`, which does not read `CLAUDE.md`, and it exits 0.
+
+## Repair round 1
+
+All seven rulings of `agents/briefs/1-round-1.md` are built, and nothing beyond them. No version is raised again: each changed skill's minor part was already raised once in this step.
+
+1. **Ruling 1, the Codex listing and stop by task name.** `skills/orchestration/plan-orchestration/SKILL.md:430` adds the bullet "The task name of a recorded agent, under Codex":
+   - The ledger records the thread id.
+   - The task name is read from the rollout `rollout-*-<agent id>.jsonl` under the sessions root, as the `agent_path` of its `session_meta` without the `/root/` in front.
+   - `:449` uses `stop_agent` with that task name.
+   - `:452` uses `list_agents` with that task name: a recorded agent is in the listing when its task name is.
+   - `spec`'s Stops row, `land` Steps 1 and "Resuming, and handing the plan over" already name the launch section's listing, so they are unchanged, as the ruling says. Checked by reading those three places.
+2. **Ruling 2, a resumed Codex agent's usage.**
+   - `plan-orchestration/SKILL.md:460` says that under Claude Code each resume's completion notice is added.
+   - `:461` says that under Codex the rollout's reading is the agent's whole usage since its start, so it replaces the usage record and is never added to it.
+   - Steps 6 (`:139`) and Steps 8 "After each reply" (`:200`) now read "added, or under Codex replaced, as "Launching an agent", the usage, says".
+   - Checked by reading.
+3. **Ruling 3, `paper` and `researcher` state their own resume.**
+   - `skills/academic/paper/SKILL.md:195` resumes "as `plan-orchestration`'s "Launching an agent", the resume, says".
+   - `paper/SKILL.md:196` reads "When the agent to resume is not in the runner's agent listing of `plan-orchestration`'s "Launching an agent"".
+   - `skills/academic/researcher/SKILL.md:308` reads "resumed as `plan-orchestration`'s "Launching an agent", the resume, says".
+   - `grep -rn "message tool" skills` now prints two lines, and neither states a resume of its own:
+     - `plan-terms.md:111`, the definition of **runner**.
+     - `plan-orchestration/SKILL.md:445`, the launch section's own Claude Code resume.
+4. **Ruling 4, the served model waits for the first `turn_context`.** `plan-orchestration/SKILL.md:433` says that a rollout writes its `session_meta`, a `task_started` record and several messages before its first `turn_context`. The session waits until the rollout holds that first `turn_context`, reads the served model there, and reads it again at each later turn. Checked by reading.
+5. **Ruling 5, the README's required keys.**
+   - `README.md:105`, "## Configuration", now says that six keys are always required.
+   - In the flat form, `worker` and `reviewer` are required as well, written `<runner>:<model>`.
+   - In the block form, a `claude:` or `codex:` block holds the five keys in their place.
+   - `grep -rn "required" docs README.md | grep -v docs/adr/ | grep -i key` finds no other sentence in `docs/` that lists the required keys; `docs/roadmap.md:61` is a closed entry's record.
+   - Outside the ruling's paths: `skills/orchestration/grill/SKILL.md:35` lists `reviewer` among `grill`'s required keys. With the "A required key missing" stop at `:39`, `grill` would refuse a block-form configuration. I left it unchanged because the ruling bounds this round to the README and `docs/`. It is a defect for the orchestrator to rule on.
+6. **Ruling 6, `sync_rules.py` checks `AGENTS.md` only under `--only agents`.**
+   - **The script.** `skills/ordo/ordo-init/templates/sync_rules.py:209` now reads `agents = only == "agents"`.
+     - With no `--only`, the script checks and writes the two blocks and never reads or writes `AGENTS.md`.
+     - `--only agents` reports as before this round.
+     - `--only agents --write` creates a missing link and refuses to replace anything that exists.
+     - The head comment (lines 2, 8, 12, 14 and 38) says so.
+   - **The new test case.** `sync_rules.test.sh:359`, `agents-own`, has a real `AGENTS.md` and a drifted shared-rules block. A `--write` with no `--only` must print the two blocks' lines, exit 0 and leave `AGENTS.md` as it was. Run once on the round's starting script, it printed:
+     `FAIL: python3 -B .../sync_rules.py .../agents-own --write: exit 2, expected 0: [] [error: AGENTS.md is a file, not a link to CLAUDE.md; --write replaces nothing, move it away and run again]`
+   - **Same behaviour as before this step.** On a scratch repository with a drifted block and a real `AGENTS.md`, the base script (`git show 17c8162:.../sync_rules.py`) and the new script each printed the following and exited 0, and `AGENTS.md` still held its own text:
+     `written: the shared-rules block now equals the template`
+     `ok: the plan-terms block equals the template`
+   - **The other cases.**
+     - The runs with no `--only` expect no `AGENTS.md` line.
+     - The missing-`AGENTS.md` case adds a `--write` with no `--only`, which exits 0 and creates no link. `--only agents` reports the missing file, and `--only agents --write` creates it.
+     - The real file, other-link and dangling-link refusals run under `--only agents --write`.
+     - The brief's case "`--only glossary` with `AGENTS.md` missing" is unchanged and passes.
+   - **`ordo-init`.**
+     - `skills/ordo/ordo-init/SKILL.md:392` to `:401` ("Steps / A configured repository" 7): the sync runs as before this step. When it exits 0 or 1, the link check `sync_rules.py . --only agents` runs.
+     - The link is created with `--only agents --write` only when the user accepts it. A declined or kept `AGENTS.md` is not offered again, and `--write` is not run for it.
+     - Items 8 and 9 no longer mention `AGENTS.md`.
+     - "A new repository" 11 (`:191` to `:199`) runs the link check as its own command.
+     - "An existing repository" 11 and 15 (`:303` and `:331` to `:333`) and the Stops row "A hunk to rule on" (`:554`) name the link check.
+   - **Docs.** `docs/dev/scripts.md:35` describes the script this way.
+7. **Ruling 7, `pin.sh`'s two user-visible changes.**
+   - **The Codex agent folder.** `utils/pin.sh:537` to `:542` creates it only when the tag holds `agents/codex/`. With no such folder in the tag, `link_agents` gets `keep` and skips the folder when it is missing (`:465` to `:469`). The head comment (`:72` to `:74`) says so.
+   - **The test.** `utils/pin.test.sh:136` now asserts `[ ! -e "$c1" ] && [ ! -L "$c1" ]` for a tag with no `agents/codex/`. Run once on the round's starting `pin.sh`, it printed:
+     `FAIL: a tag with no agents/codex/ created /private/var/folders/.../pin-test.BS1aFW/my home/.codex/agents`
+   - **`docs/dev/working-on-ordo.md:12` and `:14`.** They state that the Codex agent folder is created only for a tag that holds `agents/codex/`. They also state that a pin refuses a real folder in `~/.agents/skills` under a skill's name, such as the copy `npx skills add TheAxeC/ordo --skill '*' -g` makes, with `pin: <folder>/<skill> is a real directory; move it away and run again`. To clear it, move the CLI's copies away, then pin. That refusal text is `pin.sh:437`, and the test `pin.test.sh:282` asserts it.
+   - **Before and after, for the user.**
+     - A pin over real Ordo skill folders in `~/.agents/skills`: before this step, `pin.sh` did not treat that folder as a skill folder and left them alone. Now it refuses with the line above and changes nothing.
+     - The Codex agent folder: before this step, `pin.sh` never created `~/.codex/agents`. Now a pin creates it, or `$CODEX_HOME/agents`, only for a tag that holds `agents/codex/`.
+
+**The brief's checks, rerun after the round**, from the worktree root:
+
+```
+skills/ordo/ordo-init/templates/check_config.test.sh: PASS: check_config.py scratch tests
+skills/ordo/ordo-init/templates/sync_rules.test.sh: PASS: sync_rules.py scratch tests
+utils/pin.test.sh: PASS: pin.sh scratch tests
+skills/orchestration/land/templates/land.test.sh: PASS: land.sh scratch tests
+skills/ordo/session-retro/templates/transcript_window.test.sh: PASS: transcript_window.py scratch tests
+python3 skills/ordo/ordo-init/templates/sync_rules.py . --only glossary
+ok: the plan-terms block equals the template
+exit 0
+character-set perl check over the 58 changed and new files (git diff 17c8162 --name-only plus the untracked files): no output, exit 0
+description lengths, the two highest: 1023 skills/academic/paper/SKILL.md, 1023 skills/academic/referee/SKILL.md
+grep -rn 'CLAUDE_CODE_EFFORT_LEVEL' skills
+skills/orchestration/plan-orchestration/SKILL.md:403:- **The effort variable.** Under Claude Code, ...
+grep -rn 'Launching a builder\|general-purpose agent\|through the Agent tool' skills docs README.md | grep -v '^docs/adr/'
+(no output)
+Codex agent files (tomllib and yaml): each of the five (True, True, True, True), 5 files, exit 0
+plan_cost.py ledger emptyroot <case>/sessions, the agent row:
+short  ... 0  170000  0      0  130000  15000  0.50
+long   ... 0  200000  0      0  100000  20000  1.12
+write  ... 1  50000   30000  0  20000   1000   >=0.19
+repeat ... 0  170000  0      0  130000  15000  0.50
+transcript_window.py codex --session 0c0c0c0c-...: the six lines quoted under "Retro" above, exit 0
+```
+
+`plan_cost.py`, `prices.txt`, `transcript_window.py` and the Codex agent files did not change in this round. Their runs above print what they printed before the round.

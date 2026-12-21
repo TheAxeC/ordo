@@ -2,7 +2,7 @@
 name: writing
 description: "Review the prose of a draft with a script and four fresh agents that change nothing. The script computes the counts and word lists that have one right answer. The agents read a whole .tex file with the files it inputs and includes, a .md, a .txt or a .docx against the prose standard and the academic writing rules, each checking its own rules. The report shown to the user lists each break of a named rule, numbered, with its place, the quoted passage and what the rule asks for, the findings that leave the reader wrong or unsure first, grouped by rule, and proposes no replacement. Triggers on: /writing <file>, review the writing of a draft, check a draft against the prose standard, review the prose of a manuscript, review the prose of a grant, check the writing of a text."
 metadata:
-  version: "2.3.0"
+  version: "2.4.0"
 ---
 
 # Review the prose of a draft
@@ -67,7 +67,7 @@ metadata:
    - Before that refusal is shown, remove the temporary folder with `rm -r '<the folder>'`, naming only the path `mktemp -d` printed.
    - Done when each output is written to its file in the folder, or the refusal is raised.
 6. Start three fresh agents in the background, at once: the sentence agent, the section agent and the whole-draft agent.
-   - Each starts on the runner's general-purpose agent with the runner's defaults, and its prompt sets no model and no effort.
+   - Each starts as a fresh agent on the runner's default agent, as `plan-orchestration`'s "Launching an agent", "A fresh agent on the runner's default agent" says, and its prompt sets no model and no effort.
    - Each prompt is the prompt of "Agent prompts" for a finding agent.
    - Done when the runner has started the three agents.
 7. When the runner reports that the three agents ended, start the checking agent as Steps 6 starts the others.
@@ -81,7 +81,7 @@ metadata:
 9. Show the checking agent's final message, the report, whole as the message that ends the turn.
    - Write no file outside the temporary folder, and add no finding.
    - Done when the report is shown whole.
-10. After the report, in the same message, give on one line the tokens of the four agents from their completion notices and their sum.
+10. After the report, in the same message, give on one line the tokens of the four agents, read as `plan-orchestration`'s "Launching an agent", the usage, says, and their sum.
     - The checking agent's report above it stays whole and unchanged.
     - Done when the line follows the report.
 
@@ -295,6 +295,7 @@ Every row is a refusal, which names its cause and leaves nothing: a refusal rais
 | No prose standard | Neither of the two places of "What it reads" 1 holds it, or a manuscript's page `references/manuscript-prose-standard.md` is missing | Both paths, or the path of the page | A prose standard at one of the two places, or the page restored, then `/writing` again |
 | Draft refused | The call holds more than one argument (Steps 1), the extension is none of `.tex`, `.md`, `.txt` and `.docx`, or the file or an input or include file does not exist | The line of Quick start, the extension or the missing file | The call or the draft corrected, then `/writing` again |
 | No facts | A script of Steps 5 exits non-zero | The line the script printed on standard error | The cause put right, then `/writing` again |
+| The runner is not known | The runner check of `plan-orchestration`'s "Launching an agent" finds both runners or neither, before the first agent starts (Steps 6) | What that section's refusal shows | A session started on one runner, then `/writing` again |
 
 ## Anti-patterns
 

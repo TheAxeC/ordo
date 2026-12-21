@@ -2,7 +2,7 @@
 name: grant
 description: "Draft, revise, review and check a grant application written in LaTeX against a funder config: one funder's required sections, limits, layout and evaluation criteria for one call. Five modes: config has an agent draft the funder config from the call documents and saves it beside the application once approved, draft writes a section, the whole application or a form field from materials, revise changes it by patches for a comments file, review scores it per criterion on the funder's scale with the passages each score rests on, and check compiles it and checks its limits and required sections with two scripts. Draft and revise end with the prose findings the user picks applied. Triggers on: /grant, write a grant application, draft a section of a grant application, draft a funder config from call documents, revise a grant application for comments, score my grant application against the funder's criteria, criteria review of a grant application, check the page limit or the required sections of a grant application."
 metadata:
-  version: "2.0.0"
+  version: "2.1.0"
 ---
 
 # Write and check a grant application
@@ -73,7 +73,7 @@ Items 1 to 5 run once, in order, before the items of the mode. Items 6 to 10 are
    - A further run of the same mode on the same day takes `<mode>-<date>-2`, then `-3`.
    - Done when the folder exists and is empty.
 7. Start an agent, or resume one.
-   - Every agent starts fresh through the Agent tool on the runner's general-purpose agent with the runner's defaults, and its prompt sets no model and no effort.
+   - Every agent starts as a fresh agent on the runner's default agent, as `plan-orchestration`'s "Launching an agent", "A fresh agent on the runner's default agent" says, and its prompt sets no model and no effort.
    - A later task of an agent goes to the same agent, resumed, as the `paper` skill's Steps 8 says of a role.
    - Resuming an agent is sending a further message to the same agent, which keeps its context and the files it wrote.
    - A role of `paper` is started from its page, such as the `paper` skill's `agents/draft_writer_agent.md`, with the pieces the `paper` skill's "Agent prompts" gives a start's prompt.
@@ -362,7 +362,7 @@ Stops this mode can reach: the mode, and which config.
 
 ## Stops
 
-The first nine rows wait for the user. The row after them passes a stop of the `paper` skill on, and the last four are refusals, which name their cause and leave nothing.
+The first nine rows wait for the user. The row after them passes a stop of the `paper` skill on, and the last five are refusals, which name their cause and leave nothing.
 
 | Stop | When | What it shows | What resumes it |
 |---|---|---|---|
@@ -380,6 +380,7 @@ The first nine rows wait for the user. The row after them passes a stop of the `
 | No prose standard | `draft` or `revise`: the prose standard, or a page of the `writing` skill's folder, is missing (Steps 5) | The paths, as the `paper` skill's Stops row "No prose standard" shows them | The `ordo-init` or `writing` skill installed, then `/grant` again |
 | No funder config | `grant-config/` in the application's folder holds no `.md` file (Steps 4) | That the mode reads a funder config, and the call `/grant config <application folder> <call documents>` | A config made with `/grant config`, then `/grant` again |
 | A missing input | An argument is missing, or names a file or folder that does not exist (Steps 3, `config` item 1), or the name after `field` is no Field of the config ("draft of a form field" item 1) | The mode's line of Quick start, the path, or the config's fields | The call corrected, then `/grant` again |
+| The runner is not known | The runner check of `plan-orchestration`'s "Launching an agent" finds both runners or neither, before the first agent starts (Steps 7) | What that section's refusal shows | A session started on one runner, then `/grant` again |
 
 ## Anti-patterns
 

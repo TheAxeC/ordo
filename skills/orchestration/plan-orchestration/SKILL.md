@@ -1,8 +1,8 @@
 ---
 name: plan-orchestration
-description: "Run every open plan unattended in one session, or the plan named, step by step, from its ledger folder: pick the next unblocked step, prepare its brief and worktree, dispatch one builder agent in the step's worktree, have a reviewer refute the result, send its findings back to the builder for the repair rounds plan.yaml allows, read the delta, land the step with the small fixes made at landing, book it, and repeat, and under self_rule: on and next_entry: on go on to the next roadmap entry after a closing; stop only where a decision is for the user. Every project specific comes from plan.yaml and the ledger, so the same skill runs a code tool, a research project or a manuscript under Claude Code, and one orchestrator session can hand the plans to another mid-way. Triggers on: run every open plan, run the plan, next step, orchestrate the plan, plan orchestration, dispatch the next step, continue the plan, resume the plan, C<n> Agree, C<n> => <ruling> (the review of a choice taken under self-rule)."
+description: "Run every open plan unattended in one session, or the plan named, step by step, from its ledger folder: pick the next unblocked step, prepare its brief and worktree, dispatch one builder agent in the step's worktree, have a reviewer refute the result, send its findings back to the builder for the repair rounds plan.yaml allows, read the delta, land the step with the small fixes made at landing, book it, and repeat, and under self_rule: on and next_entry: on go on to the next roadmap entry after a closing; stop only where a decision is for the user. Every project specific comes from plan.yaml and the ledger, so the same skill runs a code tool, a research project or a manuscript under Claude Code or Codex, and one orchestrator session can hand the plans to another mid-way. Triggers on: run every open plan, run the plan, next step, orchestrate the plan, plan orchestration, dispatch the next step, continue the plan, resume the plan, C<n> Agree, C<n> => <ruling> (the review of a choice taken under self-rule)."
 metadata:
-  version: "10.0.0"
+  version: "10.1.0"
 ---
 
 # Plan orchestration
@@ -30,7 +30,7 @@ continue the plan                    the same as /plan-orchestration with no ent
 | The repository has no plan configuration | `/ordo-init` |
 | A finding, a red line or a brief-check finding whose cause is not known, or a cause a step's text asks to have found, diagnosed by hand | `/diagnose <entry> <step> <finding>`, `red line`, `brief check <n>` or `premise` |
 | What the reviews keep finding across plans | `/plan-retro` |
-| What went well and what went wrong in the Claude Code sessions of a plan | `/session-retro <entry>` |
+| What went well and what went wrong in the sessions of a plan, under either runner | `/session-retro <entry>` |
 
 ## What it reads
 
@@ -60,10 +60,9 @@ The loop runs over the plans that `/plan` opened. Each step goes through the sam
 
 1. Read the inputs in the order "What it reads" gives them.
    - Read the dispatch block of every open plan and resolve those of the plans the invocation runs before anything else, as "Resuming, and handing the plan over" says.
-   - Before any dispatch, check that `CLAUDE_CODE_EFFORT_LEVEL` is unset: `printenv CLAUDE_CODE_EFFORT_LEVEL` exits 1.
-     - A variable that is set is the refusal "The configured effort cannot apply" ("Stops"), and the loop dispatches nothing.
-   - Before any dispatch, check that the runner lists the effort agents each plan the run runs names in its configuration block, `ordo-<worker_effort>` and `ordo-<reviewer_effort>`, among its agent types, each level `high` when that block has no such key.
-     - An effort agent the runner does not list is no refusal: the loop goes on, and each agent that would start as it is started with the warning of "Launching a builder".
+   - Before any dispatch, run the runner check, the configuration read of each plan the run runs, the effort variable check and the listing of the effort agents, as "Launching an agent" says, for `ordo-<worker_effort>` and `ordo-<reviewer_effort>` of each configuration block.
+     - A refusal of those checks is a refusal of the run ("Stops"), and the loop dispatches nothing.
+     - An effort agent the runner does not list is no refusal: the loop goes on, and each agent that would start as it is started with the warning of "Launching an agent".
 2. Pick the next step that nothing blocks, for each free slot under the limit of "Two steps in flight".
    - Each free slot takes the next unblocked step of the earliest plan in the roadmap's order that has one.
      - In the `projects:` form, the projects stand in the order the plan configuration lists them, and each project's plans in its roadmap's order.
@@ -92,10 +91,10 @@ The loop runs over the plans that `/plan` opened. Each step goes through the sam
    - Write it into the dispatch block.
    - Then build by that choice.
    - **Choice.** `academic-paper` for a step whose deliverable is manuscript content, always; otherwise what the invocation named (`/plan-orchestration <entry> inline` runs every code step inline); else the configuration block's `executor:`, which is `agent` by default and `inline` when the plan chose it.
-   - **`agent`.** Dispatch one builder with the worktree path and the brief, by the recipe under "Launching a builder".
+   - **`agent`.** Dispatch one builder with the worktree path and the brief, as an effort agent of "Launching an agent" on the configuration key `worker`, at the level `worker_effort` names, with the role `builder` in its task name under Codex.
      - The moment it is launched, write its agent id into the dispatch block under `session_id`.
    - **The launch commit.** Under every executor, the dispatch entry is committed once its builder's identity is in it, and the commit is a resume point.
-     - Under `agent` it comes right after the launch and the model check of "Launching a builder", since the builder's agent id exists only once it is launched.
+     - Under `agent` it comes right after the launch and the served-model read of "Launching an agent", since the builder's agent id exists only once it is launched.
      - Under `inline` and `academic-paper` it comes before the build starts.
      - The commit is made in the form "Resuming, and handing the plan over" states, with the state file and the session's own records of the step's plan since the last resume point.
        - The brief and the brief-check report of a `/spec` waiting on its brief check are not among those records (the `spec` skill's "Steps / The brief check" 1).
@@ -125,10 +124,10 @@ The loop runs over the plans that `/plan` opened. Each step goes through the sam
 6. On the report, save it into the main ledger at the dispatch block's `report` path, on disk and not committed on its own.
    - Then read the whole diff.
    - The orchestrator copies the report from where Steps 4 ("The builder") says the builder writes it.
-   - When the builder wrote no report file, the orchestrator takes the report from the final message its completion notification carries, into the `report` path.
+   - When the builder wrote no report file, the orchestrator takes the report as "Launching an agent", the report, says, into the `report` path.
    - The saved report is checked with the character-set check before it is read.
      - A character outside the set is written in place by its name in angle brackets, such as `<tab>` or `<em dash>`.
-   - The orchestrator writes the builder's tokens, tool uses and time, from its completion notice, into the dispatch entry under `builder_usage`, beside `report`, on disk.
+   - The orchestrator writes the builder's tokens, tool uses and time, read as "Launching an agent", the usage, says, into the dispatch entry under `builder_usage`, beside `report`, on disk.
    - The next resume-point commit of its plan carries them.
    - The report is a lead, not a fact.
    - **The send-back.** A report that leaves an item of the brief unbuilt, with no run or reference proving that the item cannot be built as written, is sent back to the same builder before `/refute` runs.
@@ -137,7 +136,7 @@ The loop runs over the plans that `/plan` opened. Each step goes through the sam
      - Copy it into the worktree's copy of the ledger at the same path, and name that path in the message that resumes the builder.
      - Resume the same builder by Steps 8's "How".
      - Write no `round:`: a send-back is not a repair round and spends none of the round cap.
-     - Add the builder's tokens, tool uses and time for the send-back, from its completion notice, to `builder_usage`.
+     - The builder's tokens, tool uses and time for the send-back are added, or under Codex replaced, as "Launching an agent", the usage, says, in `builder_usage`.
      - The builder's next report is saved at the `report` path and read by this step from its start.
      - A report is sent back once, and the file's existence is the count.
      - A second report that still leaves an item unbuilt with no such proof is not reviewed, and is the stop "A finding that is the user's", by "Stops".
@@ -160,14 +159,14 @@ The loop runs over the plans that `/plan` opened. Each step goes through the sam
    - A small text step is reviewed once under `every` and `earned` alike.
    - Read the diff yourself while it runs.
    - Save its report.
-     - Write its path, with the reviewer's agent id, its served model and its tokens, tool uses and time from its completion notice, into the dispatch entry under `reviewer_report` in the form of the `refute` skill's Steps 7, on disk.
+     - Write its path, with the reviewer's agent id, its served model and its tokens, tool uses and time read as "Launching an agent", the usage, says, into the dispatch entry under `reviewer_report` in the form of the `refute` skill's Steps 7, on disk.
      - The next resume-point commit of its plan carries them.
    - Done when the refuter report is saved and its record is under `reviewer_report`.
 8. Send the findings back to the same builder, as a numbered list with a ruling per finding that stays inside the step's part and the written rules.
    - **A small text step.** It has no repair round, so no finding of its review is sent back.
      - Each finding is fixed at landing when it is small and inside the brief, or raised to the user as an open item, as the `refute` skill's "Finding dispositions" says.
      - A review that finds the step is not a small text step (the `refute` skill's "The four headings", Spec) makes it a full step, and the bullets below apply.
-   - **How.** The builder is resumed by the runner's message tool on its agent id in `session_id`, the numbered list as the message.
+   - **How.** The builder is resumed on its agent id in `session_id` as "Launching an agent", the resume, says, the numbered list as the message.
    - **Dictated text.** Text a round's brief or a cases ruling gives the builder word for word is held line by line before the round's brief or the ruling is committed, as the `spec` skill's "Steps / The brief check" 2 "Dictated text" holds a brief's, since the brief check never reads those files.
      - A dictated sentence that says how a script behaves is run on the script before the round is committed, and the run is quoted in the round's brief.
    - **Before the resume.** Write `round: n` into the dispatch block.
@@ -198,7 +197,7 @@ The loop runs over the plans that `/plan` opened. Each step goes through the sam
    - **Not sent back.** A finding that changes a public shape or an established decision is raised as a stop, by "Stops".
    - **Outside the part.** A finding outside the step's part goes where "What earns a step of its own" sends it.
    - **After each reply.** Read the whole delta.
-     - Add the builder's tokens, tool uses and time for the round, from its completion notice, to `builder_usage` in the dispatch block, on disk.
+     - The builder's tokens, tool uses and time for the round are added, or under Codex replaced, as "Launching an agent", the usage, says, in `builder_usage` in the dispatch block, on disk.
      - A reply that leaves an item of the round unbuilt, with no run or reference proving that it cannot be built as written, is a send-back inside the same round, by the bullets of Steps 6, with its file `agents/briefs/<step>-round-<n>-send-back.md`, before the delta is reviewed.
      - When the block says `refute_after_repair: yes`, invoke `/refute <entry> <step>` again over the round, a fresh reviewer on the model "The two tiers, and the models" gives the run over a repair round, its run recorded under `reviewer_report` beside the first as the `refute` skill's "Steps / Over a repair round" 6 says.
    - **The end of the rounds.** A refutation that finds nothing, or the last round the round cap allows ("Rules"), ends the rounds, and the loop goes to step 9.
@@ -233,9 +232,9 @@ The loop runs over the plans that `/plan` opened. Each step goes through the sam
 - **Orchestrator.** It runs on the model of its own session.
   - It reads, decides, invokes the skills, lands and books.
   - It never writes step code itself beyond a fix at landing, unless the step's executor is `inline`.
-- **Agents.** A builder, a reviewer, a brief-check agent and a diagnosis agent each run on the Claude model the configuration block names for them, by the key the bullets below give.
-  - An agent started with the warning of "Launching a builder" follows the session instead.
-- **Builder.** One per step, in the step's worktree, under the brief and the rules file, on the model the configuration block's `worker:` names, at the effort `worker_effort` names, launched as "Launching a builder" says.
+- **Agents.** A builder, a reviewer, a brief-check agent and a diagnosis agent each run on the model the configuration block names for them on the session's runner, by the key the bullets below give, read as "Launching an agent", the configuration read, says.
+  - An agent started with the warning of "Launching an agent" follows the session instead.
+- **Builder.** One per step, in the step's worktree, under the brief and the rules file, on the model the configuration block's `worker:` names, at the effort `worker_effort` names, launched as "Launching an agent" says.
 - **Reviewer.** The model is set per run of `/refute`.
   - The first run of a step runs on the model the configuration block's `reviewer:` names.
   - Each run over a repair round runs on the model the configuration block's `repair_reviewer:` names, or on the `reviewer:` value when the block has no `repair_reviewer:` key.
@@ -243,7 +242,7 @@ The loop runs over the plans that `/plan` opened. Each step goes through the sam
 - **Brief-check agent.** One per full step, in the `/spec` run that first reaches the `spec` skill's "Steps / The brief check", read-only, on the model the configuration block's `reviewer:` names, at the effort `reviewer_effort` names, launched as the `refute` and `spec` skills say.
 - **Diagnosis agent.** One per diagnosis run with no person present, started by the orchestrator or by the `/spec` session as the `diagnose` skill's "Rules" say, on the model the configuration block's `reviewer:` names, at the effort `reviewer_effort` names.
   - It changes no file of the main checkout or of the step's worktree.
-- **Runner.** Both tiers run under Claude Code.
+- **Runner.** The session's runner, Claude Code or Codex, runs both tiers, and no agent is started on the other runner (ADR 0063).
 - Any combination of these models is chosen per step.
 - A new combination is booked in the rulings with what decides it.
   - It is measured by the landing reports of the steps it ran: each agent's tokens, tool uses and time, whether the first report passed its bar, and the fixes at landing.
@@ -251,7 +250,7 @@ The loop runs over the plans that `/plan` opened. Each step goes through the sam
 
 ## Resuming, and handing the plan over
 
-The ledger is the whole handoff. An orchestrator may stop after any step, and another Claude Code session continues from the files alone, under these rules:
+The ledger is the whole handoff. An orchestrator may stop after any step, and another session continues from the files alone, under these rules:
 
 - Nothing needed to continue lives only in a runner's memory, its transcript, its scratch folder or a machine-local temp file: every decision, ruling, path a step depends on, sharp edge and landing report is in the ledger folder of its plan in the main checkout.
 - A step's commits are only the points another session resumes from: a stop (its open item and Step 0), the preparation commit, the dispatch entry once the builder's identity is in it, a repair round sent (its round brief and the round's entry), a send-back sent (its file), a step taken back out of main at its landing (its entry and Step 0), a choice taken under self-rule, a review of a choice, the landing, and a handover.
@@ -288,12 +287,12 @@ On resumption, the dispatch blocks are read this way:
 
 For each step, a resolved block holds:
 
-- The builder is checked first, in the runner's own agent listing, by its agent id in `session_id`.
+- The builder is checked first, in the runner's agent listing of "Launching an agent", by its agent id in `session_id`.
 - A builder still running is waited for.
 - A finished builder resumes at the read of its report.
 - A step at `landing: cherry-picking` is checked on main (`git status`, `git diff --cached`) before anything is applied again.
 - A step at `landing: preparing` whose `brief_check` reads `"running: <agent id>"` and whose agent the runner still lists is a live `/spec` waiting on its brief check, and is waited for.
-  - When that agent ends, its report is saved from its completion notice, and the agent is never booked as dead, as the `spec` skill's "Steps / The brief check" 3 says.
+  - When that agent ends, its report is saved as "Launching an agent", the report, says, and the agent is never booked as dead, as the `spec` skill's "Steps / The brief check" 3 says.
   - When no `/spec` of the session is waiting on it, as after a compaction, the session then runs `/spec <entry> <step>` again, which takes the entry over (the `spec` skill's "Steps / A `/spec` taken over" 1).
 - Any other step at `landing: preparing` is an interrupted `/spec`, one stopped by a compaction in the same session or one a session handed over after its handover commit.
   - It is resolved by running `/spec <entry> <step>` again, which takes over its dispatch entry.
@@ -304,11 +303,11 @@ For each step, a resolved block holds:
   - It is worked again as that step, its line keeping its tag, with no new ruling, unless its Step 0 records a second landing failure.
   - Its failure is in its Step 0 in `plan.md`.
 - `/spec` of such a step saves its work as a patch and prepares it again from main's head, as the `spec` skill's "Steps / A step taken back out of main" says.
-- A builder is dead when the runner's agent listing no longer shows it and no completion notification with a report arrived.
+- A builder is dead when the runner's agent listing no longer shows it and no report arrived, by its completion notice under Claude Code or by its rollout's last assistant message under Codex.
 - A builder is also dead when a later session does not find its agent id in its own listing and no report is at the dispatch block's `report` path in the worktree.
 - A dead builder is reported to the user with the worktree's `git status --short` and the builder's last message when there is one.
 - A fresh continuation builder takes over a dead builder's worktree when the user says so.
-- The dead builder's record moves to `builders_before:` as "Launching a builder" says.
+- The dead builder's record moves to `builders_before:` as "Launching an agent" says.
 
 On every resumption, with a dispatch block or without one:
 
@@ -377,29 +376,100 @@ The orchestrator, still one, may have as many steps running at once as the limit
   - A landing runs from its cherry-pick to its commit before any other commit or skill, as the `land` skill's Rules say.
 - A file both steps changed means the later step goes back through step 6 on the new head before it lands.
 
-## Launching a builder
+## Launching an agent
 
-- A builder (`claude:<model>`) is dispatched with the runner's Agent tool, with `subagent_type: ordo-<worker_effort>`, the effort agent of the configuration block's `worker_effort` (`high` when the block has no such key), the model named and the prompt of Steps 4.
-- Right after the launch, and before the launch commit (Steps 4), the orchestrator reads the model the runner served the builder from the runner's own record of the agent: under Claude Code, the `model` field of the assistant entries of the agent's transcript, `subagents/agent-<agent id>.jsonl` in the session's folder under `~/.claude/projects/`, or under `$CLAUDE_CONFIG_DIR/projects/` when that variable is set.
-- The orchestrator writes that model beside `session_id` in the dispatch entry, as `session_id: <agent id> (<served model>)`.
-- The same check runs when the builder is resumed for a repair round.
-- For a builder launched as an effort agent, a served model that is not the configured one is the stop "A model other than the configured one" ("Stops"): the agent is stopped through the runner's stop tool, and nothing it wrote is used.
-- When the runner lists no `ordo-<worker_effort>` agent, the orchestrator prints a warning as plain text and dispatches the builder all the same.
-  - The warning names the missing agent.
-  - The warning says that the builder follows the session: it starts on the runner's default agent, with no model named and no effort set.
+This section states how every agent of every skill is started, under each runner. A skill that starts an agent names this section, and states only which agent it starts, on which configuration key, with which prompt, and what it records.
+
+### The runner check
+
+- The runner check comes first: before the first agent of a run starts, the session runs `env | grep -E '^(CLAUDECODE|CODEX_THREAD_ID)='` once, which prints each of the two variables that is set, with its value.
+- `CODEX_THREAD_ID` set and `CLAUDECODE` unset is Codex.
+- `CLAUDECODE` set and `CODEX_THREAD_ID` unset is Claude Code.
+- A variable set to the empty string counts as unset.
+- Both set, or neither, is the refusal "The runner is not known" ("Stops"), and no agent starts.
+  - The refusal names the two variables.
+  - It says how to start the session without the other runner's variable, such as `env -u CLAUDECODE -u CLAUDE_CODE_ENTRYPOINT codex` for a Codex session started from a Claude Code shell, since Codex keeps the variables of the shell it starts in, and `env -u CODEX_THREAD_ID claude` for a Claude Code session started from a Codex shell.
+- The session's runner runs every agent the session starts, and no agent is started on the other runner (ADR 0063).
+
+### An effort agent
+
+An effort agent is a builder, a reviewer, a brief-check agent, a diagnosis agent or a lookup agent of `grill`. It is started on the effort agent `ordo-<level>` of the level its configuration key names, `high` when the configuration block has no such key, on the model its key names.
+
+- **The configuration read.** It comes right after the runner check, before the first effort agent starts.
+  - Under the flat form, the session reads the five keys `worker`, `worker_effort`, `reviewer`, `reviewer_effort` and `repair_reviewer` as they stand, and the prefix of `worker`, `reviewer` and `repair_reviewer` names the session's runner, as `claude:<model>` or `codex:<model>`.
+  - Under the block form, the session reads the five keys of its own runner's block, `claude:` or `codex:`, the models written without a prefix (ADR 0064).
+  - A flat form whose prefix names the other runner is the refusal "The configuration names another runner" ("Stops"), naming the runner the file is fixed to.
+  - A block form without the session's block is the same refusal, naming the missing block.
+- **The effort variable.** Under Claude Code, before the first effort agent starts, the session checks that `CLAUDE_CODE_EFFORT_LEVEL` is unset: `printenv CLAUDE_CODE_EFFORT_LEVEL` exits 1.
+  - A variable that is set is the refusal "The configured effort cannot apply" ("Stops"), since it runs every agent at its level whatever the definition says, and no effort agent starts.
+  - Under Codex there is no such check: the level comes from the start's `reasoning_effort` and the agent file's `model_reasoning_effort`.
+- **The listing of the effort agent.** Before the first effort agent starts, the session checks that the runner lists `ordo-<level>` for each level it will start.
+  - Under Claude Code, the effort agent is among the runner's agent types.
+  - Under Codex, the effort agent is among the agent types the description of `spawn_agent`'s `agent_type` parameter lists, and the tool offers the parameters `agent_type`, `model` and `reasoning_effort`.
+  - A missing effort agent, or under Codex a missing parameter, is no refusal: the agent is started with the warning below.
+- **The start.**
+  - Under Claude Code, the Agent tool, with `subagent_type: ordo-<level>`, the model the configuration names and the prompt.
+  - Under Codex, `spawn_agent` with `agent_type: "ordo-<level>"`, `model` the configured model, `reasoning_effort` the configured level, `fork_turns: "none"`, the prompt as `message`, and the task name below as `task_name`.
+  - The agent runs in the background, and the runner tracks it.
+  - It works under the runner's own permission settings.
+- **The task name, under Codex.** It is `<role>_<entry>_<step>_<n>`, which no other agent of the session holds.
+  - Each part is written in lowercase letters, digits and underscores, any other character written as `_`.
+  - `<role>` is one of `builder`, `reviewer`, `brief_check`, `diagnosis` and `lookup`, or the role name the skill gives its agent.
+  - `<n>` is the lowest number from 1 for which no rollout of the session has the `agent_path` `/root/<task_name>`.
+- **The warning.** When the runner lists no `ordo-<level>`, or under Codex the tool offers no `agent_type`, `model` or `reasoning_effort` parameter, the session prints a warning as plain text and starts the agent all the same.
+  - The warning names the missing agent or parameter.
+  - The warning says that the agent follows the session: under Claude Code it starts on the runner's default agent with no model named and no effort set, and under Codex it starts without the missing parameters.
   - The warning says that the configured model and effort are therefore not applied.
-  - The served model of such a builder is read and written beside `session_id` as for any builder.
-  - Such a builder is not held to the configured model, and the stop "A model other than the configured one" is not raised for it.
-  - A reviewer, a brief-check agent and a diagnosis agent whose `ordo-<reviewer_effort>` agent the runner does not list are started with the same warning, as the `refute`, `spec` and `diagnose` skills say.
-- A builder that is replaced keeps its record: its agent id and served model move to the dispatch entry's `builders_before:` key, one after another.
+  - Such an agent's served model is read and recorded as for any agent.
+  - Such an agent is not held to the configured model, and the stop "A model other than the configured one" is not raised for it.
+- **The agent id.**
+  - Under Claude Code, the agent id the Agent tool returns.
+  - Under Codex, the subagent's thread id, read from its rollout: the one file under `$CODEX_HOME/sessions`, or `~/.codex/sessions` when `CODEX_HOME` is unset, whose `session_meta` has `parent_thread_id` equal to the session's `CODEX_THREAD_ID` and `agent_path` `/root/<task_name>`.
+  - Under Codex, no such file, or more than one, is the refusal "No rollout of the agent" ("Stops"), naming the task name and the files found.
+  - A Codex session resumed with `codex exec resume` keeps its thread id.
+- **The task name of a recorded agent, under Codex.** The ledger records the agent id, the thread id. The task name of a recorded agent is read from its rollout, the file `rollout-*-<agent id>.jsonl` under the sessions root: it is the `agent_path` of the file's `session_meta` without the `/root/` in front. The listing and the stop below use that task name.
+- **The served model.** Right after the start, the session reads the model the runner served the agent from the runner's own record of the agent, and the skill records it beside the agent id as `<agent id> (<served model>)`.
+  - Under Claude Code, the record is the agent's transcript, `subagents/agent-<agent id>.jsonl` in the session's folder under `~/.claude/projects/`, or under `$CLAUDE_CONFIG_DIR/projects/` when that variable is set, and the served model is the `model` field of its assistant entries.
+  - Under Codex, the record is the agent's rollout, and the served model is each `turn_context.payload.model` of it. A rollout writes its `session_meta`, a `task_started` record and several messages before its first `turn_context`, so the session waits until the rollout holds its first `turn_context` and reads the served model there, then again at each later turn.
+  - The same read runs when the agent is resumed.
+- **The stop on another model.** For an agent started as an effort agent, a served model that is not the configured one is the stop "A model other than the configured one" ("Stops"): the agent is stopped through the runner's stop tool, and nothing it wrote is used.
+  - Under Codex, the stop is raised when the model of any turn is not the configured one.
+- **A replaced builder.** A builder that is replaced keeps its record: its agent id and served model move to the dispatch entry's `builders_before:` key, one after another.
   - A builder stopped for another model is recorded as `<agent id> (<served model>, stopped)`.
   - A dead builder is recorded as `<agent id> (<served model>, dead)`.
   - `session_id` takes the new builder.
-- It runs in the background.
-  - The runner tracks it and reports when it ends.
-- A repair round resumes it with the runner's message tool on its agent id in `session_id`, as Steps 8 says.
-- Its completion notification carries its final message, which Steps 6 reads.
-- It works under the runner's own permission settings.
+- **The wait.**
+  - Under Claude Code, the runner reports when the agent ends, in its completion notice.
+  - Under Codex, `wait_agent` on the agent.
+- **The resume.** A repair round, a send-back or a cases ruling resumes the agent on its agent id with the message.
+  - Under Claude Code, the runner's message tool.
+  - Under Codex, `followup_task`, which gives an existing agent a new task and starts its turn when it is idle; `send_message` starts no turn.
+- **The stop.**
+  - Under Claude Code, the runner's stop tool on the agent id.
+  - Under Codex, `stop_agent` on the agent's task name, read from its rollout as above.
+- **The listing.** The session tells whether an agent is still running from the runner's agent listing.
+  - Under Claude Code, the runner's own agent listing.
+  - Under Codex, `list_agents`, which lists the live agents of the session's tree by task name. A recorded agent is in the listing when its task name, read from its rollout as above, is.
+- **The report.** The agent's report is read from the file its prompt names.
+  - Under Claude Code, an agent that wrote no report file gives its report as the final message its completion notice carries.
+  - Under Codex, `wait_agent` returns no content, so an agent that wrote no report file gives its report as the last assistant message of its rollout.
+- **The usage.** The skill that records an agent writes its tokens, tool uses and time.
+  - Under Claude Code, from the agent's completion notice.
+  - Under Codex, from its rollout: the tokens are the last `token_count` record's `total_token_usage`, `input_tokens` and `output_tokens`, with `cached_input_tokens` named beside them; the tool uses are the count of `function_call` and `custom_tool_call` records; the time is the sum of the `duration_ms` of every `task_complete` record.
+  - Under Codex, a rollout with no `task_complete` record gives the time from its first record's timestamp to its last, and the usage says so.
+  - After a resume, under Claude Code the completion notice of the resume is added to the agent's usage record.
+  - After a resume, under Codex the agent keeps one rollout, so its reading is the agent's whole usage since its start: the reading replaces the agent's usage record and is never added to it.
+
+### A fresh agent on the runner's default agent
+
+The agents of `writing`, `code-comments`, `codebase-design`, `referee`, `submit`, `paper-review-panel`, `paper`, `grant` and `researcher` are fresh agents on the runner's default agent, with the runner's defaults.
+
+- The runner check of this section comes first; there is no configuration read and no effort variable check.
+- **The start.**
+  - Under Claude Code, the Agent tool with `subagent_type: general-purpose`, with no model and no effort.
+  - Under Codex, `spawn_agent` with `agent_type: "default"`, `fork_turns: "none"` and the prompt as `message`, with no `model` and no `reasoning_effort`, so the agent starts without the parent's history; its `task_name` is written as the task name of an effort agent, with the skill's role name.
+- Where the skill records the served model, it is read as for an effort agent.
+- The wait, the resume, the stop, the report and the usage are as for an effort agent.
 
 ## What earns a step of its own
 
@@ -448,11 +518,13 @@ The orchestrator, still one, may have as many steps running at once as the limit
 
 ## Usage
 
-- The landing report states each agent's tokens, tool uses and time, from its completion notice.
+- The landing report states each agent's tokens, tool uses and time, read as "Launching an agent", the usage, says.
 - The closing report holds the cost script's output, or the sentence that the plan started no agent, as the `plan` skill's Steps 2 says.
-- A person runs the cost script by hand on any ledger folder, open or archived, as `python3 <this skill's folder>/templates/plan_cost.py <ledger folder> [<transcript root>]`.
-- The script finds the response bodies in the folder `OTEL_LOG_RAW_API_BODIES` names, from its environment or else from the `env` key of Claude Code's settings files, as its head comment says.
-- With no such folder, the script prices from the transcripts and marks every cost as a lower bound.
+- A person runs the cost script by hand on any ledger folder, open or archived, as `python3 <this skill's folder>/templates/plan_cost.py <ledger folder> [<transcript root> [<codex sessions root>]]`.
+- The script prices a Claude Code agent from its transcript and a Codex agent from its rollout, by the file it finds for the agent's id, as its head comment says.
+- For a Claude Code agent, the script finds the response bodies in the folder `OTEL_LOG_RAW_API_BODIES` names, from its environment or else from the `env` key of Claude Code's settings files, as its head comment says.
+  - With no such folder, the script prices from the transcripts and marks every Claude Code agent's cost as a lower bound.
+- A Codex agent's cost is exact, except for a request with a cache write, which the script prices at the 30-minute write price and marks as a lower bound.
 
 ## The pace when a deadline is set
 
@@ -469,7 +541,7 @@ When the user sets a time by which no agent may run, the loop keeps a night rule
 
 ## Stops
 
-The table holds seven kinds of stop, each for a decision for the user, and two refusals, the last two rows, each of which names its cause and leaves no open item:
+The table holds seven kinds of stop, each for a decision for the user, and five refusals, the last five rows, each of which names its cause and leaves no open item:
 
 | Stop | When | What it shows | What resumes it |
 |---|---|---|---|
@@ -479,9 +551,12 @@ The table holds seven kinds of stop, each for a decision for the user, and two r
 | A rule clash | A contradiction between two established rules or decisions, an ADR among them, except a ruling of the user that replaces a bullet ending "(self-rule)", which is no clash | The stop message, below | The user's ruling |
 | A finding that is the user's | A finding that changes a public shape or an established decision; or one that neither the repair rounds nor a fix at landing close (a finding outside the step's part, work the last round left undone, a report still unfinished after its send-back, a changed view not fixed at landing), which goes where "What earns a step of its own" says, by a ruling of the user or, under `self_rule: on`, a choice `references/self-rule.md`, "Closing an open item", books | The stop message, below | The user's ruling |
 | The roadmap diff | The closing step's `/roadmap done`, which shows its diff of the roadmap | The diff, in the stop message | The user's approval of the diff |
-| A model other than the configured one | The runner served a builder, a reviewer, a brief-check agent or a diagnosis agent launched as an effort agent a model that is not the configured one: a different model family, or an older version than the newest the configured alias names in the runner's model list ("Launching a builder") | The stop message, below, with the configured value, the served model and the Claude Code version | The user's ruling |
+| A model other than the configured one | The runner served a builder, a reviewer, a brief-check agent or a diagnosis agent launched as an effort agent a model that is not the configured one: a different model family, or an older version than the newest the configured alias names in the runner's model list ("Launching an agent") | The stop message, below, with the configured value, the served model and the runner's version | The user's ruling |
 | No configuration | A refusal: no `plan.yaml` is in the folder the call names or in the three places at the repository root ("What it reads" 1); a path of that file refused as `/plan`'s Stops row "A path refused" says is refused here too, and that row says what the refusal shows and what resumes it, with this skill's call in place of `/plan` | The places looked in, and `/ordo-init` | `/ordo-init`, then the invocation again |
-| The configured effort cannot apply | A refusal (Steps 1): `CLAUDE_CODE_EFFORT_LEVEL` is set, which runs every agent at its level whatever the definition says | The variable's value | The variable unset, then a new session |
+| The configured effort cannot apply | A refusal (Steps 1): under Claude Code, the effort variable check of "Launching an agent" finds the variable set | The variable's value | The variable unset, then a new session |
+| The runner is not known | A refusal (Steps 1): the runner check of "Launching an agent" finds both runners or neither | The two variables the check reads, and how to start the session without the other runner's, as that section says | A session started on one runner, then the invocation again |
+| The configuration names another runner | A refusal (Steps 1): the configuration read of "Launching an agent" finds a flat form fixed to the other runner, or a block form without the session's block | The runner the file is fixed to, or the missing block | The plan configuration changed, or the session started on the runner it names, then the invocation again |
+| No rollout of the agent | A refusal, under Codex: the agent id of "Launching an agent" finds no rollout of the agent, or more than one | The task name and the files found | The rollouts put right, then the invocation again |
 
 - Fixing a defect in what the user asked for is never a stop, whatever the fix makes visible.
 - A stop is booked in the state file's open items the moment it is raised, and under the step's Step 0 in `plan.md`.

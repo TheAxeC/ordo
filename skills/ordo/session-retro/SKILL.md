@@ -1,20 +1,20 @@
 ---
 name: session-retro
-description: "Read the transcripts of Claude Code sessions, from a plan's opening to its own last commit (to the time of the run while the plan is open), from one Claude Code session with its subagents, or from a time window, and report what went well, to keep and repeat, and what went wrong, to change. Each point quotes its place in the transcript by id, line and timestamp and proposes a change to a named rule, skill or brief, as a sentence to add or change, and the user decides on each proposal. Leaves behind a sessions report in the ledger's retros folder. Triggers on: session-retro, review the Claude Code sessions of a plan, review this Claude Code session, review a time window of Claude Code sessions, what went well and what went wrong in the Claude Code sessions, mine the Claude Code transcripts, read the transcripts of a plan."
+description: "Read the transcripts of Claude Code sessions and the rollouts of Codex sessions, from a plan's opening to its own last commit (to the time of the run while the plan is open), from one session with its subagents, or from a time window, and report what went well, to keep and repeat, and what went wrong, to change. Each point quotes its place in the transcript by id, line and timestamp and proposes a change to a named rule, skill or brief, as a sentence to add or change, and the user decides on each proposal. Leaves behind a sessions report in the ledger's retros folder. Triggers on: session-retro, review the sessions of a plan, review this session, review a time window of sessions, what went well and what went wrong in the sessions, mine the Claude Code transcripts, mine the Codex rollouts, read the transcripts of a plan."
 metadata:
-  version: "3.0.0"
+  version: "3.1.0"
 ---
 
-# Review of Claude Code sessions
+# Review of sessions
 
-`/session-retro` reads what was said and done in Claude Code sessions and reports what went well, to keep and repeat, and what went wrong, to change. It leaves behind a sessions report in the ledger: each point with its place in the transcript quoted, the change it proposes to a rule, a skill or a brief, and the user's decision on the proposal, committed by its path.
+`/session-retro` reads what was said and done in sessions under Claude Code and under Codex and reports what went well, to keep and repeat, and what went wrong, to change. It leaves behind a sessions report in the ledger: each point with its place in the transcript quoted, the change it proposes to a rule, a skill or a brief, and the user's decision on the proposal, committed by its path.
 
 ## Quick start
 
 ```
-/session-retro <entry>                 review the Claude Code sessions of a plan, from the commit that added its plan.md to its own last commit, or to the time of the run while it is open
+/session-retro <entry>                 review the sessions of a plan, under either runner, from the commit that added its plan.md to its own last commit, or to the time of the run while it is open
 /session-retro <folder>/<entry>        the same, from the plan.yaml in <folder>, a path from the repository root
-/session-retro session <session id>    review one Claude Code session with its subagents
+/session-retro session <session id>    review one session with its subagents: a Claude Code session id, or a Codex thread id
 /session-retro <start> <end>           review any window, two ISO 8601 times with a zone, such as 2026-09-28T22:51:46+02:00
 /session-retro <folder> session <session id>   the session form, from the plan.yaml in <folder>
 /session-retro <folder> <start> <end>          the window form, from the plan.yaml in <folder>
@@ -36,11 +36,13 @@ metadata:
    - A missing file or key is a refusal ("Stops"), except `worktree_root`, which left out is `.agents/worktrees` at the repository root.
 2. For `<entry>`, the ledger folder under `<ledger_root>/` or `<archive_root>/` whose `plan.md` has a title, after `# Plan: `, that equals `<entry>` or starts with `<entry>` and a space, a full stop after a number being allowed (the number, or the number and title).
    - No such folder is a refusal ("Stops").
-3. The transcript folders of Claude Code, under `$CLAUDE_CONFIG_DIR/projects` when that variable is set and under `~/.claude/projects` otherwise.
+3. The records of each runner.
+   - Claude Code's transcript folders, under `$CLAUDE_CONFIG_DIR/projects` when that variable is set and under `~/.claude/projects` otherwise.
+   - Codex's sessions folder, `$CODEX_HOME/sessions` when that variable is set and `~/.codex/sessions` otherwise, which holds every Codex session of every repository as `YYYY/MM/DD/rollout-<time>-<thread id>.jsonl`, and the folder `archived_sessions` beside it, which holds the rollouts Codex moved out of it.
 4. The output of the reader, `templates/transcript_window.py` ("The reader").
 5. For each proposal, the text it names.
 6. The earlier sessions reports, `<ledger_root>/retros/sessions-*.md`, for the points that already have a decision.
-7. For a change point, the texts Steps 9 searches for its rule: the rules file and the standards pages `rules` and `standards` name, the user's rules files `CLAUDE.md` and `rules/` under `$CLAUDE_CONFIG_DIR` when that variable is set and under `~/.claude` otherwise, and the `SKILL.md` of the skill the Claude Code session was running.
+7. For a change point, the texts Steps 9 searches for its rule: the rules file and the standards pages `rules` and `standards` name, the user's rules files `CLAUDE.md` and `rules/` under `$CLAUDE_CONFIG_DIR` when that variable is set and under `~/.claude` otherwise, and the `SKILL.md` of the skill the session was running; under Codex, also the repository's `AGENTS.md`.
 8. For `<entry>`, the commits the window is read from: the commit that added the plan's `plan.md` under `<ledger_root>/`, the commit that added it under `<archive_root>/`, and the later commits that touch its `plan.md` or `orchestrator-state.md`.
    - No commit that added its `plan.md` is a refusal ("Stops").
 
@@ -74,7 +76,13 @@ metadata:
    - For `session <session id>`, there is no window: the reader's `--session` form is used.
    - For `<start> <end>`, the window is as given.
    - The step is done when the start and end, or the session id, are known.
-2. Find the transcript folders.
+2. Find the folders to read.
+   - A plan's window and any other window read the folders of each runner whose sessions ran in it: the Claude Code folders below when they exist, and the Codex sessions folder and its `archived_sessions` when they exist; a runner that ran no session in the window gives no item.
+   - The Codex folders hold the sessions of every repository: a Codex session belongs to this run only when its runner context, the `<environment_context>` item the reader prints, names as its working folder the repository or a worktree under `<worktree_root>/`, and the points are taken from those sessions alone.
+   - The Codex folders are found with:
+     ```sh
+     codex="${CODEX_HOME:-$HOME/.codex}"; ls -d "$codex/sessions" "$codex/archived_sessions"
+     ```
    - Claude Code names a folder after the resolved path of the directory it ran in, with every character other than a letter, a digit or `-` replaced by `-`.
    - The repository is the main worktree, the first line of `git worktree list --porcelain` without its `worktree ` prefix, so a run from a linked worktree finds the same folders as a run from the main checkout.
    - The folders are the repository's own and every folder whose name starts with the name of the resolved `<repository>/<worktree_root>/`, and `<projects>` is the transcript root the first line of the output prints:
@@ -85,9 +93,10 @@ metadata:
      prefix=$(printf '%s' "$repo/<worktree_root>/" | sed 's/[^A-Za-z0-9-]/-/g')
      ls "$projects" | awk -v name="$name" -v prefix="$prefix" '$(0) == name || index($(0), prefix) == 1'
      ```
-   - For `session <session id>`, the folder is the one of those that holds `<session id>.jsonl`:
+   - For `session <session id>`, the folder is the Claude Code folder of those that holds `<session id>.jsonl`, or else the Codex folder that holds the rollout of that thread id:
      ```sh
      ls "<projects>/<folder>/<session id>.jsonl"
+     find "<codex>/sessions" "<codex>/archived_sessions" -name "rollout-*-<session id>.jsonl"
      ```
    - No folder is a refusal that says Claude Code removes transcripts older than its `cleanupPeriodDays` setting ("Stops").
    - The step is done when the folders to read are listed.
@@ -123,7 +132,7 @@ metadata:
      ```sh
      LC_ALL=C awk -v max=30000 'NR == 1 { first = 1 } { n = length($(0)) + 1; if (size > 0 && size + n > max) { print first "-" (NR - 1); first = NR; size = 0 } size += n } END { if (NR > 0) print first "-" NR }' "<work>/<folder>.out"
      ```
-   - A part is read with Claude Code's Read tool on the output file, from line `<first>` for `<last> - <first> + 1` lines, since Claude Code keeps only a 2 KB preview of a large Bash output.
+   - A part is read with the runner's file-reading tool on the output file, from line `<first>` for `<last> - <first> + 1` lines, since a runner keeps only a preview of a large shell output: under Claude Code the Read tool, which keeps a 2 KB preview of a large Bash output.
    - A part of one line, and a line the Read tool shows cut, is written folded into a file with `sed -n '<n>p' "<work>/<folder>.out" | fold -w 2000 > "<work>/line-<n>.txt"`, and that file is read with the Read tool 15 lines at a time.
    - After each part, the points it gave and the range read are written into the report, so that after a compaction the next part is known and no point is lost.
    - A keep point is a behaviour worth repeating.
@@ -139,7 +148,7 @@ metadata:
    - A change point names the rule (the rules file, a standards page, or a rules file of the user's), the skill and its section, or the brief (the `spec` skill's `templates/brief.md`, or the brief of a step not yet landed).
    - The proposal is the first of these three that applies:
      - The rule is not written: the sentence to add.
-     - The rule is written where the Claude Code session did not read it: where it should be read.
+     - The rule is written where the session did not read it: where it should be read.
      - The rule is written and the behaviour still happened: a sharper sentence, or a change to the text that should have prevented it, as the sentence stands beside the sentence it becomes.
    - "Not written" is decided by grepping for the rule in the texts "What it reads" 7 lists.
    - A keep point names the text that produced the behaviour, or, when no text did, gives the sentence that would make the behaviour repeat and the file and section it goes into.
@@ -160,7 +169,7 @@ metadata:
 
 ## The reader
 
-`templates/transcript_window.py` prints what was said and done in the transcripts of one transcript folder, with the secrets of the forms it knows replaced by `<REDACTED>`.
+`templates/transcript_window.py` prints what was said and done in the Claude Code transcripts and the Codex rollouts of one folder, with the secrets of the forms it knows replaced by `<REDACTED>`. It tells each file's runner by its first record, a Codex rollout opening with a `session_meta` record.
 
 ```sh
 python3 <this skill's folder>/templates/transcript_window.py <transcript folder> <start> <end>
@@ -168,10 +177,11 @@ python3 <this skill's folder>/templates/transcript_window.py <transcript folder>
 ```
 
 - A line of output is `<id> <line> <timestamp> <label>: <text>`.
-- `<id>` is the session id of a main Claude Code session, or `agent-<agent id>` for a subagent.
+- `<id>` is the session id of a main Claude Code session, `agent-<agent id>` for a Claude Code subagent, or the thread id of a Codex rollout, a subagent's included.
 - `<line>` is the 1-based line number in the transcript file, not in the output file.
 - `<timestamp>` is as the transcript entry has it.
-- `<label>` is `user` for a message the user typed, `text` for a text of the assistant, or `tool <name>` for a tool call with the first line of its input.
+- `<label>` is `user` for a message the user typed or a subagent's prompt, `text` for a text of the assistant, `tool <name>` for a tool call with the first line of its input, or, in a Codex rollout, `runner context` for a message Codex injected, such as the `AGENTS.md` text or the environment context.
+- With `--session`, a Codex thread id prints its rollout and the rollout of each subagent it started.
 - Further lines of a text are indented by two spaces.
 - A YAML value on the line after its name is not redacted.
 - `skipped <n> lines of <file>` on stderr says that many lines of a transcript file could not be read as an entry.
@@ -187,7 +197,7 @@ python3 <this skill's folder>/templates/transcript_window.py <transcript folder>
 | The proposals | Steps 10, each proposal | The proposal with its point and places | The user's decision on it: approved, corrected or declined |
 | No configuration | No `plan.yaml` is in the folder the call names or in the three places at the repository root, or a key "What it reads" 1 requires is not in the one found; a path of that file refused as `/plan`'s Stops row "A path refused" says is refused here too, and that row says what the refusal shows and what resumes it, with this skill's call in place of `/plan` | The places looked in, or the key | The file or key added, then `/session-retro` again |
 | No such plan | No plan folder's title matches `<entry>` as "What it reads" 2 says, more than one does, or no commit added its `plan.md` | The entry and what was found | The entry corrected, then `/session-retro` again |
-| No transcript folder | Steps 2 finds no folder, or none holds the session id | The folder names looked for, and that Claude Code removes transcripts older than its `cleanupPeriodDays` setting | A window or a session Claude Code still keeps, then `/session-retro` again |
+| No transcript folder | Steps 2 finds no folder of either runner, or none holds the session id | The folder names looked for, and that Claude Code removes transcripts older than its `cleanupPeriodDays` setting | A window or a session a runner still keeps, then `/session-retro` again |
 | The reader failed | The reader exits with status 1 or 2 | The `error:` lines | The file made readable, or the times or the session id corrected, then `/session-retro` again |
 | Nothing in the window | The outputs together hold no item | The window and the folders read | Another window, then `/session-retro` again |
 
