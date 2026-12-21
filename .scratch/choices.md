@@ -2,7 +2,7 @@
 
 Each choice the orchestrator took under self-rule waits here for the user's review, grouped by roadmap entry. The user agrees with a choice by typing `C<n> Agree`, or replaces it by typing `C<n> => <ruling>`, in any session on the repository. A reviewed choice leaves this file.
 
-Last number: C164
+Last number: C165
 
 # Entry 31 Ordo under Codex as well as Claude Code
 
@@ -31,3 +31,17 @@ Raised at `/spec 31 2` from the brief check `.scratch/31-ordo-under-codex-as-wel
 Taken: (a)
 Booked: `.scratch/31-ordo-under-codex-as-well-as-claude-code/plan.md` (Open item D)
 Builds on it: the roadmap diff of entry 31
+
+## C165. The Codex stop and listing, found wrong at step 3's gate check (2026-12-21)
+
+Raised at plan 31's gate check, from two probes in the test repository under `codex-cli 0.155.1` (plan.md, Open item E): Codex offers no `stop_agent`; its agent tools are `spawn_agent`, `followup_task`, `interrupt_agent`, `send_message`, `list_agents` and `wait_agent`. `interrupt_agent` on a running agent answered `{"previous_status":"running"}` and `list_agents` then showed it as `interrupted`; an agent that finished stays listed as `completed`. Step 1's landed text stops a Codex agent with `stop_agent` and reads an ended agent as no longer listed, and entry 31's Gate asks for both.
+
+- (a) A new step 3 rewrites the Codex stop to `interrupt_agent` on the task name and reads the Codex listing by status (`running` or `pending_init` is listed; `completed`, `interrupted`, `errored` or no entry is not), every other sentence on the stop or the listing under Codex made to agree; entry 31's Gate says the agent is stopped with `interrupt_agent` and then listed as `interrupted`, written through `/grill 31 --ruling`. Pros: the skills tell a Codex session to use a tool it has, and the dead-agent and still-running checks work under Codex. Cons: one more step before the gate check.
+- (b) Fix the sentence at step 4's gate check as a fix at landing. Pros: no new step. Cons: step 4 is an orchestrator step with no landing of its own, and a landed part found wrong is a step of its own by `plan-orchestration`'s "What earns a step of its own".
+- (c) Leave the text and run the gate check with `interrupt_agent` anyway. Pros: none. Cons: the skills keep naming a tool Codex does not have, and the gate's words could not be met.
+- Recommend (a): it ends the cause in the skill text and keeps the gate meetable.
+- Lazy option: (c), which leaves the defect shipped.
+
+Taken: (a)
+Booked: `.scratch/31-ordo-under-codex-as-well-as-claude-code/plan.md` (Open item E)
+Builds on it: step 3; the roadmap diff of entry 31
