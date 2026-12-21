@@ -2,6 +2,8 @@
 
 Writes these figures, each at its path under docs/figures/:
 
+- orchestration/skills.svg: every skill of skills/, a frame per group folder in the order of the
+  README and a box per skill with its name and what it does.
 - orchestration/pipeline.svg: the commands of one roadmap entry in order, with the agents they
   start and the stops that wait on the user.
 - orchestration/plan-loop.svg: the commands of one step, /spec, build it, /refute, close them,
@@ -65,8 +67,9 @@ skill with one figure, docs/figures/<group>/<skill>/<name>.svg for a skill with 
 docs/figures/<group>/<name>.svg for a figure over several skills, in the group most of them
 belong to.
 
-Every figure but three shows the order of a run: academic/paper/lifecycle.svg,
-academic/paper/run-folder.svg and academic/researcher/lifecycle.svg draw no run. A box is an
+Every figure but four shows the order of a run: orchestration/skills.svg,
+academic/paper/lifecycle.svg, academic/paper/run-folder.svg and
+academic/researcher/lifecycle.svg draw no run. A box is an
 agent start or a task of a resumed agent, solid when it always runs and dashed when it runs only
 when needed. A stop that waits on the user is an orange box, and a refusal is not drawn. A cycle
 is a dotted arrow with its cap, and a check an agent repeats inside one start is a dotted loop
@@ -82,12 +85,14 @@ from. Its note names the modes it leaves out. academic/paper/lifecycle.svg draws
 is a mode or what you do outside the skill, and a box in it is a part of that mode.
 academic/paper/run-folder.svg draws the agents of a full run with the files each writes on its
 arrows, and stops and cycles are left out of it. In academic/researcher/lifecycle.svg a frame is
-a mode, a stage of research or the project's README, and a box in it is a part of it. Each of
-the three has its own legend.
+a mode, a stage of research or the project's README, and a box in it is a part of it. In
+orchestration/skills.svg a frame is a group folder of skills/, and a box in it is a skill, with
+its name and what it does. Each of the four has its own legend.
 
 Every box, arrow and label is written in this file, taken from each skill's SKILL.md and Stops
-table, and for academic/paper/lifecycle.svg also from the paper skill's mode selection guide;
-the script reads no skill file and no other input. A change to a Stops table, to a skill's
+table, for academic/paper/lifecycle.svg also from the paper skill's mode selection guide, and
+for orchestration/skills.svg from the table rows of the README's section The skills; the script
+reads no skill file and no other input. A change to a Stops table, to a skill's
 Steps, its agents, its cycles or its name is made in the labels below, and the script is run
 again.
 
@@ -1914,6 +1919,99 @@ def plan_loop() -> str:
     )
 
 
+SKILLS_LEGEND = (
+    Legend("agent", "Solid box: a skill, with what it does"),
+)
+
+
+def skills() -> str:
+    """Every skill of skills/, one frame per group folder, one box per skill."""
+    orchestration = Lane(
+        "skills/orchestration/",
+        parts(
+            "roadmap: keeps the roadmap and shows, adds, moves, marks done or drops an entry",
+            "grill: settles an entry's design decisions in an interview, before its plan opens",
+            "plan: opens a plan for one roadmap entry, with a drafted step list you approve",
+            "spec: prepares one step: checks its assumptions and writes the brief",
+            "refute: reviews a built step without changing it, by a fresh reviewer",
+            "land: cherry-picks a reviewed step onto main, runs the checks and commits it",
+            "plan-orchestration: runs every open plan step by step, unattended",
+            "plan-retro: groups the findings of every review and proposes a change for each "
+            "kind that recurs",
+        ),
+        columns=4,
+    )
+    ordo = Lane(
+        "skills/ordo/",
+        parts(
+            "ordo-init: sets a repository up, and drafts or checks its plan.yaml",
+            "ordo-help: prints the command sequence, where each plan stands and the skills "
+            "that fit",
+            "session-retro: reports what went well and what went wrong in sessions, each "
+            "point with a proposed change",
+        ),
+        columns=3,
+    )
+    code = Lane(
+        "skills/code/",
+        parts(
+            "code-comments: reviews the comments a diff adds or changes, and rewrites the "
+            "ones you pick",
+            "codebase-design: fills the pages of design and coding rules and reviews the "
+            "code against them",
+            "diagnose: finds the cause of a defect before anything is changed",
+            "handbook: writes a repository's README and its documentation from the code",
+            "wizard: writes an interactive bash script that walks a person through a setup",
+        ),
+        columns=3,
+    )
+    academic = Lane(
+        "skills/academic/",
+        parts(
+            "grant: drafts, revises, reviews and checks a grant application against a "
+            "funder's call",
+            "paper: writes, revises, plans and formats a LaTeX manuscript in thirteen modes",
+            "paper-review-panel: reviews your paper with five reviewers and an editorial "
+            "synthesizer",
+            "referee: writes a referee report on someone else's paper for a journal",
+            "researcher: takes a research idea to results and a paper",
+            "submit: makes a submission through a web portal and stops on the final submit",
+            "writing: reviews the prose of a draft against named writing rules",
+        ),
+        columns=4,
+    )
+    explain = Lane(
+        "skills/explain/",
+        parts(
+            "tutor: teaches one topic over several sessions, or explains one concept",
+            "wait-what: explains again a message of the session that you did not follow",
+        ),
+        columns=2,
+    )
+    rows = (
+        Row("RUN A CHANGE TO A REPOSITORY AS A PLAN", (orchestration,), arrows=False),
+        Row(
+            "SET A REPOSITORY UP AND REVIEW ITS SESSIONS; WORK ON CODE",
+            (ordo, code),
+            arrows=False,
+        ),
+        Row(
+            "TAKE RESEARCH TO A PAPER OR A GRANT; TEACH A TOPIC OR EXPLAIN A MESSAGE",
+            (academic, explain),
+            arrows=False,
+        ),
+    )
+    note = (
+        "The figure draws no run: a frame is a group folder of skills/, in the order of the "
+        "README, and a box in it is a skill, with its name and what it does. The figures of "
+        "each skill stand under docs/figures/<group>/."
+    )
+    label = lanes_label("Every skill of Ordo, by its group folder", rows)
+    return lanes_figure(
+        "orchestration/skills.svg", label, rows, SKILLS_LEGEND, note, FIGURE_KINDS
+    )
+
+
 def pipeline() -> str:
     init = Lane(
         "/ordo-init",
@@ -1968,7 +2066,7 @@ def pipeline() -> str:
         (
             Node(
                 "a",
-                "The loop of plan-loop.svg: /spec, build it, /refute, /land",
+                "The loop of one step, in the next figure: /spec, build it, /refute, /land",
                 "agent",
             ),
         ),
@@ -2525,6 +2623,7 @@ def session_retro() -> str:
 def figures() -> tuple[tuple[str, str], ...]:
     """Every figure of this script, as its path under docs/figures and its body."""
     return (
+        ("orchestration/skills.svg", skills()),
         ("orchestration/pipeline.svg", pipeline()),
         ("orchestration/plan-loop.svg", plan_loop()),
         ("orchestration/grill.svg", grill()),
