@@ -1,6 +1,7 @@
 id: ordo
 title: "Ordo"
 stage: released
+pillars: [software]
 tier: software
 lead: [axel-faes]
 status:
