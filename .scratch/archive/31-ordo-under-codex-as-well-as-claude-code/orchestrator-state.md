@@ -60,6 +60,9 @@ A finding that is neither closed in the repair rounds nor fixed at landing is an
 
 - 2026-12-21: Open item A, the efforts a `plan.yaml` accepts for each runner (brief check of step 1): closed under self-rule, C163.
 - 2026-12-21: Open item E, Codex has no `stop_agent` and keeps ended agents in `list_agents`: closed under self-rule, C165.
+- 2026-12-21: C163, the efforts a `plan.yaml` accepts for each runner: agreed by the user.
+- 2026-12-21: C164, entry 31's Goal and Gate after the Codex agents became copies: agreed by the user.
+- 2026-12-21: C165, the Codex stop and listing, found wrong at step 3's gate check: agreed by the user.
 
 ## The standing demands (from Axel, in force)
 
