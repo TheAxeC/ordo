@@ -159,3 +159,61 @@ The `pin.sh` head comment and the function comments keep the file's existing for
 
 - The line numbers the brief gives for `utils/pin.test.sh` helpers do not match the file at eec71ff, where `run_pin` starts at line 52 (the brief says 63) and `agent_links_state` at line 90 (the brief says 83 to 87). The Read of `utils/pin.test.sh` at the base showed this. The functions are the ones the brief describes, and the work was done on them.
 - Nothing else in the brief turned out wrong or impossible.
+
+## Repair round 1
+
+All five rulings of `agents/briefs/2-round-1.md` are carried out. In the quoted output, `$S` is the scratch fixture folder and `$test_root` the test's `mktemp -d` folder.
+
+1. **A Codex agent entry that is a link to a folder.**
+   - What changed: in `install_agents`, copy form, a link at the entry is now removed before the temporary file is moved over it (`{ [ ! -L "$entry" ] || rm "$entry"; } && mv -f "$temporary" "$entry"`). The `pin: replaced ...` line is printed only after that `mv` has succeeded. The comment of `install_agents` and the head comment of `pin.sh` now name the removal.
+   - New test in `utils/pin.test.sh`, after the C13 first half: `$c1/ordo-a.toml` is made a link to `$repo/agents/codex`, and `v3` is pinned. The test asserts exit 0, the `replaced` line, `expect_copy`, and no `.pin-tmp` file in `$repo/agents/codex`.
+   - Run on the step's code before the fix: `FAIL: pinning over a link to the live clone's agents/codex folder failed: pin: replaced $test_root/my home/.codex/agents/ordo-a.toml, which linked into the live clone $test_root/ordo pin: $test_root/my home/.codex/agents/ordo-a.toml is not a copy of $test_root/my home/.local/share/ordo-stable/agents/codex/ordo-a.toml`.
+   - After the fix: `PASS: pin.sh scratch tests`.
+2. **The check-mode report of a dropped Ordo copy.**
+   - New test, the control of C15's silent assertion and placed right after it: `$c1/ordo-z.toml` holding the marker line of `ordo-z` and `name = "ordo-z"`, then check mode. It asserts exit 1 and the line `pin: $c1/ordo-z.toml is a copy of a Codex agent the pinned tag does not have`. Its passing run is `PASS: pin.sh scratch tests`.
+   - First run on the unchanged `pin.sh`, the eec71ff version, which `cmp` showed equal to the fixture's copy: check mode with that file in place printed `pinned: 2 Codex agents linked in: $S/my home/.codex/agents` and exited 0. Base check mode skips every entry that is not a link.
+3. **C16's temporary-file assertion.**
+   - The assertion `[ -z "$(ls -A "$c1" | grep -F .pin-tmp)" ]` is removed from C16. C16's exit assertion and its "is not a copy of" check-line assertion stay, and its comment no longer mentions the temporary file. The test's head comment now says only that a copy the pin cannot write fails the check after the pin.
+   - The removal of the temporary file after a failed `cat` or `mv` is judged by reading `install_agents`, with no test. Any failure in the chain `cat ... >"$temporary" && { link removal } && mv -f` runs `rm -f "$temporary"` before `continue`.
+4. **`docs/dev/working-on-ordo.md` line 14.**
+   - Before: "Pin mode creates that folder only for a tag that holds `agents/codex/`, and a tag with none leaves it as it is."
+   - After: "A pin of a tag with no `agents/codex/` does not create that folder, and in an existing folder it still removes the copies." This agrees with the head comment of `pin.sh`, lines 78 to 80.
+   - The later sentence of the paragraph, "A pin removes the copy of an agent the tag drops, a tag with no `agents/codex/` included.", lost its last clause, so that the rule is written once.
+5. **Pinning over the README's `cp` install.**
+   - New paragraph in `docs/dev/working-on-ordo.md` after the skills CLI paragraph (now line 18). It says that the agents installed by hand as the README's Install section says (`ordo-*.md` in the Claude Code agent folders, `ordo-*.toml` in the Codex agent folder) are Ordo's files that no pin made, that a pin refuses each of them, one per run, with the message of each folder, and that they are moved out before `utils/pin.sh <tag>`. The refusal message is unchanged.
+   - The run that shows it, on the changed `pin.sh` with a README-style install of `v3`'s files:
+
+```
+== README-style install, pin v3
+pin: $S/my home/.claude/agents/ordo-a.md is not a link; move it away and run again
+exit 1
+-- after moving ordo-a.md
+pin: $S/my home/.claude/agents/ordo-b.md is not a link; move it away and run again
+exit 1
+-- after moving ordo-b.md
+pin: $S/my home/.codex/agents/ordo-a.toml is not a copy Ordo made; move it away and run again
+exit 1
+-- after moving ordo-a.toml
+pin: $S/my home/.codex/agents/ordo-b.toml is not a copy Ordo made; move it away and run again
+exit 1
+-- after moving ordo-b.toml
+pinned: 2 Codex agents copied into: $S/my home/.codex/agents
+exit 0
+```
+
+### Checks after the round, from the worktree root
+
+- `sh utils/pin.test.sh 2>&1 | tail -1` printed `PASS: pin.sh scratch tests`, exit 0 under `set -o pipefail`.
+- The character-set check over `utils/pin.sh`, `utils/pin.test.sh`, `docs/dev/working-on-ordo.md` and `docs/glossary.md` printed nothing and exited 0.
+- `python3 skills/ordo/ordo-init/templates/sync_rules.py . --only glossary` printed `ok: the plan-terms block equals the template` and exited 0.
+- `sh -n utils/pin.sh` exited 0.
+- The `awk` check for two blank lines in a row printed nothing.
+
+### Files after the round
+
+`wc -l` and `git diff --numstat` against eec71ff:
+
+- `utils/pin.sh`: 624 lines (+122, -46)
+- `utils/pin.test.sh`: 819 lines (+194, -34)
+- `docs/dev/working-on-ordo.md`: 26 lines (+9, -5)
+- `docs/glossary.md`: 205 lines (+1, -1)

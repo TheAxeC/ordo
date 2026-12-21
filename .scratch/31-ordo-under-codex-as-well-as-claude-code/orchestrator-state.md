@@ -56,8 +56,8 @@ dispatch:               # or the block /spec writes (a list when plan.yaml's wor
   session_id: aa407896028a5bc82 (claude-opus-5-5)
   launched: 2026-12-21
   report: .scratch/31-ordo-under-codex-as-well-as-claude-code/agents/reviews/2-report.md
-  builder_usage: "222306 tokens, 64 tool uses, 14.4 minutes"
-  reviewer_report: ".scratch/31-ordo-under-codex-as-well-as-claude-code/agents/reviews/2-refuter.md (aedc1edead1bff769, claude-opus-5-5, 162103 tokens, 25 tool uses, 6.2 minutes)"
+  builder_usage: "471512 tokens, 83 tool uses, 17.5 minutes (first run 222306, 64, 14.4 minutes; round 1 249206, 19, 3.1 minutes)"
+  reviewer_report: ".scratch/31-ordo-under-codex-as-well-as-claude-code/agents/reviews/2-refuter.md (aedc1edead1bff769, claude-opus-5-5, 162103 tokens, 25 tool uses, 6.2 minutes); over round 1: a54a7e44155d708f5, claude-sonnet-5-5, stopped by the pause"
   brief_check: ".scratch/31-ordo-under-codex-as-well-as-claude-code/agents/reviews/2-brief-check.md (a0b665a5b6f715e80, claude-opus-5-5, 148127 tokens, 29 tool uses, 4.5 minutes)"
   landing: not-started
   round: 1
@@ -96,7 +96,7 @@ A finding that is neither closed in the repair rounds nor fixed at landing is an
 
 - 2026-12-21. Step 1 landed on main: Ordo installs and runs under Codex and keeps working under Claude Code (the booking under step 1 in `plan.md`, the landing report `agents/reviews/1-landing.md`).
 - Verified: the 17 commands of the verify list pass on main (`checks: 17 commands passed`).
-- Next step: 2, being built. Roadmap entry 31 (Ordo under Codex as well as Claude Code). Plan step 2 of 4: the Codex agents installed as copies. Next: step 3, the gate's checks.
+- Next step: 2, built, repair round 1 done, its review stopped by the pause before it reported. Roadmap entry 31 (Ordo under Codex as well as Claude Code). Plan step 2 of 4: the Codex agents installed as copies. Next: PAUSED, until Axel says otherwise; on resume, /refute 31 2 over repair round 1 again with a fresh reviewer.
 - Step 3 so far (2026-12-21): the release candidate `v11.5.0-rc.1` (1779a57) is tagged and pinned, and `utils/pin.sh` reports 25 skills linked in `~/.claude/skills` and `~/.agents/skills`, 5 agents in `~/.claude/agents` and 5 Codex agents in `~/.codex/agents`. `codex exec -m gpt-6-luna` answers under this login. The scratch repository `/private/tmp/claude-502/s/448790599611/scratchpad/gate31-repo` is set up by `/ordo-init` (Claude Code session a891eed0-cdc6-43f2-912a-e084662d1eb9) with both runner blocks and `AGENTS.md`, and holds roadmap entries 1 (the counting module) and 2 (the command-line entry point, waiting on 1). The release candidate is tagged and pinned again after step 2 lands, since step 2 changes `utils/pin.sh`.
 - Not yet run: the two plan runs. Codex in its `workspace-write` sandbox cannot write `.git`, so its run needs `-s danger-full-access`; a `claude -p` run needs `--permission-mode bypassPermissions`. This session's permission check refused both starts.
 - Open on Axel's side: none.
