@@ -56,9 +56,11 @@ dispatch:               # or the block /spec writes (a list when plan.yaml's wor
   session_id: aa407896028a5bc82 (claude-opus-5-5)
   launched: 2026-12-21
   report: .scratch/31-ordo-under-codex-as-well-as-claude-code/agents/reviews/2-report.md
+  builder_usage: "222306 tokens, 64 tool uses, 14.4 minutes"
+  reviewer_report: ".scratch/31-ordo-under-codex-as-well-as-claude-code/agents/reviews/2-refuter.md (aedc1edead1bff769, claude-opus-5-5, 162103 tokens, 25 tool uses, 6.2 minutes)"
   brief_check: ".scratch/31-ordo-under-codex-as-well-as-claude-code/agents/reviews/2-brief-check.md (a0b665a5b6f715e80, claude-opus-5-5, 148127 tokens, 29 tool uses, 4.5 minutes)"
   landing: not-started
-  round: 0
+  round: 1
 ```
 
 ## Open items (only what the user must rule on: a stop, and a proposal of the recurring-findings pass; repeated verbatim after the position line of the orchestrator's reports and the landing report until ruled or, under `self_rule: on`, until the orchestrator closes it as `plan-orchestration`'s `references/self-rule.md`, "Closing an open item", says)
