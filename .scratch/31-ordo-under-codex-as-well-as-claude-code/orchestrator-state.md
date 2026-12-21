@@ -48,19 +48,6 @@ repair_reviewer: claude:sonnet  # from docs/plan.yaml.
 
 ```yaml
 dispatch:               # or the block /spec writes (a list when plan.yaml's workers_at_once is above 1). /spec writes the entry at the end of its preflight with step and `landing: preparing`, writes `"running: <agent id>"` into brief_check while the brief-check agent runs, base after its preparation commit and worktree before it creates the worktree, and fills the entry at its Steps 9, so that it holds: step, executor, worker, worktree (<worktree_root>/<slug>-<step>), base, launched, report (the builder's report, at the path the brief names), brief_check (the brief check's report path, with the agent's id, its served model, tokens, tool uses and time, or `none, a small text step` for a small text step), landing, round. `landing` is `preparing` while /spec runs, then `not-started`, `cherry-picking` while /land cherry-picks, and `backed-out` after a red line took the step back out of main. The orchestrator adds session_id, the builder's agent id followed by the model the runner served it (<agent id> (<served model>)), as soon as the builder is dispatched and its model read, builders_before (the agent id and served model of each builder it replaced, as <agent id> (<served model>, stopped) or <agent id> (<served model>, dead), one after another), builder_usage (the builder's tokens, tool uses and time from its completion notice) beside report when the builder's report is saved, and reviewer_report (the refuter report's path, with each reviewer's agent id, served model, tokens, tool uses and time, or, for a reviewer stopped for another model, its agent id, served model and stopped) at the review. A value that holds `: ` (brief_check while its agent runs, builder_usage after a repair round, reviewer_report after a run over a round) is written in double quotes, so the block stays valid YAML. A diagnosis agent has no key here: the session that starts it writes its id and role into plan.md's Agents section, as the diagnose skill's Rules say. A step dispatched while another in flight, of this plan or of another open plan, names a file its brief also names carries shared_paths: each shared file, the other step's plan and step, and why the merge at landing is simple, as plan-orchestration's "Two steps in flight" says; with no shared file the key is left out.
-- step: 2
-  base: eec71ff
-  worktree: .agents/worktrees/31-ordo-under-codex-as-well-as-claude-code-2
-  executor: agent
-  worker: claude:opus
-  session_id: aa407896028a5bc82 (claude-opus-5-5)
-  launched: 2026-12-21
-  report: .scratch/31-ordo-under-codex-as-well-as-claude-code/agents/reviews/2-report.md
-  builder_usage: "471512 tokens, 83 tool uses, 17.5 minutes (first run 222306, 64, 14.4 minutes; round 1 249206, 19, 3.1 minutes)"
-  reviewer_report: ".scratch/31-ordo-under-codex-as-well-as-claude-code/agents/reviews/2-refuter.md (aedc1edead1bff769, claude-opus-5-5, 162103 tokens, 25 tool uses, 6.2 minutes); over round 1: a54a7e44155d708f5, claude-sonnet-5-5, stopped by the pause"
-  brief_check: ".scratch/31-ordo-under-codex-as-well-as-claude-code/agents/reviews/2-brief-check.md (a0b665a5b6f715e80, claude-opus-5-5, 148127 tokens, 29 tool uses, 4.5 minutes)"
-  landing: not-started
-  round: 1
 ```
 
 ## Open items (only what the user must rule on: a stop, and a proposal of the recurring-findings pass; repeated verbatim after the position line of the orchestrator's reports and the landing report until ruled or, under `self_rule: on`, until the orchestrator closes it as `plan-orchestration`'s `references/self-rule.md`, "Closing an open item", says)
@@ -94,9 +81,9 @@ A finding that is neither closed in the repair rounds nor fixed at landing is an
 
 ## Current position (rewritten before every step commit of this plan)
 
-- 2026-12-21. Step 1 landed on main: Ordo installs and runs under Codex and keeps working under Claude Code (the booking under step 1 in `plan.md`, the landing report `agents/reviews/1-landing.md`).
+- 2026-12-21. Step 1 landed on main: Ordo installs and runs under Codex and keeps working under Claude Code (the booking under step 1 in `plan.md`, the landing report `agents/reviews/1-landing.md`). Step 2 landed on main: `utils/pin.sh` copies the Codex agents into the Codex agent folder in place of linking them (the booking under step 2 in `plan.md`, the landing report `agents/reviews/2-landing.md`).
 - Verified: the 17 commands of the verify list pass on main (`checks: 17 commands passed`).
-- Next step: 2, built, repair round 1 done, its review stopped by the pause before it reported. Roadmap entry 31 (Ordo under Codex as well as Claude Code). Plan step 2 of 4: the Codex agents installed as copies. Next: PAUSED, until Axel says otherwise; on resume, /refute 31 2 over repair round 1 again with a fresh reviewer.
+- Next step: 3. Roadmap entry 31 (Ordo under Codex as well as Claude Code). Plan step 3 of 4: the gate's checks. Next: step 4, the closing.
 - Step 3 so far (2026-12-21): the release candidate `v11.5.0-rc.1` (1779a57) is tagged and pinned, and `utils/pin.sh` reports 25 skills linked in `~/.claude/skills` and `~/.agents/skills`, 5 agents in `~/.claude/agents` and 5 Codex agents in `~/.codex/agents`. `codex exec -m gpt-6-luna` answers under this login. The scratch repository `/private/tmp/claude-502/s/448790599611/scratchpad/gate31-repo` is set up by `/ordo-init` (Claude Code session a891eed0-cdc6-43f2-912a-e084662d1eb9) with both runner blocks and `AGENTS.md`, and holds roadmap entries 1 (the counting module) and 2 (the command-line entry point, waiting on 1). The release candidate is tagged and pinned again after step 2 lands, since step 2 changes `utils/pin.sh`.
-- Not yet run: the two plan runs. Codex in its `workspace-write` sandbox cannot write `.git`, so its run needs `-s danger-full-access`; a `claude -p` run needs `--permission-mode bypassPermissions`. This session's permission check refused both starts.
+- Not yet run: the checks of step 3 under ruling B, after a new release candidate is tagged on main and pinned, since step 2 changed `utils/pin.sh`: the Codex `/spec` check (an `ordo-medium` agent started on the `codex:` block's model, found in `list_agents` by its task name, resumed with `followup_task`, stopped with `stop_agent`), the cost script and the retro reader on that Codex session, and Axel's reading of the README's Install section.
 - Open on Axel's side: none.

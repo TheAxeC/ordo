@@ -146,3 +146,113 @@ none.
 - Whether any commit after eec71ff touches these files on main: that needs `git log eec71ff..main -- utils/pin.sh utils/pin.test.sh docs/dev/working-on-ordo.md docs/glossary.md`, which is outside the allowed git commands.
 
 Usage: aedc1edead1bff769, claude-opus-5-5, 162103 tokens, 25 tool uses, 6.2 minutes
+
+## Repair round 1, refuted
+
+Commands run from /Users/axelfaes/workspace/ordo/.agents/worktrees/31-ordo-under-codex-as-well-as-claude-code-2.
+
+`sh utils/pin.test.sh 2>&1 | tail -1`
+```
+PASS: pin.sh scratch tests
+```
+`sh utils/pin.test.sh >/dev/null 2>&1; echo exit=$?`
+```
+exit=0
+```
+The brief's character-set command over the four files printed nothing, then `cs=0`.
+`python3 skills/ordo/ordo-init/templates/sync_rules.py . --only glossary`
+```
+ok: the plan-terms block equals the template
+g=0
+```
+`sh -n utils/pin.sh` printed nothing, `n=0`.
+`wc -l` prints 624 (utils/pin.sh), 819 (utils/pin.test.sh), 26 (docs/dev/working-on-ordo.md), 205 (docs/glossary.md). `git diff --numstat eec71ff` prints 122/46, 194/34, 9/5, 1/1. These match the report's "Files after the round".
+
+Reproduction of the round's evidence:
+- Ruling 1: I copied the new `utils/pin.test.sh` beside the round-1 snapshot's `pin.sh` (pre-fix) in a scratch folder under the scratchpad. Its first FAIL line is `FAIL: pinning over a link to the live clone's agents/codex folder failed: pin: replaced .../my home/.codex/agents/ordo-a.toml, which linked into the live clone ...`. It also prints `.../ordo-a.toml links to .../ordo/agents/codex, in the live clone ...` and `pin: the links and the copies do not match the pin after linking and copying`. This matches the report. The same test passes on the fixed `pin.sh`.
+- Ruling 2: I read `git show eec71ff:utils/pin.sh` lines 232-262. Its check-mode loops do `[ -L "$link" ] || continue`, so a regular file is skipped. That supports the report's claim that base check mode does not report a regular file.
+- Ruling 5: I read the report's README-style run against `utils/pin.sh` lines 456 and 458 and the README Install section. The messages and the order (the `.md` files first, then the `.toml` files) match.
+
+### Closures
+
+1. Behaviour 1, link to a folder: closed.
+   - `install_agents` now runs `{ [ ! -L "$entry" ] || rm "$entry"; } && mv -f "$temporary" "$entry"`. The `replaced` line is printed after the chain, so only after the `mv` has succeeded.
+   - The new test (`utils/pin.test.sh`, before the "A file of the user's and a folder" block) asserts exit 0, the `replaced` line, `expect_copy` and no `.pin-tmp` in `$repo/agents/codex`.
+   - It fails on the pre-fix `pin.sh`, which I ran, and passes on the fix.
+   - The head comment and the function comment name the removal.
+   - The fix stays inside its finding. Removing a link before `mv` changes nothing for a link to a file, since `mv -f` replaced that link before too.
+   - A link to a folder of the pinned worktree has no test of its own. The same branch, `[ -L ]` then `rm`, covers it by reading.
+2. Proof 1, check-mode report of a dropped Ordo copy: closed.
+   - The new test sits right after C15's silent assertion. It writes `$c1/ordo-z.toml` as the `ordo-z` marker line plus `name = "ordo-z"`, runs check mode, and asserts exit 1 and the line `pin: $c1/ordo-z.toml is a copy of a Codex agent the pinned tag does not have`. It then removes the file.
+   - I read it and it can fail: dropping the `!` in `pin.sh:299-306` would make check mode exit 0 and print nothing, so `expect_line` would fail.
+   - The unchanged-tree first run is the hand run, as the ruling said, and I confirmed it by reading the base code.
+3. Proof 2, C16's temporary-file assertion: closed.
+   - The assertion is removed, and the head comment and the C16 comment no longer mention it.
+   - It could never fail. In an unwritable folder the redirection `>"$temporary"` creates no file, so `rm -f "$temporary"` was never exercised. This is the same reading as the first report.
+   - Removing it hides nothing a test could show. The `rm -f` guards a temporary file that was created and then not moved, which the test setup cannot reach.
+   - The report says, under ruling 3, that the cleanup is judged by reading `install_agents`. I read it: any failure of `cat` or the link removal or `mv` runs `rm -f "$temporary"` before `continue`. This holds.
+   - The first report's "No test here is an audit" sentence was about this assertion. It is gone with the assertion.
+4. Standards 1, `working-on-ordo.md` line 14: closed.
+   - It now reads "A pin of a tag with no `agents/codex/` does not create that folder, and in an existing folder it still removes the copies."
+   - This agrees with the head comment of `pin.sh` (lines 78-80).
+   - The later sentence lost "a tag with no `agents/codex/` included", so the rule is written once.
+   - The page's "removes the copies" does not mention links into the pinned worktree that the removal also covers. That is covered by the existing sentence on links an earlier pin left. It is not a finding.
+5. Behaviour 2, pinning over the README's `cp` install: closed.
+   - The new paragraph follows the skills-CLI paragraph. It names the README Install section's `ordo-*.md` and `ordo-*.toml` as Ordo's files that no pin made, says a pin refuses each one per run with the message of each folder, and tells the user to move them out before `utils/pin.sh <tag>`.
+   - It matches `pin.sh:456` and `:458` and the README's `cp` commands.
+   - The message is unchanged, as ruled.
+
+### Verdicts
+
+Items 1 to 8 are judged over the whole diff since eec71ff.
+- Item 1, the copy: holds.
+- Item 2, replace, remove, refuse: holds. A link to a folder is now replaced correctly.
+- Item 3, check mode: holds, with a test for the dropped-copy report.
+- Item 4, the summary line: holds.
+- Item 5, the head comment and the two failure messages: holds.
+- Item 6, `utils/pin.test.sh`: holds.
+- Item 7, `working-on-ordo.md`: holds.
+- Item 8, `docs/glossary.md`, the entry **pin**: holds. The glossary check prints ok.
+
+Cases:
+- C1 to C15: met.
+- C16: met. The exit and "is not a copy of" assertions stay. The removed assertion could not fail. The brief wrote the case with it, and the ruling removed it for that reason.
+- C17: met.
+- Nothing is partial, unmet or not verifiable.
+
+### Findings
+
+#### 1. Spec
+none.
+
+#### 2. Proof
+none. Two notes only:
+- C1 and C3 to C7 are proved on the unchanged tree by hand runs, as in the first report. No decision rests on that.
+- Nothing tests the cleanup of the temporary file after a failed `cat` or `mv`. The report says so and judges it by reading, as ruling 3 ordered.
+
+#### 3. Standards
+none. I grepped `docs/`, `skills/`, `agents/`, `utils/` and `README.md` for `pin-tmp` and `links every skill and every agent`. Neither phrase appears outside `utils/pin*`. The only pin sentences naming Codex agents say copied, in `docs/roadmap.md:27`, the glossary and `working-on-ordo.md`. ADR 0063 line 15 says "installed by `utils/pin.sh`", which a copy satisfies.
+
+#### 4. Behaviour
+none.
+
+### Declined to judge
+- The plan's whole verify list. It runs once, at landing on main.
+- Whether Codex starts an agent from a copy with the marker line. Step 3 settles that. I did not rerun probe `probe_m`.
+- A pin over a link to a folder of the pinned worktree, followed by a second pin. Judged by reading only (`rm` of the link, then `mv`), not run.
+- C16 run as root, where `chmod a-w` does not stop writes. Not run.
+- Whether any commit after eec71ff on main touches these four files. That needs `git log`, which is outside the allowed git commands.
+
+Usage: a9a48bcb792306bdc, claude-sonnet-5-5, 89144 tokens, 13 tool uses, 2.9 minutes
+
+
+## Closed
+
+- First run, Spec: none.
+- First run, Proof 1 (no test of the check-mode report of a dropped Ordo copy): closed in repair round 1, ruling 2; the run over the round confirms it.
+- First run, Proof 2 (C16's temporary-file assertion could not fail): closed in repair round 1, ruling 3, the assertion removed and the cleanup judged by reading; the run over the round confirms it.
+- First run, Proof 3 (first runs on the unchanged tree by hand): no change needed, as the round's rulings say; no decision rests on it.
+- First run, Standards 1 (`docs/dev/working-on-ordo.md` line 14): closed in repair round 1, ruling 4.
+- First run, Behaviour 1 (a link to a folder at a Codex agent's entry): closed in repair round 1, ruling 1, with a test that fails on the code before the fix.
+- First run, Behaviour 2 (pinning over the README's `cp` install): closed in repair round 1, ruling 5.
+- Run over repair round 1: no finding. The rounds end here.

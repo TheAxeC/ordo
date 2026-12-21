@@ -1,8 +1,8 @@
 #!/bin/sh
 # Pin the installed Ordo skills and agents to a tag of this repository, or check the pin.
 #
-# Usage: utils/pin.sh <tag>    check the pinned worktree out at <tag> and link every skill and every agent from it
-#        utils/pin.sh          check that every link points into the pinned worktree; change nothing
+# Usage: utils/pin.sh <tag>    check the pinned worktree out at <tag>, link every skill and every Claude Code agent from it and copy every Codex agent from it
+#        utils/pin.sh          check that every link points into the pinned worktree and every Codex agent copy matches it; change nothing
 #
 # The pinned worktree is $ORDO_STABLE (default ~/.local/share/ordo-stable), a detached git
 # worktree of this repository. A pinned worktree deleted by hand is created again with git
@@ -67,15 +67,33 @@
 # removed, and ~/.codex/agents otherwise. A CODEX_HOME that is not an absolute path is refused, in
 # both modes, before anything changes. A Codex agent is a file agents/codex/<name>.toml directly in
 # that folder of the tag, named by its file name without .toml; a file of agents/codex/ is no agent
-# of the Claude Code agent folders, and a tag with no agents/codex/ has no Codex agent. The Codex
-# agent folder is treated as an agent folder, with <name>.toml in place of <name>.md and
-# <pinned worktree>/agents/codex/<name>.toml as the target: pin mode creates it when it is missing
-# and the tag holds agents/codex/, and leaves it as it is, missing or not, for a tag with none;
-# refuses there what it refuses in an agent folder, links each Codex agent of the tag, replaces a
-# link into the live clone and removes a link into the pinned worktree whose Codex agent the tag
-# lacks, and check mode reports there what it reports in an agent folder.
+# of the Claude Code agent folders, and a tag with no agents/codex/ has no Codex agent. The entry of
+# the Codex agent <name> in the Codex agent folder is <name>.toml, a copy and not a link, since
+# Codex does not start an agent from a linked file. The copy is a regular file holding the marker
+# line of <name>, followed by the bytes of <pinned worktree>/agents/codex/<name>.toml unchanged:
+#   # Copied by utils/pin.sh of Ordo from agents/codex/<name>.toml of the pinned worktree; pin.sh rewrites it on every pin.
+# An Ordo copy of <name> is a regular file <name>.toml whose first line is the marker line of
+# <name>; a file whose marker line names another agent, such as a user's agent made from a copy and
+# saved under another name, is a user's file.
+# Pin mode creates the Codex agent folder when it is missing and the tag holds agents/codex/, and
+# leaves it as it is, missing or not, for a tag with none; an existing folder is worked as below
+# for a tag with none too. Pin mode refuses there, before anything changes, what it refuses in an
+# agent folder, except that an entry for a Codex agent of the tag that is neither a link nor an
+# Ordo copy, a user's file or a folder, is refused as not a copy Ordo made. It then writes the copy
+# of each Codex agent of the tag on every pin, into the temporary file .<name>.toml.pin-tmp of the
+# folder, moved over the entry with mv -f after a link at the entry is removed; a failed write
+# removes the temporary file and leaves the entry to the check after the pin. The copy replaces an
+# Ordo copy and a link into the pinned worktree with no line printed, and a link into the live
+# clone with a line printed. Pin mode removes an Ordo copy and a link into the pinned worktree
+# whose Codex agent the tag lacks and prints a line for each. Every other entry of the folder, a
+# user's own file included, is left as it is.
+# Check mode, and the check after the pin, report in the Codex agent folder each Codex agent of
+# the pinned worktree whose entry is missing, is a link, or is a regular file that is not its
+# marker line followed by its file, compared byte for byte with cmp; each Ordo copy and each link
+# into the pinned worktree whose Codex agent the pinned worktree lacks; and every link into the
+# live clone.
 # Each mode prints two summary lines after the skills line: pinned: <m> agents linked in: <agent
-# folders>, the folders joined by ", ", and pinned: <k> Codex agents linked in: <Codex agent
+# folders>, the folders joined by ", ", and pinned: <k> Codex agents copied into: <Codex agent
 # folder>.
 # Every refusal and every failed check prints a line starting "pin: " on stderr and exits 1; a run
 # that pins, or a check that passes, exits 0.
@@ -227,14 +245,39 @@ in_list() {
     return 1
 }
 
+# Prints the marker line of the copy of the file $1, a path from the root of the pinned worktree.
+copy_marker() {
+    printf '# Copied by utils/pin.sh of Ordo from %s of the pinned worktree; pin.sh rewrites it on every pin.\n' "$1"
+}
+
+# Succeeds when $1 is an Ordo copy of the file $2, a path from the root of the pinned worktree: a
+# regular file, not a link, whose first line is the marker line of $2. The marker names the agent,
+# so a user's file made from a copy and saved under another name is no Ordo copy.
+is_copy() {
+    [ -f "$1" ] && [ ! -L "$1" ] || return 1
+    [ "$(sed -n 1p "$1" 2>/dev/null)" = "$(copy_marker "$2")" ]
+}
+
 # Adds to $problems one line per problem of the agent folders $1, one per line, for the agents $2 of
-# the pinned worktree, each a file <name>$3 in its folder $4: an agent not linked from a folder, a
-# link into the live clone, and a link into the pinned worktree whose agent it lacks. The folder
-# loops read the folders on descriptor 3 and the agents on 4.
-check_agent_links() {
+# the pinned worktree, each a file <name>$3 in its folder $4, installed in the form $5: link for the
+# Claude Code agent folders, copy for the Codex agent folder. A link problem is an agent not linked
+# from a folder. A copy problem is an agent whose entry is not a regular file holding its marker
+# line followed by its file, compared byte for byte, and an Ordo copy whose agent it lacks. Both
+# forms report a link into the live clone and a link into the pinned worktree whose agent it lacks.
+# The folder loops read the folders on descriptor 3 and the agents on 4.
+check_agent_entries() {
     while IFS= read -r agent <&4; do
         [ -n "$agent" ] || continue
         while IFS= read -r dir <&3; do
+            if [ "$5" = copy ]; then
+                [ -f "$dir/$agent$3" ] && [ ! -L "$dir/$agent$3" ] &&
+                    copy_marker "$4/$agent$3" | cat - "$stable/$4/$agent$3" | cmp -s - "$dir/$agent$3" &&
+                    continue
+                printf 'pin: %s/%s%s is not a copy of %s/%s/%s%s\n' \
+                    "$dir" "$agent" "$3" "$stable" "$4" "$agent" "$3" >&2
+                problems=$((problems + 1))
+                continue
+            fi
             target=$(readlink "$dir/$agent$3" 2>/dev/null) || target=""
             [ "$target" = "$stable/$4/$agent$3" ] && continue
             # A link into the live clone is reported by the loop below.
@@ -253,7 +296,15 @@ $2
 EOF
     while IFS= read -r dir <&3; do
         for link in "$dir"/*; do
-            [ -L "$link" ] || continue
+            if [ ! -L "$link" ]; then
+                [ "$5" = copy ] || continue
+                agent=$(agent_name "$link" "$3")
+                [ -n "$agent" ] && ! in_list "$2" "$agent" && is_copy "$link" "$4/$agent$3" ||
+                    continue
+                printf 'pin: %s is a copy of a Codex agent the pinned tag does not have\n' "$link" >&2
+                problems=$((problems + 1))
+                continue
+            fi
             target=$(readlink "$link")
             case "$target" in
                 "$stable"/*)
@@ -326,8 +377,8 @@ EOF
     done 3<<EOF
 $skill_dirs
 EOF
-    check_agent_links "$agent_dirs" "$(agents_of "$stable" agents .md)" .md agents
-    check_agent_links "$codex_dir" "$(agents_of "$stable" agents/codex .toml)" .toml agents/codex
+    check_agent_entries "$agent_dirs" "$(agents_of "$stable" agents .md)" .md agents link
+    check_agent_entries "$codex_dir" "$(agents_of "$stable" agents/codex .toml)" .toml agents/codex copy
     [ "$problems" -eq 0 ]
 }
 
@@ -336,7 +387,7 @@ EOF
 print_agents_line() {
     printf 'pinned: %s agents linked in: %s\n' \
         "$(agents_of "$stable" agents .md | wc -l | tr -d ' ')" "$shown_agent_dirs"
-    printf 'pinned: %s Codex agents linked in: %s\n' \
+    printf 'pinned: %s Codex agents copied into: %s\n' \
         "$(agents_of "$stable" agents/codex .toml | wc -l | tr -d ' ')" "$codex_dir"
 }
 
@@ -345,7 +396,7 @@ if [ $# -eq 0 ]; then
     stable=$(CDPATH= cd "$stable" && pwd -P)
     pinned=$(git -C "$stable" describe --tags --exact-match 2>/dev/null) ||
         pinned=$(git -C "$stable" rev-parse --short HEAD)
-    check_links || fail "the links do not match the pin at $pinned"
+    check_links || fail "the links and the copies do not match the pin at $pinned"
     printf 'pinned: %s, %s skills linked in: %s\n' \
         "$pinned" "$(stable_skill_paths | wc -l | tr -d ' ')" "$shown_dirs"
     print_agents_line
@@ -376,10 +427,11 @@ tag_holds() {
 }
 
 # Refuses, for the agent folders $1, one per line, and the agents $2 of the tag, each a file
-# <name>$3: a folder that is also a skill folder of the run, a folder path that exists and is not a
-# folder, an entry for an agent of the tag that is not a link or links outside Ordo, and a link
-# into the live clone for an agent the tag lacks. The loops read the folders on descriptor 3 and
-# the other lists on 4.
+# <name>$3 in its folder $4, installed in the form $5, link or copy: a folder that is also a skill
+# folder of the run, a folder path that exists and is not a folder, an entry for an agent of the
+# tag that links outside Ordo, and a link into the live clone for an agent the tag lacks. An entry
+# for an agent of the tag that is not a link is refused in the link form, and in the copy form
+# unless it is an Ordo copy. The loops read the folders on descriptor 3 and the other lists on 4.
 refuse_agent_entries() {
     while IFS= read -r agent_dir <&3; do
         while IFS= read -r dir <&4; do
@@ -399,6 +451,9 @@ EOF
                     "$stable"/*|"$repo"/*) ;;
                     *) fail "$entry links to $target, outside Ordo; move it away and run again" ;;
                 esac
+            elif [ "$5" = copy ]; then
+                [ -e "$entry" ] && ! is_copy "$entry" "$4/$agent$3" &&
+                    fail "$entry is not a copy Ordo made; move it away and run again"
             elif [ -e "$entry" ]; then
                 fail "$entry is not a link; move it away and run again"
             fi
@@ -429,8 +484,8 @@ if [ -e "$stable" ]; then
         fail "$stable has local changes; the pinned worktree is never edited"
     stable=$(CDPATH= cd "$stable" && pwd -P)
 fi
-refuse_agent_entries "$agent_dirs" "$tag_agents" .md
-refuse_agent_entries "$codex_dir" "$tag_codex_agents" .toml
+refuse_agent_entries "$agent_dirs" "$tag_agents" .md agents link
+refuse_agent_entries "$codex_dir" "$tag_codex_agents" .toml agents/codex copy
 while IFS= read -r dir <&3; do
     for skill in $tag_skills; do
         [ -e "$dir/$skill" ] || [ -L "$dir/$skill" ] || continue
@@ -455,14 +510,19 @@ done 3<<EOF
 $skill_dirs
 EOF
 
-# Links, in each agent folder of $1, one per line, <folder>/<name>$3 to <pinned worktree>/$4/<name>$3
-# for each agent <name> of the list $2, creating the folder unless $5 is "keep", when a missing
-# folder is skipped; replaces a link into the live clone and
-# prints a line for each; removes a link into the pinned worktree whose agent the list lacks and
-# prints a line for each. The loops read the folders on descriptor 3 and the agents on 4.
-link_agents() {
+# Installs, in each agent folder of $1, one per line, the entry <folder>/<name>$3 of each agent
+# <name> of the list $2 from <pinned worktree>/$4/<name>$3, in the form $5: link makes the entry a
+# link to that file; copy writes the marker line and the file's bytes into <folder>/.<name>$3.pin-tmp
+# and moves it over the entry with mv -f, a link at the entry removed first, so no copy is left
+# half written and none lands in a folder a link points at; a failed write removes the temporary
+# file and leaves the entry to the check after the pin. Creates the folder unless $6 is "keep",
+# when a missing folder is skipped. Replaces a link into the live clone and prints a line for each.
+# Removes a link into the pinned worktree whose agent the list lacks, and in the copy form an Ordo
+# copy whose agent the list lacks, and prints a line for each. The loops read the folders on
+# descriptor 3 and the agents on 4.
+install_agents() {
     while IFS= read -r agent_dir <&3; do
-        if [ "${5:-}" = keep ]; then
+        if [ "${6:-}" = keep ]; then
             [ -d "$agent_dir" ] || continue
         else
             mkdir -p "$agent_dir"
@@ -471,7 +531,19 @@ link_agents() {
             [ -n "$agent" ] || continue
             entry=$agent_dir/$agent$3
             old=$(readlink "$entry" 2>/dev/null) || old=""
-            ln -sfn "$stable/$4/$agent$3" "$entry" || continue
+            if [ "$5" = copy ]; then
+                temporary=$agent_dir/.$agent$3.pin-tmp
+                # A link at the entry is removed first: mv -f onto a link to a folder would move
+                # the temporary file into that folder.
+                copy_marker "$4/$agent$3" | cat - "$stable/$4/$agent$3" >"$temporary" &&
+                    { [ ! -L "$entry" ] || rm "$entry"; } &&
+                    mv -f "$temporary" "$entry" || {
+                    rm -f "$temporary"
+                    continue
+                }
+            else
+                ln -sfn "$stable/$4/$agent$3" "$entry" || continue
+            fi
             case "$old" in
                 "$stable"/*) ;;
                 "$repo"/*)
@@ -481,15 +553,19 @@ link_agents() {
         done 4<<EOF
 $2
 EOF
-        for link in "$agent_dir"/*; do
-            [ -L "$link" ] || continue
-            in_list "$2" "$(agent_name "$link" "$3")" && continue
-            case "$(readlink "$link")" in
-                "$stable"/*)
-                    rm "$link" || continue
-                    printf 'pin: removed %s, which the tag %s does not hold\n' "$link" "$tag"
-                    ;;
-            esac
+        for entry in "$agent_dir"/*; do
+            agent=$(agent_name "$entry" "$3")
+            in_list "$2" "$agent" && continue
+            if [ -L "$entry" ]; then
+                case "$(readlink "$entry")" in
+                    "$stable"/*) ;;
+                    *) continue ;;
+                esac
+            else
+                [ "$5" = copy ] && [ -n "$agent" ] && is_copy "$entry" "$4/$agent$3" || continue
+            fi
+            rm "$entry" || continue
+            printf 'pin: removed %s, which the tag %s does not hold\n' "$entry" "$tag"
         done
     done 3<<EOF
 $1
@@ -533,15 +609,15 @@ while IFS= read -r dir <&3; do
 done 3<<EOF
 $skill_dirs
 EOF
-link_agents "$agent_dirs" "$tag_agents" .md agents
+install_agents "$agent_dirs" "$tag_agents" .md agents link
 # The Codex agent folder is created only when the tag holds agents/codex/.
 if printf '%s\n' "$tag_files" | grep -q '^agents/codex/'; then
-    link_agents "$codex_dir" "$tag_codex_agents" .toml agents/codex
+    install_agents "$codex_dir" "$tag_codex_agents" .toml agents/codex copy
 else
-    link_agents "$codex_dir" "$tag_codex_agents" .toml agents/codex keep
+    install_agents "$codex_dir" "$tag_codex_agents" .toml agents/codex copy keep
 fi
 
-check_links || fail "the links do not match the pin after linking"
+check_links || fail "the links and the copies do not match the pin after linking and copying"
 printf 'pinned: %s (%s), %s skills linked in: %s\n' \
     "$tag" "$(git -C "$stable" rev-parse --short HEAD)" \
     "$(stable_skill_paths | wc -l | tr -d ' ')" "$shown_dirs"
