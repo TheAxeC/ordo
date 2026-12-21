@@ -84,5 +84,5 @@ A finding that is neither closed in the repair rounds nor fixed at landing is an
 
 - 2026-12-21. Step 1 landed on main: Ordo installs and runs under Codex and keeps working under Claude Code (the booking under step 1 in `plan.md`, the landing report `agents/reviews/1-landing.md`). Step 2 landed on main: `utils/pin.sh` copies the Codex agents into the Codex agent folder in place of linking them (the booking under step 2 in `plan.md`, the landing report `agents/reviews/2-landing.md`).
 - Verified: the 17 commands of the verify list pass on main (`checks: 17 commands passed`).
-- Next step: 5. Roadmap entry 31 (Ordo under Codex as well as Claude Code). Plan step 5 of 5: the closing. Next: the closing report.
+- Next step: 5. Roadmap entry 31 (Ordo under Codex as well as Claude Code). Plan step 5 of 5: the closing. Next: the roadmap diff of `/roadmap done 31`, for Axel's approval.
 - Open on Axel's side: none.
