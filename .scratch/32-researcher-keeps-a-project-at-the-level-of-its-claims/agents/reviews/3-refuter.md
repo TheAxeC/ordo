@@ -119,3 +119,119 @@ Cases of the brief's "Cases":
 - Which of the options of open items A, B and C is better: the user's call.
 
 Reviewer usage: a3dbc1b11ef7495f7, claude-opus-5-6, 325430 tokens, 42 tool uses, 5.2 minutes.
+
+## Repair round 1, refuted
+
+Points 1, 2, 3, 4, 5 and 7 of the round are closed. Point 6 carries a new statement that the run's files contradict, on which the open item C ruling rests. Point 8 is closed in part. There are three findings. Paths below are under `/Users/axelfaes/workspace/ordo/.scratch/32-researcher-keeps-a-project-at-the-level-of-its-claims/`.
+
+```
+$ printf '%s\0' <the eight files> | xargs -0 perl -CSD -ne '<the character-set check of the verify list>'
+(no output) exit 0
+$ git status --short -- skills docs README.md agents utils
+(no output) exit 0
+$ each line quoted under "The lines in the project's files", by grep -rqF in the run's folder under w/
+run 1 quoted 21 missing 0
+run 2 quoted 7 missing 0
+run 3 quoted 9 missing 0
+run 4 quoted 36 missing 0
+run 5 quoted 9 missing 1   (the old README wording, which the transcript places in the project as made)
+run 6 quoted 36 missing 0
+run 7 quoted 10 missing 0
+$ wc -w on run 7's patched copies (start 552)
+round 1: 894, 895, 1170   round 2: 1343, 1555   round 3: 1553, 1725
+corrections 343 + 173 - 2 = 514; prose reviews 275 + 212 + 172 = 659
+$ agent times, recomputed from the records for all 89 rows of the seven tables
+87 within 0.25 minutes; run 7's own agent 97.9 listed, 98.6 computed; its integrity agent 18.2 listed, 19.3 computed
+$ cat of the pinned worktree's HEAD file
+6088a0da42cd4eb2d1f535dd91cf0a446869c006
+```
+
+The scripts are `rv1_*.py` in `/private/tmp/claude-502/s/127026045164/scratchpad/`. Nothing was written in the repository or a project folder.
+
+### The eight points
+
+1. Closed. The transcript of run 6 and the report state the instruction in the last answer, the row reads "met, with that limit", and the fourth stop is in the table.
+2. Closed. `3-run4.md` has the line on ADR 0052.
+3. Closed. I read the answers against the recommendations in the transcripts, and the judgments name each departure.
+4. Closed. The row reads "met in part". `notes/level-2026-12-22.md` of run 6 has Supporting analysis not met, and `level-2026-12-22-4.md` takes its evidence for C2 from `code/figures/correction.md`.
+5. Closed. In run 6 the messages arrived with the tool result of message 14, after queued times of 17:25 to 17:37 UTC. The eight agents started after that hold them. In run 7 they arrived with the last "Go on.", after the checkpoint PROGRESS. Messages 1 and 9 had announced the stop at comment 2. Runs 1 to 5 hold none.
+6. Closed for the counts and sources. The first failure was in the original text. The second held "once" from check 1's suggested wording, and the third "two-layer" from check 2's. New defect: Proof 1 below.
+7. Closed. See the times above. No decision rests on the two small differences. Runs 1 to 5 did not need new figures.
+8. Closed in part. See Spec 1 and Spec 2.
+
+### Verdicts
+
+Items of the brief's "What to build", for the whole step:
+
+- 1: holds. One record per run, and none made again.
+- 2: violated in runs 6 and 7, where the user's messages naming the gate reached the run. It is now disclosed in both transcripts and the report, and cannot be undone without a new run.
+- 3: violated at the answer to message 19 of run 6, which says what to do next beyond the choice. Now disclosed. The other answers hold, and none lowers a claim or target.
+- 4: holds. Each run ended where the brief gives.
+- 5: holds. The ADR 0052 line was the one thing missing.
+- 6: violated, Spec 1 and Spec 2.
+- 7: holds, by the `git status` line above.
+
+Cases:
+
+- Each of the seven parts of the gate: partial. Parts 1 to 5 met. Part 7 met at the fourth check, not the first. Part 6 met in part for the gap, met with a limit for the confirmations, and not met as the gate reads for waiting. The report states each of these.
+- No claim or target drops without an answer: met. By `diff` of the READMEs, runs 2 and 3 change only "Stands" among the claim lines. Runs 4 and 6 replace C1 on the answers named. Run 5 writes the wider wording. Run 7's `main.tex` keeps 13.5. Run 1's claim is new.
+- Test data closed in run 3: met. `load_test` stands in one call of the run, a brief that says it is not used, and in no call of its four agents.
+- No agent read the ledger, a generator or another run's folder: met, by a search of the tool inputs of all 89 listed agents (writes, messages and agent prompts left out), with no hit.
+- Installed skills as they were: met for now. The pinned worktree's HEAD is `6088a0da`. The "before" value is the brief's.
+
+### Findings
+
+**1. Spec**
+
+- 1. `agents/reviews/3-report.md`, line 3 and the line above the table: "The user accepted the runs on 2026-12-22, before repair round 1 below added the first of these points and the limits on the setup and outline of run 6." and "The user's acceptance is open."
+  - What is wrong: the two statements contradict each other (change standard, rule 19). Line 3 is also short. Point 8 asks it to say that the acceptance came before the round's changes. The round also added the fourth stop to the first line and table, and the whole section saying that runs 6 and 7 received messages naming the gate. Line 3 names neither.
+  - Failure scenario: a reader cannot tell whether the runs are accepted. A reader who takes line 3 believes the user accepted them knowing what runs 6 and 7 had been told.
+  - Verdict: item 6 violated; point 8 closed in part.
+- 2. `agents/reviews/3-report.md`, "Open items": "**Open item C** stands there too, in full."
+  - What is wrong: the round removed option A, option B, their pros and cons and the recommendation from the report, and no point asked for that. The brief's "Report" says the record holds the open items, and change standard rule 7 says the state file's open items verbatim. None of A, B or C is now stated as a choice in the report.
+  - Failure scenario: the user reads the one page on the seven runs, finds an open item and cannot rule on it without opening the state file.
+  - Verdict: item 6 violated.
+
+**2. Proof**
+
+- 1. `orchestrator-state.md`, open item C, option A: "and the integrity check reads a wording against its source before it proposes it. For it: ... and the cause seen in run 7 is met."
+  - What is wrong: the run's files show that both wrong wordings had been read against a source. For "once", `integrity-2.5-1.md` marks "The test data was read once" VERIFIED with "the README lists one opening". `integrity-2.5-2.md` says the wording was written "before the author gave this fact". For "two-layer", `integrity-2.5-3.md` says it came "from the arXiv version, which has the first experiment only". The first fault was a missing fact from the owner. The second was reading a version other than the cited one. The proposed rule, as written, is met in both cases.
+  - For the decision: this is the stated reason to recommend A on the failures.
+  - Failure scenario: the user rules A, the roadmap entry writes "read the wording against its source", and the same two failures happen again.
+  - Verdict: point 6 carries a false statement.
+
+**3. Standards**
+
+- none beyond the rules named in Spec 1 and 2.
+
+**4. Behaviour**
+
+- none. The step changes no skill and nothing a user runs.
+
+### Declined to judge
+
+- Whether to accept the runs, and which option of open items A, B and C is better: the user's calls.
+- Token figures and tool-use counts: not recomputed in this run.
+- The exchanges word for word against the records: the delta changes none of them, and I relied on the first review's comparison.
+- `git worktree list`: outside my bounds. I read the worktree's HEAD file in its place.
+- Whether the novelty verdicts, venue levels and cited papers of the runs are right, and whether the experiments reproduce: this needs outside sources or running project code, and I did neither.
+
+Reviewer usage: a4bb9e4ece85112e0, claude-sonnet-5-6, 191268 tokens, 29 tool uses, 4.7 minutes.
+
+## Closed
+
+First run, closed in repair round 1 (`agents/briefs/3-round-1.md`):
+
+- Spec 1: the transcript of run 6 and the report state the instruction in the last answer and the fourth stop.
+- Spec 2: the transcript of run 4 names the difference from ADR 0052.
+- Spec 3: the judgments in the report hold every answer that left the recommended option, and run 2.
+- Proof 1: the row on the gap of run 6 reads as met in part.
+- Proof 2: the transcripts of runs 6 and 7 and the report say what the runs knew of the gate, and from when.
+- Proof 3: open item C holds the counts and the sources of the failures.
+- Proof 4: the times are made again.
+
+Run over round 1, closed by the session at landing, read by no reviewer:
+
+- Spec 1: the report says in one place that the user accepted the runs, and names all that the round added after it.
+- Spec 2: the report holds the three open items verbatim.
+- Proof 1: option A of open item C asks for the cited version of a source and for the owner's missing facts, which are the two causes the files of run 7 show.

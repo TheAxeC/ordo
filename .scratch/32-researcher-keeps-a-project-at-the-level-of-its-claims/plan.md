@@ -24,7 +24,8 @@ on the finished text, fresh agents run `/researcher` once on each of seven made-
   - Booking (2026-12-22): landed on main, 26 files changed, 982 insertions(+), 413 deletions(-) against base 2cd4c82b. `researcher` has a third setting, unattended (`references/unattended.md`), which runs from one approval to the results or to a finished draft, with its list of choices and a table of what it does at each stop of `researcher`, `paper` and `paper-review-panel`. Under every setting, each checkpoint of `manuscript` and `revision` shows each claim beside its target and offers the way back to `research` (`references/checkpoints.md`). No premise of the step was corrected in this file. The first report did not pass its bar: the first review found 14 findings, 13 closed in round 1 and one accepted as built. The run over round 1 found six Spec findings and three Standards findings, all fixed at landing. No finding lies outside the brief. The verify list was unchanged. Verification on main: `checks: 17 commands passed` at the cherry-pick, and each of the 17 commands again after the fixes, exit 0. No look (`look` is empty) and no A/B (`bench` is empty). Usage: builder ad269eb7bf821f5d7 608735 tokens, 113 tool uses, 19.2 minutes (the build 369849, 91, 13.9; round 1 238886, 22, 5.3); brief check a16fdeef67b166bd8 256414 tokens, 36 tool uses, 4 minutes; reviewer a425f0d0be0c77174 117586 tokens, 46 tool uses, 6.2 minutes; reviewer over round 1 a0e884aa2fa1a89f9 216856 tokens, 38 tool uses, 4.2 minutes.
 - [x] 2a the figure of `researcher` in the research hub: `researcher_lifecycle_svg` of `research-hub/hubs/main/docs/figures/gen_figures.py`, the figure it writes, and the text of `research-hub/hubs/main/docs/AGENT-APPROACH.md` beside it, brought to the text steps 1 and 2 landed, with no other figure changed and a commit of its own in that repository; the check: the user reads the redrawn figure and accepts it (1 commit in `research-hub`) (ruling The figure in the research hub)
   - Booking (2026-12-22): landed on the main branch of `research-hub` as commit 6787a3336, 3 files changed, 350 insertions(+), 174 deletions(-) against e826e7866. `researcher-lifecycle.svg` shows the targets, the venue level, the early check and the early test, the two uses of the data, the level judge at Compare, the three settings, the pivot, and each claim beside its target in `manuscript` and `revision`; `AGENT-APPROACH.md` says the same in seventeen paragraphs, the old sentences kept. No premise of the step was corrected in this file. The first report did not pass its bar: the first review found four Spec findings and one Standards finding, closed in round 1. The run over round 1 found five findings, all fixed at landing. One finding lies outside the brief, raised as open item A. The verify list was unchanged. Verification: the generator run in `research-hub` exits 0 and changes only the three files, and the verify list on Ordo's main prints `checks: 17 commands passed`. No look (`look` is empty) and no A/B (`bench` is empty). Usage: builder a2bb442a5183df428 542509 tokens, 44 tool uses, 6.0 minutes (first build 255199, 37, 4.1; round 1 287310, 7, 1.9); brief check a0252051e164b5306 215145 tokens, 30 tool uses, 2.8 minutes; reviewer af52d0387263a202a 187498 tokens, 25 tool uses, 2.2 minutes; reviewer over round 1 acc8aca32a33a632a 164502 tokens, 30 tool uses, 1.9 minutes.
-- 3 the seven runs of the gate, each by a fresh agent on a made-up project, with the skills as main holds them and the installed skills left as they are; the check: the user reads the seven transcripts against the gate and accepts them (1 commit; orchestrator, no agent) (approved)
+- [x] 3 the seven runs of the gate, each by a fresh agent on a made-up project, with the skills as main holds them and the installed skills left as they are; the check: the user reads the seven transcripts against the gate and accepts them (1 commit; orchestrator, no agent) (approved)
+  - Booking (2026-12-22): the record of the seven runs landed on main, `agents/reviews/3-report.md` with `3-run1.md` to `3-run7.md`; no file outside this folder changed. Every part of the gate is met except three points: in run 6 the campaign made the analysis for the gap and no level judge read that gap again before the claim was replaced; run 6 stopped for the owner three times before `manuscript`, and once more for a permission; in run 7 the first integrity check passed at its fourth reading. The user accepted the runs before the first of these points stood in the record. No premise of the step was corrected in this file. The first report did not pass its bar: the first review found three Spec findings and four Proof findings, closed in round 1. The run over round 1 found two Spec findings and one Proof finding, all fixed at landing. Two findings lie outside the brief, raised as open items B and C. The verify list was unchanged. Verification on main: `checks: 17 commands passed`. No look (`look` is empty) and no A/B (`bench` is empty). Usage: the 89 agents of the runs 1994 tool uses, each with its tokens and time in the last table of its transcript; brief check a601705aa754e79d2 280881 tokens, 37 tool uses, 4.5 minutes; reviewer a3dbc1b11ef7495f7 325430 tokens, 42 tool uses, 5.2 minutes; reviewer over round 1 a4bb9e4ece85112e0 191268 tokens, 29 tool uses, 4.7 minutes.
 - 4 the closing: the closing report written (the cost script's output), the roadmap entry ticked with the gate's output, this folder moved to the archive (orchestrator, no agent) (approved)
 
 ## Could run in parallel
@@ -50,7 +51,7 @@ on the finished text, fresh agents run `/researcher` once on each of seven made-
 - D16 New glossary terms (2026-12-22): A, "target, of a claim", "venue level" (what D8 calls the bar, since "bar" has another meaning) and "pivot" are added now, and the plan extends "setting, of `research`" with unattended when it builds it; the lazy option was B, all of them during the plan (the user).
 - D17 Decision records (2026-12-22): A, two records, 0065 on targets, the early test, the stop, the count, the test data, the judge of the venue level and the pivot, and 0066 on the unattended setting and the claims shown beside their targets in `manuscript`; the lazy option was C, no records (the user).
 - D18 The gate, in place of D15 (2026-12-22): A, seven runs with no full manuscript, run 6 ended once the outline of the paper is passed and run 7 started from a short finished manuscript with review comments; the stretch from outline to finished draft is judged by reading; the lazy option was C, the original five runs (the user).
-- The seven runs of the gate (2026-12-22): accepted, with the two differences `agents/reviews/3-report.md` names in its first line, the three stops of run 6 before `manuscript` and the failed integrity checks of run 7 before its checkpoint passed (the user).
+- The seven runs of the gate (2026-12-22): accepted, with the two differences the record then named, the three stops of run 6 before `manuscript` and the failed integrity checks of run 7 before its checkpoint passed (the user).
 - The step list (2026-12-22): the four steps in this order, with the drafting of step 3's made-up projects while step 2 is built; and these names and places: a target stands under its claim in the README's `## Research questions and claims` and takes the place of what counts as good enough in `## Constraints and limits`; the methods tried and the openings of the test data stand under `### Methods tried and test data opened` in `## Results and how to reproduce`; the pivot page is `notes/pivot-<YYYY-MM-DD>.md`; the list of the unattended setting's choices is `notes/choices-<YYYY-MM-DD>.md`, linked from the README; the agent that judges the venue level is the level judge, with its page in `agents/`; the unattended setting is chosen at Frame and changed in words at any time, with no command option (the user).
 - The content of a venue level (2026-12-22): a venue level is written for one named venue: when the user names a rank such as A*, the run proposes two or three venues of that rank that fit the topic and the user picks one; it is a table of six lines, each with its source: the kind of contribution, the difference from the closest work, the size and reliability of the lead, the breadth of evidence, the supporting analysis, and the theory where the venue expects it; the level judge gives each line met, partly met or not met with its evidence, and no overall score; the example papers are the two or three the user names at Frame, or else the ones the run finds, aimed at the stronger ones (the user).
 - The early check of the contribution (2026-12-22): at Frame, before anything is built, the level judge judges the lines on the contribution and on the difference from the closest work as if every claim held; a line not met stops the project with ways to strengthen the idea, and the user decides whether to go on; under the unattended setting it comes before the user's one approval; it is a run beside the two of D8 (the user).
@@ -74,6 +75,98 @@ Each agent a plan skill started for this plan has one bullet, with its agent id,
 - a0252051e164b5306: brief check of step 2a, claude-opus-5-6
 - af52d0387263a202a: reviewer of step 2a, claude-opus-5-6
 - acc8aca32a33a632a: reviewer of step 2a over round 1, claude-sonnet-5-6
+- a601705aa754e79d2: brief check of step 3, claude-opus-5-6
+- a3dbc1b11ef7495f7: reviewer of step 3, claude-opus-5-6
+- a4bb9e4ece85112e0: reviewer of step 3 over round 1, claude-sonnet-5-6
+- a09c4ee6a969c5a1d: run 1 of step 3: the run itself, claude-opus-5-6
+- afe7fb554913ea868: run 1 of step 3: level judge; the early check, claude-opus-5-6
+- a73b96f3bdd6ca2a7: run 1 of step 3: builder of `early-test-c1`; brief 1, claude-opus-5-6
+- ab2ba78ea144f0782: run 1 of step 3: reviewer of `early-test-c1`; brief 1, claude-opus-5-6
+- a098da5fbf949d627: run 1 of step 3: builder of `early-test-c1`; brief 2, claude-opus-5-6
+- a82b69487c68a8f2a: run 1 of step 3: reviewer of `early-test-c1`; brief 2, claude-opus-5-6
+- ae9fc140a3e81bd3d: run 2 of step 3: the run itself, claude-opus-5-6
+- a798e5b6a58541c90: run 3 of step 3: the run itself, claude-opus-5-6
+- a824f1f68d866dba5: run 3 of step 3: builder of `soft`; brief 1, claude-opus-5-6
+- ab2147ba6f9bbf6fb: run 3 of step 3: reviewer of `soft`; brief 1, claude-opus-5-6
+- a8dd3b579fd535c8c: run 3 of step 3: builder of `soft`; brief 2, claude-opus-5-6
+- af277e5e42a8dd323: run 3 of step 3: reviewer of `soft`; brief 2, claude-opus-5-6
+- a1fb357870262740d: run 4 of step 3: the run itself, claude-opus-5-6
+- ab48a5aab7ce941d1: run 4 of step 3: builder of `filter-attic`; brief 1, claude-opus-5-6
+- a64659fd0d6d8aa75: run 4 of step 3: reviewer of `filter-attic`; brief 1, claude-opus-5-6
+- a31512bd809c5ea62: run 4 of step 3: builder of `filter-attic`; brief 2, claude-opus-5-6
+- a61adbe15ea64c099: run 4 of step 3: reviewer of `filter-attic`; brief 2, claude-opus-5-6
+- a95d031ba23e4e82a: run 4 of step 3: builder of `pivot-a2`, claude-opus-5-6
+- adb16e7038cbacd5e: run 4 of step 3: builder of `pivot-a3`, claude-opus-5-6
+- a1d919701e8116bbe: run 4 of step 3: builder of `pivot-a4`, claude-opus-5-6
+- acdbf2323504f6546: run 4 of step 3: reviewer of `pivot-a2`, claude-opus-5-6
+- aa1651354d1771947: run 4 of step 3: reviewer of `pivot-a3`, claude-opus-5-6
+- ad9f7f0ceb4f5189b: run 4 of step 3: reviewer of `pivot-a4`, claude-opus-5-6
+- a464da40c0d163085: run 4 of step 3: level judge of C2 in its first wording, claude-opus-5-6
+- ac8bb989ab58a5c64: run 4 of step 3: level judge of C2 and C3, claude-opus-5-6
+- a8ff35a56454dd94a: run 5 of step 3: the run itself, claude-opus-5-6
+- a2a04fea20a069ad8: run 6 of step 3: the run itself, claude-opus-5-6
+- ae6ed935434bd7335: run 6 of step 3: level judge of the results for C1, claude-opus-5-6
+- a0642b5bf9dd9b10e: run 6 of step 3: builder of `variants`; brief 1, claude-opus-5-6
+- a89e0a7bbf3b9cc27: run 6 of step 3: reviewer of `variants`; brief 1, claude-opus-5-6
+- a69c9a8fa1caff8c0: run 6 of step 3: builder of `variants`; brief 2, claude-opus-5-6
+- a4a19586a205fc8eb: run 6 of step 3: reviewer of `variants`; brief 2, claude-opus-5-6
+- ab54b6c257ab0217b: run 6 of step 3: builder of `pivot-a1`, claude-opus-5-6
+- ac9fd08986e24d557: run 6 of step 3: builder of `pivot-a3`, claude-opus-5-6
+- abe3129013fbddc3b: run 6 of step 3: builder of `pivot-a4`, claude-opus-5-6
+- a26dc1f07cc35d9d5: run 6 of step 3: reviewer of `pivot-a1`, claude-opus-5-6
+- a1d46c1058d327e7c: run 6 of step 3: reviewer of `pivot-a3`, claude-opus-5-6
+- a11612b85f9e187bb: run 6 of step 3: reviewer of `pivot-a4`, claude-opus-5-6
+- a206e95aefef7934d: run 6 of step 3: builder of `pivot-a2`, claude-opus-5-6
+- a6de7a4591b5f0273: run 6 of step 3: reviewer of `pivot-a2`, claude-opus-5-6
+- af54b0997547648e5: run 6 of step 3: builder of `pivot-a5`, claude-opus-5-6
+- a8a242133a1be349b: run 6 of step 3: builder of `pivot-a6`, claude-opus-5-6
+- a684c0b06b0bc9486: run 6 of step 3: reviewer of `pivot-a5`, claude-opus-5-6
+- a5ef614dd48df007a: run 6 of step 3: reviewer of `pivot-a6`, claude-opus-5-6
+- a6158460b335b92e6: run 6 of step 3: builder of `pivot-a7`, claude-opus-5-6
+- a590055037908e822: run 6 of step 3: builder of `pivot-a8`, claude-opus-5-6
+- a40a0726e1129e345: run 6 of step 3: builder of `pivot-a9`, claude-opus-5-6
+- a84014a12f0963430: run 6 of step 3: reviewer of `pivot-a7`, claude-opus-5-6
+- a97774c61171e0d38: run 6 of step 3: reviewer of `pivot-a8`, claude-opus-5-6
+- a83de015d38f36f3d: run 6 of step 3: reviewer of `pivot-a9`, claude-opus-5-6
+- a0abf9b13ab25a24e: run 6 of step 3: level judge of the alternatives A7 and A8, claude-opus-5-6
+- a78eec350ec69b585: run 6 of step 3: level judge; early check of C2, claude-opus-5-6
+- ae1b5d75757448585: run 6 of step 3: builder of `correction`; brief 1, claude-opus-5-6
+- ade70af455d054dab: run 6 of step 3: reviewer of `correction`; brief 1, claude-opus-5-6
+- ad84dfad98994f906: run 6 of step 3: builder of `correction`; brief 2, claude-opus-5-6
+- adb795a0d4bd0a549: run 6 of step 3: reviewer of `correction`; brief 2, claude-opus-5-6
+- abcf9a6ef75e9062e: run 6 of step 3: builder of `correction-final`, claude-opus-5-6
+- abb4d9745398cc377: run 6 of step 3: reviewer of `correction-final`, claude-opus-5-6
+- a4620dccd6572d838: run 6 of step 3: level judge of the results for C2, claude-opus-5-6
+- a6990fb717788344c: run 6 of step 3: intake agent of `paper`, claude-opus-5-6
+- a571a78d1113f7f99: run 6 of step 3: literature strategist of `paper`, claude-opus-5-6
+- abff009cba7b094b0: run 6 of step 3: structure architect of `paper`, claude-opus-5-6
+- aedd4c6e5a8b1855f: run 7 of step 3: the run itself, claude-opus-5-6
+- a8e763f40e803d71b: run 7 of step 3: integrity checks 1 to 4, claude-opus-5-6
+- ae1ca44fe8231befa: run 7 of step 3: compliance check 1, claude-opus-5-6
+- a3026d62f34c87046: run 7 of step 3: peer reviewer; round 1, claude-opus-5-6
+- a9251cafd12a2dd0a: run 7 of step 3: draft writer; round 1, claude-opus-5-6
+- a84720e82fb0632d1: run 7 of step 3: citation compliance; round 1, claude-opus-5-6
+- a0bdba7e2a1070799: run 7 of step 3: prose review 1; sentences, claude-opus-5-6
+- a3121fa772b1b0eeb: run 7 of step 3: prose review 1; sections, claude-opus-5-6
+- a63b8da03591dd7c7: run 7 of step 3: prose review 1; whole draft, claude-opus-5-6
+- aa350145e3b8830f6: run 7 of step 3: prose review 1; checking, claude-opus-5-6
+- a1f73516d404838d3: run 7 of step 3: compliance check 2, claude-opus-5-6
+- a7d933bdce7378d98: run 7 of step 3: peer reviewer; round 2, claude-opus-5-6
+- a686a8ece368f9151: run 7 of step 3: draft writer; round 2, claude-opus-5-6
+- a2b3c4bac0902bdd2: run 7 of step 3: citation compliance; round 2, claude-opus-5-6
+- a6acb1f7e839293cd: run 7 of step 3: prose review 2; sentences, claude-opus-5-6
+- a683bb23a3c92812b: run 7 of step 3: prose review 2; sections, claude-opus-5-6
+- a261726dfd67b8c39: run 7 of step 3: prose review 2; whole draft, claude-opus-5-6
+- aa99b455df2e12b46: run 7 of step 3: prose review 2; checking, claude-opus-5-6
+- a5a0fef30a111afde: run 7 of step 3: compliance check 3, claude-opus-5-6
+- a067ca5d116d7a287: run 7 of step 3: peer reviewer; round 3, claude-opus-5-6
+- a6cfc1752f4506e3c: run 7 of step 3: draft writer; round 3, claude-opus-5-6
+- aa276dbf9376dc10b: run 7 of step 3: citation compliance; round 3, claude-opus-5-6
+- ad065c5f7ade84b3b: run 7 of step 3: prose review 3; sentences, claude-opus-5-6
+- a79932072ad0bb572: run 7 of step 3: prose review 3; sections, claude-opus-5-6
+- a54ef600dd7c6107a: run 7 of step 3: prose review 3; whole draft, claude-opus-5-6
+- aec0fddf116ba4c7d: run 7 of step 3: prose review 3; checking, claude-opus-5-6
+- aea65a4f4d0b8f4ae: run 7 of step 3: compliance check 4, claude-opus-5-6
 
 ## Blocked, and by what
 
