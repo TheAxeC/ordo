@@ -4,18 +4,19 @@ Prices in US dollars per million tokens, copied by hand from https://platform.cl
 Response bodies: none, so every cost is a lower bound.
 
 Role                   Agents  No body  Input  Cache write 5m  Cache write 1h  Cache read   Output  Cost (USD)
-builder                     3      108    244         2059262               0    22334037   315673     >=21.08
+builder                     4      116    260         2221846               0    23176016   333502     >=22.42
 brief check                 4       34     74          895471               0     4268243   101315      >=7.36
-reviewer                    4       46     96         1182802               0     6958971   116936      >=9.64
+reviewer                    5       52    108         1367191               0     7502259   134901     >=11.03
 reviewer over a round       4       60    124          797247               0     7614460   121130      >=3.97
 grill lookup                1       10     22          150605               0      862847    19502      >=1.32
 other                      89     1044   2436        13503336               0   145034304  1551167    >=127.56
-Total                     105     1302   2996        18588723               0   187072862  2225723    >=170.92
+Total                     107     1316   3024        18935696               0   188458129  2261517    >=173.65
 
 Agent              Role                                                        Model              No body  Input  Cache write 5m  Cache write 1h  Cache read  Output  Cost (USD)
 a1c5b8bf410cd40c2  builder of step 1                                           claude-opus-5-6         52    110          854950               0    11914850  148460      >=9.63
 ad269eb7bf821f5d7  builder of step 2                                           claude-opus-5-6         41     88          930688               0     7800559  127583      >=8.77
 a2bb442a5183df428  builder of step 2a                                          claude-opus-5-6         15     46          273624               0     2618628   39630      >=2.68
+a17093136b4a88630  builder of step 3a                                          claude-opus-5-6          8     16          162584               0      841979   17829      >=1.34
 a373608c441f4b2d6  brief check of step 1                                       claude-opus-5-6          7     16          201997               0      809036   29876      >=1.77
 a16fdeef67b166bd8  brief check of step 2                                       claude-opus-5-6         10     22          237005               0     1313480   25757      >=1.96
 a0252051e164b5306  brief check of step 2a                                      claude-opus-5-6          8     18          196519               0      894676   17553      >=1.51
@@ -24,6 +25,7 @@ a5daaeae89be8a6a8  reviewer of step 1                                          c
 a425f0d0be0c77174  reviewer of step 2                                          claude-opus-5-6         13     26          451503               0     1777667   38129      >=3.38
 af52d0387263a202a  reviewer of step 2a                                         claude-opus-5-6          7     14          171150               0      688214   13517      >=1.26
 a3dbc1b11ef7495f7  reviewer of step 3                                          claude-opus-5-6         16     32          307990               0     3100763   32515      >=2.81
+a886f3cab3021bb44  reviewer of step 3a                                         claude-opus-5-6          6     12          184389               0      543288   17965      >=1.39
 a17c41cdb07dc63ae  reviewer of step 1 over round 1                             claude-sonnet-5-6       15     32          241341               0     2310726   39159      >=1.23
 a0e884aa2fa1a89f9  reviewer of step 2 over round 1                             claude-sonnet-5-6       15     30          210442               0     1924576   37204      >=1.09
 acc8aca32a33a632a  reviewer of step 2a over round 1                            claude-sonnet-5-6        9     20          158348               0      814918   16985      >=0.65
