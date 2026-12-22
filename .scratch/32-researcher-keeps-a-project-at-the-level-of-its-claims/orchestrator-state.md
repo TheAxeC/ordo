@@ -58,12 +58,13 @@ dispatch:                    # or the block /spec writes (a list when plan.yaml'
   brief_check: ".scratch/32-researcher-keeps-a-project-at-the-level-of-its-claims/agents/reviews/2a-brief-check.md (a0252051e164b5306, claude-opus-5-6, 215145 tokens, 30 tool uses, 2.8 minutes)"
   session_id: a2bb442a5183df428 (claude-opus-5-6)
   builder_usage: 255199 tokens, 37 tool uses, 4.1 minutes
+  reviewer_report: ".scratch/32-researcher-keeps-a-project-at-the-level-of-its-claims/agents/reviews/2a-refuter.md (af52d0387263a202a, claude-opus-5-6, 187498 tokens, 25 tool uses, 2.2 minutes)"
   landing: not-started
-  round: 0
+  round: 1
 - step: 3
   executor: inline
   worker: claude:opus
-  session_id: inline   # the orchestrating session; each run's agent stands in its transcript
+  session_id: inline   # the orchestrating session; run agents: 1 a09c4ee6a969c5a1d, 2 ae9fc140a3e81bd3d, 3 a798e5b6a58541c90, 4 a1fb357870262740d, 5 a8ff35a56454dd94a, 6 a2a04fea20a069ad8, 7 aedd4c6e5a8b1855f
   worktree: .agents/worktrees/32-researcher-keeps-a-project-at-the-level-of-its-claims-3   # holds nothing of the step, whose files are ledger files
   base: faf31112c367d1cfaaa0b5e71dcbd24be97ae859
   launched: 2026-12-22
