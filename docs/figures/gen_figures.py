@@ -1034,17 +1034,28 @@ def _integrity_check(
         Node(f"F{k}", "A FAIL: the correction list to confirm", "stop"),
         Node(f"V{k}", "/paper revision: the correction round", "paper"),
         Node(f"T{k}", "The third correction round failed: you decide", "stop"),
+        Node(f"W{k}", "/writing: the prose review, once, after the correction rounds", "paper"),
+        Node(f"J{k}", "The pick of the prose findings", "stop"),
+        Node(f"U{k}", "/paper revision: the findings you pick", "paper"),
+        Node(f"Z{k}", "The integrity agent again: each passage the prose review changed"),
         Node(f"K{k}", f"The checkpoint after Stage {stage}", "stop"),
     )
     edges = (
         Edge(f"I{k}", f"C{k}"),
         Edge(f"C{k}", f"B{k}", "a stop of the check"),
         Edge(f"C{k}", f"F{k}", fail),
-        Edge(f"C{k}", f"K{k}", done),
+        Edge(f"C{k}", f"K{k}", f"{done}, with no correction round"),
+        Edge(f"C{k}", f"W{k}", f"{done}, after a correction round"),
         Edge(f"B{k}", f"V{k}", "a fix, a backfill or an addendum"),
         Edge(f"F{k}", f"V{k}"),
         Edge(f"V{k}", f"I{k}", "the check again, at most 3 rounds", "back"),
         Edge(f"V{k}", f"T{k}", "not passed after 3 rounds"),
+        Edge(f"T{k}", f"W{k}", "you go on"),
+        Edge(f"W{k}", f"J{k}"),
+        Edge(f"J{k}", f"U{k}"),
+        Edge(f"J{k}", f"K{k}", "none picked"),
+        Edge(f"U{k}", f"Z{k}"),
+        Edge(f"Z{k}", f"K{k}"),
     )
     return nodes, edges
 
@@ -1107,10 +1118,12 @@ def researcher() -> str:
     note = (
         "integrity runs one check alone: the integrity agent at the full depth, or with "
         "pre-review at the sampled depth, then the compliance agent, the same blocks and at "
-        "most 3 correction rounds through /paper revision, and the run ends. A draft given "
+        "most 3 correction rounds through /paper revision with the prose review after them, and "
+        "the run ends. A passage of the prose review that fails its check goes back to its checked "
+        "wording through /paper revision. A draft given "
         "to manuscript enters at Stage 2.5. With a comments file it goes from Stage 2.5 to "
         "Stage 4 with the comments, then to the session's completeness check in place of the "
-        "re-review, a stop, and to Stage 4.5. Each run of paper and paper-review-panel is invoked "
+        "re-review, a stop, and to Stage 4.5. Each run of paper, paper-review-panel and writing is invoked "
         "through the Skill tool with its own stops, which are not drawn. The session holds "
         "every checkpoint and writes the run's state and the Material Passport. Each "
         "integrity record and each compliance report is a file of the run folder. "
@@ -1145,7 +1158,7 @@ def researcher() -> str:
         note,
         (
             *SIMPLE_LEGEND,
-            Legend("paper", "Teal box: a run of the paper or paper-review-panel skill"),
+            Legend("paper", "Teal box: a run of the paper, paper-review-panel or writing skill"),
         ),
     )
 
@@ -1385,11 +1398,13 @@ def researcher_revision() -> str:
         "runs. A claim or a target that you change at the stop A claim below its target is read "
         "in Compare again. The arrow not answered is a dataset or a question cause, the methods "
         "of the automatic or the unattended setting run out with no result that beats the baseline, or under the "
-        "manual setting such a result that weakens no claim. The arrow text alone is a comment "
+        "manual setting such a result that weakens no claim. A passage of the prose review that "
+        "fails its check goes back to its checked wording through /paper revision. The arrow text "
+        "alone is a comment "
         "answered in text, with no result named. Only a result that beats the baseline reaches "
         "revision-comments.md and /paper revision; a result that does not is a dead end, named in "
         "no response and no manuscript text. The README names each campaign with the comment it "
-        "answers, so that a new session resumes the revision from it. Each run of paper is "
+        "answers, so that a new session resumes the revision from it. Each run of paper and writing is "
         "invoked through the Skill tool with its own stops, which are not drawn. The split, each "
         "campaign and each checkpoint show each claim beside its target. Under the unattended "
         "setting the run goes on by itself, and waits at a comment that asks for less than a "
@@ -1408,7 +1423,7 @@ def researcher_revision() -> str:
             Legend("loop", "Dotted loop on one box: a campaign again from its start, or a builder's report sent back, with its cap"),
             Legend("script", "Grey box: jobs the session submits through the scheduler"),
             Legend("judge", "Rounded box: the session reads and judges"),
-            Legend("paper", "Teal box: a run of the paper skill"),
+            Legend("paper", "Teal box: a run of the paper or writing skill"),
         ),
     )
 
