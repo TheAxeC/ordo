@@ -88,4 +88,4 @@ None.
 - Step 4, the closing, is under way: the closing report `agents/reviews/closing.md` is written.
 - The user has accepted the runs, the changes of steps 1 and 2, and the figure.
 - Step 3a, the two small fixes of `researcher`, has landed.
-- Next: the user's approval of the roadmap line that marks entry 32 done, then the move of this folder to the archive.
+- The user has approved the roadmap line, entry 32 is marked done, and this folder is in the archive. The plan is closed.
