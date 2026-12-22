@@ -56,7 +56,9 @@ dispatch:                    # or the block /spec writes (a list when plan.yaml'
   session_id: ad269eb7bf821f5d7 (claude-opus-5-6)
   launched: 2026-12-22
   report: .scratch/32-researcher-keeps-a-project-at-the-level-of-its-claims/agents/reviews/2-report.md
-  round: 0
+  builder_usage: 369849 tokens, 91 tool uses, 13.9 minutes
+  reviewer_report: .scratch/32-researcher-keeps-a-project-at-the-level-of-its-claims/agents/reviews/2-refuter.md (a425f0d0be0c77174, claude-opus-5-6, 117586 tokens, 46 tool uses, 6.2 minutes)
+  round: 1
   landing: not-started
   brief_check: .scratch/32-researcher-keeps-a-project-at-the-level-of-its-claims/agents/reviews/2-brief-check.md (a16fdeef67b166bd8, claude-opus-5-6, 256414 tokens, 36 tool uses, 4 minutes)
 ```
