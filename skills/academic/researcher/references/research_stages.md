@@ -13,14 +13,14 @@ The `research` mode of `researcher` goes through six stages in this order: Frame
 
 ## Frame
 
-- **What it does.** It sets the research questions and claims, the baseline, the metric, the target of each claim, the venue and the venue level of each paper, the limits on storage, compute, time and access, the cluster's facts, the setting with its two counts of methods, and the dataset with its training, validation and test data. It writes what the project is and why it matters (items 4 and 5, "targets" items 1 to 3 of `SKILL.md`). Before the dataset is chosen, the level judge makes the early check of each paper.
+- **What it does.** It sets the research questions and claims, the baseline, the metric, the target of each claim, the venue and the venue level of each paper, the limits on storage, compute, time and access, the cluster's facts, the setting with its two counts of methods, and the dataset with its training, validation and test data. It writes what the project is and why it matters (items 4 and 5, "targets" items 1 to 3 of `SKILL.md`). Before the dataset is chosen, the level judge makes the early check of each paper, and under the unattended setting the user then gives the one approval.
 - **What it leaves.** In the README, the line under the title, `## In short`, `## What it is and why`, `## Research questions and claims` with each claim's baseline, metric and target, `## Papers` with each paper's venue, claims and venue level, `## Data` with the dataset, `## Constraints and limits`, `### The closest prior work` when the project has novelty pages, and `### Cluster facts` (items 4 and 5). In `notes/`, the level judge's report of each early check.
 - **Its completion criterion.** All of these hold:
   - The README holds at least one research question and one claim, each claim with its baseline and its metric.
-  - Each claim has a target that the user approved, with every line of the form of `references/targets.md`, "The target of a claim", filled.
+  - Each claim has a target that the user approved, or that the permission to pivot covers, with every line of the form of `references/targets.md`, "The target of a claim", filled.
   - Each paper has its venue, the claims it reports and its venue level in `## Papers`.
   - The early check of each paper is done for its set of claims and venue, and each line it found not met has the user's answer.
-  - `## Constraints and limits` holds a value or `none` for each of the four limits, the setting and, for the automatic setting, its two counts.
+  - `## Constraints and limits` holds a value or `none` for each of the four limits, the setting and, for the automatic and the unattended setting, its two counts. For the unattended setting it also holds the approval in `### The unattended run`.
   - `## Data` holds the dataset with its training, validation and test data and the reason it was chosen.
   - `### Cluster facts` holds the cluster's facts or the line for no cluster.
 - **Where it sends the work.** To itself, when the user changes a limit or the dataset. To `idea`, when the user strengthens the idea after an early check. To Build otherwise.
@@ -45,14 +45,14 @@ The `research` mode of `researcher` goes through six stages in this order: Frame
 - **What it does.** It runs the baseline on the validation data under the conditions of Frame: the dataset, its split, the metric and the seeds the briefs name (item 11).
 - **What it leaves.** The baseline's validation result under `code/results/`, its job scripts under `code/hpc/`, their logs under `logs/`, and its entry in the README's `## Results and how to reproduce` with its file and its command.
 - **Its completion criterion.** Each run of the baseline that its brief plans has ended, its log shows no error, and its result file under `code/results/` holds every value the metric asks for on the validation data. When no claim has a baseline, the README says so with the reason.
-- **Where it sends the work.** To Build or to Frame, on the user's word at the stop "A job that fails", when a log or a result shows a fault. To Frame, when the baseline cannot run inside the limits. To Experiments otherwise.
+- **Where it sends the work.** To Build or to Frame, by the answer at the stop "A job that fails", when a log or a result shows a fault. To Frame, when the baseline cannot run inside the limits. To Experiments otherwise.
 
 ## Experiments
 
 - **What it does.** It runs one campaign or several, each with its own method and its own section in `### The stage and campaign that stand`. The methods are compared on the validation data (`references/targets.md`, "Validation data and the final comparison"). The code of each campaign is built and read as in Build, and each campaign's jobs run as in Baseline (item 12). Campaigns can try very different things. A made-up example: one method trained on a central copy of the data, and then the same task trained by federated learning. A campaign starts from a claim of `## Research questions and claims`, from a method cause of Compare, from a gap of the venue level, which it answers with no method of its own (item 15), or, in the `revision` mode of `SKILL.md`, from a referee comment that needs results work, which the campaign answers ("revision" item 3 of `SKILL.md`).
 - **What it leaves.** For each campaign, its code under `code/experiments/<campaign>/`, its job scripts, logs and result files, its method in `### The approach` of `## Method`, and the entries of its results in `## Results and how to reproduce`.
 - **Its completion criterion.** Each campaign that stands has its code passed by its reviewer, each of its planned runs has ended with a log that shows no error, and each of its results stands under `code/results/` with its command and its entry in `## Results and how to reproduce`. A campaign whose piece is a proof has its proof in `notes/` passed by its reviewer, and no run.
-- **Where it sends the work.** To itself, when a campaign sends the work back to its own start, at most 3 times for one campaign, or a new campaign is added. To Build, for code that every campaign shares. To Build or to Frame, on the user's word at the stop "A job that fails". To Compare otherwise.
+- **Where it sends the work.** To itself, when a campaign sends the work back to its own start, at most 3 times for one campaign, or a new campaign is added. To Build, for code that every campaign shares. To Build or to Frame, by the answer at the stop "A job that fails". To Compare otherwise.
 
 ## Compare
 
@@ -71,4 +71,4 @@ The `research` mode of `researcher` goes through six stages in this order: Frame
 - **What it does.** It runs `code/run_all.sh` once from the raw inputs in a clean copy of `code/`, through the scheduler on a cluster, compares each number, table and figure the run yields with the reported one, brings `code/README.md` to its layout, and writes the record of the experiments (items 16 and 17). Each proof is read whole once more by a fresh reviewer in place of a rerun.
 - **What it leaves.** The reproduction run's log under `logs/`, the comparison in a file `notes/reproduction-<YYYY-MM-DD>.md` that the README links, `code/README.md` in the layout of `references/project_layout.md`, "The code README", and `experiment-record.yaml` in the project folder.
 - **Its completion criterion.** The comparison of the reproduction run shows no difference beyond its tolerance (exact for a deterministic step, the reported interval for a nondeterministic one) for any number, table or figure of a project that computes something. The newest reading of each proof holds no finding. `experiment-record.yaml` stands, read back as YAML, in the form of Schema 9 of `references/handoff_schemas.md`.
-- **Where it sends the work.** To Baseline or to Experiments, the stage that made a number, table or figure that differs or a proof with a finding. To the end of the run otherwise.
+- **Where it sends the work.** To Baseline or to Experiments, the stage that made a number, table or figure that differs or a proof with a finding. To the end of the run otherwise, or in an unattended run that ends at a draft to `manuscript` (item 18).

@@ -21,7 +21,7 @@ The `research` mode of `researcher` makes this layout in a new project at "resea
     .depositignore     what stays out of a public deposit of code/ (section "The deposit")
   manuscript/          the first paper
   admin/               material of the project that is no research: forms, budgets, agreements
-  notes/               other material: proofs, novelty pages, pivot pages, the level judge's reports, the briefs and reports of each piece, sections moved out of the README
+  notes/               other material: proofs, novelty pages, pivot pages, the level judge's reports, the list of choices of each unattended run, the briefs and reports of each piece, sections moved out of the README
   reviews/             real reviews of the project's papers only; no skill writes here
   logs/                the output and error file of each job, named by the job
 ```
@@ -41,12 +41,12 @@ The `research` mode of `researcher` makes this layout in a new project at "resea
 3. `## Research questions and claims`: the section `idea` writes ("idea" item 11): each research question, then each claim with its baseline, its metric and its target in the form of `references/targets.md`, "The target of a claim". A claim that has no target yet stands with the result that would show it.
 4. `## Data`: one `### <dataset>` per dataset, with its source, its version, its access, its training, validation and test data, its local path and its cluster path, and the reason it was chosen.
 5. `## Method`, with `### The approach`, each campaign's method, and `### What is not claimed`.
-6. `## Constraints and limits`: the limits on storage, compute, time and access, and the setting (manual or automatic) with its two counts of methods.
+6. `## Constraints and limits`: the limits on storage, compute, time and access, and the setting (manual, automatic or unattended) with its two counts of methods. For a project with an approval of an unattended run it also holds `### The unattended run`, in the form of `references/unattended.md`, "The record of the approval".
 7. `## Related work`, with `### The closest prior work`, which links the project's novelty pages, and `### What this project adds`.
 8. `## Results and how to reproduce`: one `### <result>` per result, with its number, its file under `code/results/`, the command that made it, the data it was read on, whether it beats the baseline and whether its claim reaches its target. The section also holds `### Methods tried and test data opened`, in the form `references/targets.md` gives.
 9. `## Papers`: one `### <paper>` per paper, written before the paper is, with its venue, the claims it reports, its venue level and the link to each report of the level judge, in the form of `references/targets.md`, "The venue level of a paper", then the paper's folder with the results it reports, and the results a run of `revision` added to it ("revision" item 10 of `SKILL.md`).
 10. `## Dead ends (do not retry)`: one `### <method>` per method that did not beat the baseline, with its folder in `code/attic/`, its diagnosis and why it failed.
-11. `## Next`: a short numbered list of the next actions, from which a finished item moves to `## Results and how to reproduce` or to `## Dead ends (do not retry)`, and for `full` the modes it runs, in order, with the mode that stands.
+11. `## Next`: a short numbered list of the next actions, from which a finished item moves to `## Results and how to reproduce` or to `## Dead ends (do not retry)`, and for `full`, and for an unattended run that ends at a draft, the modes it runs, in order, with the mode that stands and, for more than one paper, the paper that stands.
 12. `## Working state`, with these three `###` headings:
     - `### The stage and campaign that stand`: the stage that stands, the campaign that stands within Experiments, each job id submitted and not yet read, which of the targets, the venue, the venue level and the early check stand, a final comparison under way, a claim added after Frame with its step, each `To do:` line (`references/targets.md`, "Work to do on a finished project"), the number of comparisons with the venue level and each gap with its state, each stop that waits for the user, each proposal for a stronger claim no stop has shown, a pivot that stands with its page and the item reached, a link to the brief and the two reports of each piece in `notes/`, for a campaign of the `revision` mode the referee comment it answers, by its id and as quoted lines, with the run folder of the revision, and beside the end of `research`, which stays the stage that stands, the end of each revision with its run folder and its comments file ("revision" items 2, 3 and 10 of `SKILL.md`).
     - `### Where things live`: each folder of the tree above, or the project's own name for it in a project underway.
@@ -56,10 +56,11 @@ The `research` mode of `researcher` makes this layout in a new project at "resea
 - A section that grows past 200 lines moves to the file `notes/<slug>.md`, and the README keeps the heading with a link to the file.
 - `<slug>` is the section's heading in lower case, with each run of characters other than letters and digits written as one `-` and no `-` at either end: `## Dead ends (do not retry)` gives `dead-ends-do-not-retry`.
 - A `notes/<slug>.md` that exists is never overwritten: the file takes the next free name, `notes/<slug>-2.md`, then `-3`, and so on, as `idea` names its progress files.
-- The `readme` mode moves a target, a venue level and the tables of `### Methods tried and test data opened` word for word.
+- The `readme` mode moves a target, a venue level, the tables of `### Methods tried and test data opened` and `### The unattended run` word for word.
 - The `readme` mode asks no target: a project whose claims have none gets them by "targets" item 4 of `SKILL.md`.
 - The `readme` mode keeps in `## Constraints and limits` the value of what counts as good enough that an older README holds, until that item has asked the targets.
 - A section with nothing to hold yet keeps its heading and the line `None yet.`
+- `### The unattended run` is left out of a README until an approval exists.
 - The user's words reach the README as text, as the Rules bullet on the user's words says.
 
 ## The code README

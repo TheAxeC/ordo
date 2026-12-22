@@ -22,8 +22,8 @@ This document defines all legal states, transition conditions, transition action
 |-------|------------|
 | `initializing` | Detecting entry point and materials |
 | `running` | Pipeline executing (at least one stage is in_progress) |
-| `awaiting_confirmation` | Stage complete, waiting for user to confirm checkpoint |
-| `paused` | User paused, can resume at any time |
+| `awaiting_confirmation` | Stage complete, waiting for user to confirm checkpoint; under the unattended setting, only at a checkpoint that waits |
+| `paused` | User paused, or the run waits for work in `research`; can resume at any time |
 | `completed` | All required stages complete, final paper produced |
 | `aborted` | User abandoned (e.g., chose to abandon after Reject) |
 
@@ -135,7 +135,7 @@ The session writes these states, and every transition below, to the run's state 
 
 ### Normal Flow Transitions
 
-The writing, the review, the revision and the re-review are runs of other skills, each invoked through the Skill tool with its own stops: Stage 2 is `/paper full`, Stage 3 is `/paper-review-panel full`, Stage 4 and Stage 4' are `/paper revision`, and Stage 3' is `/paper-review-panel re-review`. The corrections an integrity check asks for go to `/paper revision` with the issue list as its comments.
+The writing, the review, the revision and the re-review are runs of other skills, each invoked through the Skill tool with its own stops: Stage 2 is `/paper full`, Stage 3 is `/paper-review-panel full`, Stage 4 and Stage 4' are `/paper revision`, and Stage 3' is `/paper-review-panel re-review`. The corrections an integrity check asks for go to `/paper revision` with the issue list as its comments. Under the unattended setting, a row's "User confirms" or "Wait for user confirmation" is met by the run itself at each checkpoint that `references/unattended.md`, "The checkpoints", lets pass.
 
 | From | To | Precondition | Action |
 |------|----|-------------|--------|
@@ -173,7 +173,7 @@ The writing, the review, the revision and the re-review are runs of other skills
 | Stage 3 (Reject) | ABORT | User chooses to abandon | Save all produced materials, mark pipeline aborted |
 | Stage 3' (Major) | Stage 4' | User confirms | Last revision opportunity |
 | Stage 4' | Stage 4.5 | Revision complete | Go directly to final verification (no return to review) |
-| Any stage | PAUSED | User says "pause" or "stop here" | Save pipeline state |
+| Any stage | PAUSED | User says "pause" or "stop here", or takes the way back to `research` (`references/checkpoints.md`, "The way back to `research`") | Save pipeline state |
 | PAUSED | Previous stage | User returns to continue | Restore pipeline state, display Dashboard |
 
 ### Prohibited Transitions (Illegal)
@@ -235,11 +235,13 @@ If Stage 2.5 or 4.5 corrections exceed 3 rounds without passing:
    - Remove unverifiable citations
    - Continue to next stage (with "partially unverified" warning)
 
+This stop waits for the user under every setting.
+
 ### Session Interruption
 
 If the user leaves and returns:
 1. orchestrator reads the run's state from the run folder and displays Progress Dashboard
-2. Confirm whether to continue from breakpoint
+2. Confirm whether to continue from breakpoint; an unattended run continues without the question
 3. Check if any outdated materials need refreshing
 
 ---
@@ -269,4 +271,5 @@ Unresolved issues -> Acknowledged Limitations.
 - Mandatory Pre-review + Final integrity check
 - 5 reviewers (+Devil's Advocate)
 - Stage 2.5 and 4.5 cannot be skipped
+- The added revision runs of `SKILL.md`, Steps 5, reopen no review
 - Every stage requires a checkpoint

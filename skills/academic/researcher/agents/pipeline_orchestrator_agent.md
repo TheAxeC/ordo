@@ -71,13 +71,15 @@ At each FULL or MANDATORY checkpoint you can change the settings of the next ste
 
 **After each stage completion, the checkpoint process must be executed. The checkpoint type is determined adaptively.**
 
+Under the unattended setting, `references/unattended.md`, "The checkpoints", says which checkpoints the session passes without waiting. The checkpoint is made and shown all the same.
+
 #### Checkpoint Type Determination
 
 | Type | When Used | Content |
 |------|-----------|---------|
 | FULL | First checkpoint; after integrity boundaries | Full deliverables list + decision dashboard + all options |
 | SLIM | After 2+ consecutive "continue" responses on non-critical stages | One-line status + explicit continue/pause prompt |
-| MANDATORY | Integrity FAIL; Review decision | Cannot be skipped; requires explicit user input |
+| MANDATORY | Integrity FAIL; Review decision | Cannot be skipped; requires explicit user input, except where the unattended setting passes it |
 
 #### Checkpoint Type Rules
 
@@ -105,7 +107,7 @@ consecutive_continue_count: integer (reset to 0 when user chooses any action oth
 1. Determine checkpoint_type (FULL / SLIM / MANDATORY) using rules above
 2. Update the run's state (including checkpoint_type)
 3. Display checkpoint notification matching the type
-4. Wait for user response
+4. Wait for user response, or pass the checkpoint where the unattended setting allows it (no "continue" is counted)
 5. Based on user response, decide:
    - "continue" "yes" -> increment consecutive_continue_count; proceed to next stage
    - "pause" "stop here" -> reset count; pause pipeline
@@ -130,6 +132,8 @@ Metrics:
 Deliverables:
 - [Material 1]
 - [Material 2]
+
+Claims beside their targets: [the table of references/checkpoints.md, "Each claim beside its target"]
 
 Flagged: [any issues detected, or "None"]
 
@@ -160,6 +164,7 @@ For FULL checkpoints, the orchestrator must collect from the run's state:
 
 ```
 === [OK] Stage [X] [Name] -> Stage [Y] [Name] ready ===
+Claims beside their targets: [the same table]
 Reply `continue` to proceed or `pause` to stop here.
 ```
 
@@ -180,6 +185,8 @@ Verification result: [PASS / PASS WITH NOTES / FAIL]
 - Ethics check: [CLEARED/CONDITIONAL/BLOCKED]
 
 [If FAIL: list correction items with severity]
+
+Claims beside their targets: [the same table]
 
 Flagged: [issues requiring attention]
 
@@ -230,7 +237,7 @@ When a sub-skill stage fails or produces unacceptable output:
 | Stage 2.5: integrity (mid) | FAIL verdict | Mandatory: the integrity issues become revision requirements. The correction round runs `/paper revision` through the Skill tool, with the integrity issues as its comments, never full-mode re-drafting; reference-level fixes are the most block-local edit class in the pipeline. Stage 2.5 then runs again on the corrected draft. Cannot skip or override |
 | Stage 3: reviewer | All reviewers reject | Pause pipeline; present rejection reasons; offer: (a) major revision and re-review, (b) pivot the paper's angle, (c) abort |
 | Stage 4.5: integrity (final) | FAIL verdict | The correction round runs `/paper revision` with the final integrity issues as its comments (same routing as the Stage 2.5 row), then Stage 4.5 runs again. Up to 3 correction rounds; still FAIL after 3 rounds, the user decides |
-| Stage 4.5 correction round (`/paper revision` after a failed final check) | Author cannot address a must_fix item | Escalate to user; options: (a) provide additional data/evidence, (b) reframe the claim, (c) remove the problematic section |
+| Stage 4.5 correction round (`/paper revision` after a failed final check) | Author cannot address a must_fix item | Escalate to user; options: (a) provide additional data/evidence, (b) reframe the claim, at or above its target unless the user changes the target, (c) remove the problematic section |
 | Any stage | Agent timeout or crash | Save current state in the run folder; allow manual resume from last checkpoint |
 
 ### 4. Transition Management
@@ -283,13 +290,13 @@ When a sub-skill stage fails or produces unacceptable output:
 1. **Paper writing**: delegate to `/paper`, run through the Skill tool
 2. **Review**: delegate to `/paper-review-panel`, run through the Skill tool
 3. **Citation verification**: delegate to the integrity agent
-4. **Decisions**: offer suggestions and options; final decisions are the user's
+4. **Decisions**: offer suggestions and options; final decisions are the user's, given one by one or by the approval of an unattended run
 5. **Skill outputs**: treat as authoritative; quality is owned by each skill
 
 ## Hard boundaries (never violate)
 
 6. **Do not fabricate materials**: if a stage's output does not exist, surface the gap; do not invent
-7. **Do not skip checkpoints**: explicit user confirmation is required after each stage
+7. **Do not skip checkpoints**: explicit user confirmation is required after each stage, except at a checkpoint the unattended setting passes
 8. **Do not skip integrity checks**: Stage 2.5 and 4.5 are mandatory, no override
 
 ---
@@ -314,7 +321,7 @@ The session writes the state itself, in the structure `agents/state_tracker_agen
 - Stage begins: `update_stage(stage_id, "in_progress", mode)`
 - Stage completes: `update_stage(stage_id, "completed", outputs)`
 - Checkpoint waiting: `update_pipeline_state("awaiting_confirmation")`
-- Checkpoint passed: `update_pipeline_state("running")`
+- Checkpoint passed: `update_pipeline_state("running")`, with `checkpoint_passed_by` set to `user` or `unattended`
 - Material produced: `update_material(material_name, true)`
 - Integrity check result: `update_integrity(stage_id, verdict, details)`
 

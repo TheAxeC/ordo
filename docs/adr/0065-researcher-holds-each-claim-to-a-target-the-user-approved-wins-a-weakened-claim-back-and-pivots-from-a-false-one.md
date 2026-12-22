@@ -1,6 +1,6 @@
 # 0065. researcher holds each claim to a target the user approved, wins a weakened claim back and pivots from a false one
 
-Status: proposed
+Status: proposed; superseded by 0066 for the unattended setting in the stop for the user's choice at a pivot
 
 ## Context
 

@@ -1,13 +1,13 @@
 # The pivot page
 
-The session writes one page in this form for each pivot of `research`, at "pivot" item 2 of `SKILL.md`, to `notes/pivot-<YYYY-MM-DD>.md` of the project folder, with `-2`, `-3` and so on when that file exists. Items 3 to 7 of "pivot" fill it. Its readers are the user, who chooses an alternative from it, and `idea`, which takes it as its reopening evidence. "targets" in quotes and a stop named in quotes are those of `SKILL.md`.
+The session writes one page in this form for each pivot of `research`, at "pivot" item 2 of `SKILL.md`, to `notes/pivot-<YYYY-MM-DD>.md` of the project folder, with `-2`, `-3` and so on when that file exists. Items 3 to 7 of "pivot" fill it. Its readers are the user, who chooses an alternative from it or checks the choice an unattended run made, and `idea`, which takes it as its reopening evidence. "targets" in quotes and a stop named in quotes are those of `SKILL.md`.
 
 ## The form
 
 ```markdown
 # Pivot: <the claim left, in a few words>
 
-Date: <YYYY-MM-DD>. Started <by the automatic setting, on the user's word at the stop "<its name>", or on the user's word in a call of `research`>. Stage that stood: <the stage and the campaign>.
+Date: <YYYY-MM-DD>. Started <by the automatic or the unattended setting, on the user's word at the stop "<its name>", or on the user's word in a call of `research`>. Stage that stood: <the stage and the campaign>.
 
 ## The claim and its target
 
@@ -44,14 +44,15 @@ Date: <YYYY-MM-DD>. Started <by the automatic setting, on the user's word at the
 |---|---|---|---|
 | A1 | <its riskiest assumption> | <data that is no test data> | <the result, and the reviewer's report> |
 
-## The user's choice
+## The choice
 
-<the recommendation shown, then the user's answer as quoted lines, with its date>
+<the recommendation shown, then the user's answer as quoted lines, with its date; or, for an unattended run, the level judge's report on the alternatives, the alternative taken with its reason and its date, and the list of choices that holds it>
 ```
 
 - The page has three to five alternatives, of more than one kind, and fewer only when the evidence supports fewer.
 - An alternative never reports the failed claim, or a result that does not beat the baseline, as a finding.
 - An alternative dropped after `novelty` or its small test stays on the page with the reason.
+- The `Level` lines are the session's own reading, and the level judge of an unattended run is not given them (`references/unattended.md`, "The pivot").
 - A new draw of alternatives goes on with the next numbers, under the same heading.
 
 ## An example

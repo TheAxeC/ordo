@@ -262,6 +262,20 @@ Every material artifact produced by the pipeline carries a version label. These 
 
 `pipeline_version` is the skill's version, read from `metadata.version` in `SKILL.md`, as `references/artifact_reproducibility_pattern.md` reads its `ars_version`.
 
+### The keys of the setting and the targets
+
+A run of `integrity`, `manuscript` or `revision` under the unattended setting adds these keys at the top level of `state.json`:
+
+- `setting`: `unattended`, or the setting the user changed to.
+- `unattended_approval`: `date`, `words` (the user's words), `ends_at` (`results` or `draft`), `facts` (each fact with its answer), `ended` (the date and what ended the approval, or `null` while it stands), and for a run on a project with a README the path of that README, whose `### The unattended run` holds the rest.
+- `choices`: the path of the list of choices.
+- `waiting`: the stop that waits, with everything the user needs to answer it, or `null`.
+- `targets`: when the project's README holds no target for the paper's claims, or the project has no README, one entry for each claim with its target as approved and each change the user approved. It is left out when the README holds the targets, and it is kept and read when the user changes to another setting.
+
+Under every setting, a stage whose checkpoint has passed also holds `checkpoint_passed_by`: `user`, or `unattended` when the run passed it without waiting.
+
+Under every setting, a run paused for more evidence in a project whose README cannot hold a `To do:` line also holds `way_back` at the top level, a list with one entry for each claim the user chose more evidence for: `claim`, `target` and `evidence`, what the evidence must show (`references/checkpoints.md`, "The way back to `research`"). The list is empty once the run has gone on with the new results.
+
 ---
 
 ## Function Definitions

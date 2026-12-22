@@ -29,6 +29,7 @@ Project folder: <the project folder's absolute path>. Cluster: <yes, with the cl
 - Baseline: <the baseline, and the conditions it runs under>.
 - Metric: <the metric, computed as the README records it>.
 - Seeds: <the seeds, the same for the baseline and every method>.
+- Time of a run: <the most time each run of the piece needs, on a cluster and off one; for a piece that computes nothing, none, with the reason>.
 
 ## The cases
 
@@ -56,6 +57,7 @@ Project folder: <the project folder's absolute path>. Cluster: <yes, with the cl
 - Each item of "What to build" holds one requirement, so that the reviewer reads each against the code.
 - "The cases" holds at least one input with its expected result for each item of "What to build" whose failure would make a result false.
 - A section or a line with nothing to hold, such as the dataset, the baseline, the seeds or the small local test of a proof, reads `none` with the reason, and counts as filled.
+- "Time of a run" is used under the unattended setting alone, where the session ends a run off a cluster that passes it (`references/unattended.md`, "The jobs").
 - The small local test never reads test data, whatever "Data read" names: its input is a slice of the training or the validation data, or made up.
 - The brief of an early test names in "What to build" the assumption it tests and the result that would show it wrong, loads the data it needs, and reads no test data.
 - The brief of a proof names in "What to build" each statement to prove with its conditions, and "The cases" holds the special cases the statement must agree with.

@@ -22,9 +22,12 @@ The `research` mode of `researcher` runs every job of a project on a cluster thr
 ## Submitting
 
 - The job id is read from the line `sbatch` prints, `Submitted batch job <id>`.
-- After submitting, the session writes each job id with its script to the README's `### The stage and campaign that stand`, and the run stops at "The jobs submitted".
-- The session polls only when the user asks for it in the run: then it reads `squeue --jobs <ids>` and `sacct --jobs <ids>` once every 10 minutes.
-- It stops polling when the user asks, when every job it polls has ended, or after 36 polls, when it says that it stopped and why.
+- After submitting, the session writes each job id with its script to the README's `### The stage and campaign that stand`, and the run stops at "The jobs submitted", except under the unattended setting.
+- The session polls when the user asks for it in the run, or by itself under the unattended setting.
+- A poll reads `squeue --jobs <ids>` and `sacct --jobs <ids>`, once every 10 minutes.
+- It stops polling when the user asks, or when every job it polls has ended.
+- Under the manual and the automatic setting it also stops after 36 polls, and says that it stopped and why.
+- Under the unattended setting, `references/unattended.md`, "The jobs", says how long a job may wait to start.
 - A job whose id the README does not hold is looked for by its name, with `squeue --name=<job>` and `sacct --name=<job> --starttime=<the date it was to be submitted>`.
 - A job that has ended is read from its files in `logs/` and its result file, and `### The stage and campaign that stand` drops its id once it is read.
 

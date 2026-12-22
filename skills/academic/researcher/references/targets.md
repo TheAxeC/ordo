@@ -1,6 +1,6 @@
 # Targets, venue levels and what they are read against
 
-The `research` mode of `researcher` holds each claim to its target and each paper to its venue level by this page, and the campaigns of `revision` hold each claim to its target by it. The session reads it at "targets" items 1 to 4 of `SKILL.md` and at each item of "research", "pivot" and "revision" that names one of its sections. "item" with a number is an item of `SKILL.md`'s subsection "research" unless another subsection is named. Rules and a stop named in quotes are those of `SKILL.md`.
+The `research` mode of `researcher` holds each claim to its target and each paper to its venue level by this page, and the campaigns of `revision` hold each claim to its target by it. The session reads it at "targets" items 1 to 4 of `SKILL.md` and at each item of "research", "pivot" and "revision" that names one of its sections. "item" with a number is an item of `SKILL.md`'s subsection "research" unless another subsection is named. Rules and a stop named in quotes are those of `SKILL.md`. Under the unattended setting, `references/unattended.md` says which of the user's answers below the run gives itself.
 
 ## The target of a claim
 
@@ -21,6 +21,10 @@ A target stands under its claim in the README's `## Research questions and claim
 - A claim keeps its id, and a new claim takes the next number that no claim of the README has had.
 - The approved wording is never edited.
 - Each approved change adds one `Changed` line with its date, and a target with no approved change has no such line.
+- Two lines have another form in an unattended run, and `references/unattended.md` says when each is written:
+  - `Approved <YYYY-MM-DD>, under the permission to pivot: "<the wording>"` for the claim of a pivot the run chose.
+  - `Changed <YYYY-MM-DD>, under the approval of the unattended run: "<the new Confirmed on>", <the reason>` for a dataset the run changed.
+- A target that waits for the user at the approval of an unattended run has `Proposed <YYYY-MM-DD>` in place of `Approved <YYYY-MM-DD>`, and nothing is built on it.
 - An approved change of the wording also brings the claim's first line to the new wording.
 - A claim is read against its target as its newest `Changed` line leaves it.
 - "Shown false by" names a result that a run or a proof can give, and it differs from a result that only misses "Needs".
@@ -32,7 +36,7 @@ A target stands under its claim in the README's `## Research questions and claim
   - `reached`: the final comparison or the proof meets the target.
   - `below its target`: "Reading against the targets" says when.
   - `shown false`: the evidence is the result "Shown false by" names, or a diagnosis that names the research question as the cause.
-  - `dropped by the user`: the user dropped the claim, and the paper no longer reports it.
+  - `dropped by the user`: the user dropped the claim, by an answer or by the permission to pivot, and the paper no longer reports it.
 - A claim that a pivot replaced is one line in place of its target: `- C1 (main), replaced <YYYY-MM-DD>: "<the approved wording>". See [the pivot page](notes/pivot-<YYYY-MM-DD>.md).` It needs no target, since the pivot page quotes its whole target.
 
 A made-up example, with its claims and values taken from no real project:
@@ -115,7 +119,9 @@ The session first diagnoses the claim as item 14 gives it, whatever stage stands
   - The stop is raised when the count of methods is reached.
   - The stop is raised when a claim or a target would have to change.
   - A main claim shown false starts the pivot ("pivot") without this stop, so that the run stops once, for the user's choice of an alternative.
-- **Either setting.**
+- **Unattended setting.**
+  - The run does what the automatic setting does, and takes the choice of a pivot as `references/unattended.md`, "The pivot", gives.
+- **Every setting.**
   - A supporting claim shown false is the stop, and no pivot starts for it.
   - A third implementation cause for one result is the stop (item 15).
   - In `revision` no pivot runs, so a main claim shown false is the stop.
@@ -140,7 +146,7 @@ What the user's answer does:
 
 ## The count of methods
 
-- Under the automatic setting the session tries methods, one at a time, until the claim reaches its target.
+- Under the automatic and the unattended setting the session tries methods, one at a time, until the claim reaches its target.
 - It stops after 3 methods in a row that bring the claim no closer to its target, or after 10 methods in total.
 - Both numbers are counted per claim.
 - The user can change both numbers at Frame and at any time in words, and extend them at the stop.
@@ -173,8 +179,8 @@ A made-up example, with a target of 2 points and a variation of 0.3 between seed
 - A session that finds a row reads that data as opened, whatever its result says, and reads the job of a row that says `running` in place of submitting it again.
 - For a row that says `running` whose job id the README does not hold, the session looks for the job by its name with the scheduler on a cluster, as `references/slurm.md`, "Submitting", gives, and for its log in `logs/`.
 - When neither shows the job, it was not submitted, and it is submitted under the same row, which is no new opening.
-- Opening the test data again for the same claim needs the user's word, in either setting: the stop "The test data opened again".
-- Under the automatic setting the session can go on trying methods on the validation data after a final comparison that misses the target, and raises that stop before the test data would be opened again.
+- Opening the test data again for the same claim needs the user's word, whatever the setting: the stop "The test data opened again".
+- Under the automatic and the unattended setting the session can go on trying methods on the validation data after a final comparison that misses the target, and raises that stop before the test data would be opened again.
 - The first run on the test data of another dataset, for a claim whose method is fixed, is that dataset's own first opening.
 - The rerun of Consolidate is no new opening, since it decides nothing.
 - A rerun after a fault in the code, or after a job that failed, is no new opening, and it is written with the fault into the row of its opening.
@@ -249,6 +255,7 @@ A project at the end of `research` goes back to work by a line of `### The stage
 | A further paper | Compare | "targets" item 2, as item 18 gives |
 
 - A stop of `revision` that offers `/researcher research <project folder>` writes the line before it is shown, and asks whether the work is wanted.
+- The way back of a checkpoint writes the line once the user has chosen it, or "research adopt" item 4 writes it for a project whose README could not hold it (`references/checkpoints.md`, "The way back to `research`").
 - The line is removed when the user does not want the work.
 - A stronger claim the user agrees to once the README names the end of `research` gets its line with the approved change.
 - What the user asks for in words, in a call of `research` on a finished project, gets its line before the work starts.
@@ -270,5 +277,5 @@ A project at the end of `research` goes back to work by a line of `### The stage
 - On the user's yes in `full`, the work goes back to `research` before `manuscript` starts ("full" item 6).
 - The proposal names the evidence, the stronger wording and the further evidence it needs.
 - The proposal waits in `### The stage and campaign that stand` until a stop has shown it.
-- The target rises only when the user agrees, as an approved change.
+- The target rises only when the user agrees, as an approved change, so an unattended run leaves it as it stands and shows the proposal at its end.
 - The further evidence an agreed claim needs comes from a campaign (item 12), and an agreed claim that needs none is read against its new target at item 13.

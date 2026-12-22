@@ -29,6 +29,8 @@ Stage 2.5 and Stage 4.5 of `manuscript`, and each run of `integrity`, run this c
    - At Stage 4.5 of `manuscript`, a verdict of PASS WITH NOTES is the same stop, with its notes as the list, since the final check passes only with zero issues.
    - In a run of `integrity`, a PASS WITH NOTES ends the check, and its notes are shown with the result.
    - Each stop of this item, and the stop "The third correction round failed" of item 6, is held as a checkpoint, as `references/checkpoints.md` gives it.
+   - Under the unattended setting, `references/unattended.md`, "The checkpoints", gives the stops that go on without the user and the ones that wait.
+   - An issue whose correction would bring a claim below its target is answered first, as `references/checkpoints.md`, "The way back to `research`", gives.
    - Done when each stop raised has its answer, or the check passed with none.
 5. Carry out the user's answer at a stop of item 4.
    - At "The failure-mode block", a confirmed flag goes to `/paper revision` with the flagged modes and their evidence as its comments, in a file `failure-modes-<stage>-<n>.md` of the run folder, and the check runs again as a correction round (item 6).
@@ -40,7 +42,7 @@ Stage 2.5 and Stage 4.5 of `manuscript`, and each run of `integrity`, run this c
    - At "A CONDITIONAL ethics verdict", each issue with its exact fix goes to `/paper revision` with the issue list as its comments, in a correction round of item 6, counted with the others.
    - A CONDITIONAL issue whose fix needs a fact only the user has is named in the final message of the run, and the run addresses it before it ends.
    - Done when each answer is carried out.
-6. Run a correction round on a FAIL the user sends on.
+6. Run a correction round on a FAIL the user, or an unattended run, sends on.
    - Write the issue list of the record, sorted by severity with its `IL-` IDs and `EA-` IDs, to `corrections-<stage>-<n>.md` in the run folder, in the wording of Rules.
    - Invoke `/paper revision '<main.tex>' '<run folder>/corrections-<stage>-<n>.md'` through the Skill tool, with its own stops.
    - Resume the integrity agent with the corrected draft, which re-verifies the corrected items as its page's "Correction Process on FAIL" says.

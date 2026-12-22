@@ -32,7 +32,8 @@ Writes these figures, each at its path under docs/figures/:
   novelty, idea and readme modes do with no agent started, in its note.
 - academic/researcher/research.svg: the six stages of the research mode of the researcher skill,
   the builder and the reviewer of each piece, the level judge, the jobs, the pivot, the stops and
-  each way back to an earlier stage, with what the adopt mode and the full mode run in its note.
+  each way back to an earlier stage, with what the three settings, the adopt mode and the full
+  mode do in its note.
 - academic/researcher/revision.svg: the revision mode of the researcher skill: the split of the
   referee comments with its stop, the campaigns with their builder and reviewer, Compare and its
   stops, Consolidate, /paper revision, and the stages of the manuscript mode that follow it.
@@ -1113,6 +1114,11 @@ def researcher() -> str:
         "through the Skill tool with its own stops, which are not drawn. The session holds "
         "every checkpoint and writes the run's state and the Material Passport. Each "
         "integrity record and each compliance report is a file of the run folder. "
+        "Each checkpoint shows each claim beside its target, and offers the way back to "
+        "research where a claim would drop below it. Under the unattended setting the run "
+        "passes a checkpoint that succeeded, and answers the other runs' stops, without "
+        "waiting. It waits at a block, a Reject, a third failed round, a claim that would "
+        "drop below its target and a fact only you have. "
         "novelty, idea and readme start no agent and are not drawn: novelty searches the "
         "closest prior work on each claim of an idea, confirms each work it cites with "
         "lookup.py resolve and writes a page with a verdict per claim, idea puts the choices "
@@ -1198,7 +1204,7 @@ def researcher_research() -> str:
         Edge("EX", "FQ", "a job that fails, on your word", "back"),
         Edge("EX", "EX", "a campaign again from its start, at most 3 times", "back"),
         Edge("EX", "C"),
-        Edge("C", "M", "manual: at once; automatic: the methods run out"),
+        Edge("C", "M", "manual: at once; automatic and unattended: the methods run out"),
         Edge("C", "EX", "a method cause: a new campaign", "back"),
         Edge("C", "B", "an implementation cause, at most 2 times", "back"),
         Edge("C", "FD", "a dataset cause", "back"),
@@ -1225,6 +1231,8 @@ def researcher_research() -> str:
         Node("JF", "A job that fails: its log and its script", "stop"),
         Node("TO", "The test data opened again: asked before a second opening for the same claim", "stop"),
         Node("NT", "A project without targets: the targets asked before any further work", "stop"),
+        Node("AP", "The approval of an unattended run: once, after the early check and before the dataset", "stop"),
+        Node("LR", "A limit reached, or a fact only you have, in an unattended run", "stop"),
         ENTRY_POINT,
         RUN_FAILS,
     )
@@ -1232,11 +1240,15 @@ def researcher_research() -> str:
         "The session writes each brief, starts each builder and each reviewer, submits the jobs "
         "and writes the README before each stage ends, so that a new session resumes from the "
         "README alone. Every job on a cluster runs from a script in code/hpc/, the small local "
-        "test as a short job, and the session polls only when you ask. Every report and result "
+        "test as a short job, and the session polls when you ask, or by itself when unattended. Every report and result "
         "of any stage is read against the targets when it arrives, so a claim below its target "
         "and a pivot can come from any stage, and are drawn from Compare alone. The automatic "
         "setting tries methods until a claim reaches its target, and stops after 3 in a row that "
-        "bring it no closer or after 10 in all. research adopt reads a "
+        "bring it no closer or after 10 in all. The unattended setting does the same after one "
+        "approval, and also picks the dataset, takes a pivot's alternative that the level judge "
+        "finds at or above the original target, and goes on to the results or to a finished "
+        "draft. Of the stops drawn, it waits where a claim, a limit or a check is at risk. "
+        "research adopt reads a "
         "project underway against each stage, "
         "drafts its README in the layout by the readme mode's rewrite and writes it after you "
         "approve the draft, moves nothing and goes on from the first stage not done. full "
@@ -1328,7 +1340,7 @@ def researcher_revision() -> str:
         Edge("EX", "C"),
         Edge("C", "CA", "not answered"),
         Edge("C", "CO", "every results comment answered"),
-        Edge("C", "M", "manual: at once; automatic: the methods run out"),
+        Edge("C", "M", "manual: at once; automatic and unattended: the methods run out"),
         Edge("M", "CA", "you stop trying methods for the comment"),
         Edge("C", "EX", "a method cause: a new campaign", "back"),
         Edge("C", "B", "an implementation cause, at most 2 times", "back"),
@@ -1372,14 +1384,17 @@ def researcher_revision() -> str:
         "does not hold, and the targets of a project that has none. No pivot and no level judge "
         "runs. A claim or a target that you change at the stop A claim below its target is read "
         "in Compare again. The arrow not answered is a dataset or a question cause, the methods "
-        "of the automatic setting run out with no result that beats the baseline, or under the "
+        "of the automatic or the unattended setting run out with no result that beats the baseline, or under the "
         "manual setting such a result that weakens no claim. The arrow text alone is a comment "
         "answered in text, with no result named. Only a result that beats the baseline reaches "
         "revision-comments.md and /paper revision; a result that does not is a dead end, named in "
         "no response and no manuscript text. The README names each campaign with the comment it "
         "answers, so that a new session resumes the revision from it. Each run of paper is "
-        "invoked through the Skill tool with its own stops, which are not drawn. A second round "
-        "of comments is a new run."
+        "invoked through the Skill tool with its own stops, which are not drawn. The split, each "
+        "campaign and each checkpoint show each claim beside its target. Under the unattended "
+        "setting the run goes on by itself, and waits at a comment that asks for less than a "
+        "target or needs test data opened again, and at a block or a third failed round. A "
+        "second round of comments is a new run."
     )
     return _single(
         "academic/researcher/revision.svg",
@@ -1488,8 +1503,10 @@ def researcher_lifecycle() -> str:
         "full runs idea, then research and manuscript, each with its own stops. research "
         "adopt continues a project underway from the first stage not done, and integrity "
         "runs one integrity check alone. A pivot can start from any stage once a main claim "
-        "proves false, and is not drawn: you choose an alternative, idea writes it, and the work "
-        "goes on at Frame with its target. "
+        "proves false, and is not drawn: you choose an alternative, or an unattended run with your "
+        "permission does, idea writes it, and the work "
+        "goes on at Frame with its target. Under the unattended setting, the modes go on from "
+        "your one approval to the results or to a finished draft. "
         "novelty reads no README and writes its page into notes/. The figure draws no run: a "
         "frame is a mode, a stage of research or the project's README, and a box in it is a "
         "part of it."

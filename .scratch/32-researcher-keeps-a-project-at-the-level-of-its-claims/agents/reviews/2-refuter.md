@@ -212,3 +212,204 @@ Agent usage: a425f0d0be0c77174, claude-opus-5-6, 117586 tokens, 46 tool uses, 6.
 
 - 1.7: accepted as built, `agents/briefs/2-round-1.md` item 7.
 - Every other finding: sent in round 1, `agents/briefs/2-round-1.md`.
+
+## Repair round 1, refuted
+
+Short names, all in `/Users/axelfaes/workspace/ordo/.agents/worktrees/32-researcher-keeps-a-project-at-the-level-of-its-claims-2`: S is `skills/academic/researcher/SKILL.md`, U is `skills/academic/researcher/references/unattended.md`, C is `references/checkpoints.md` and T is `references/targets.md` of the same skill.
+
+### Verification lines
+
+1. Character check over the changed and new files, U and the builder's report: prints nothing, `exit 0`.
+2. `ok: the plan-terms block equals the template`, `exit 0`.
+3. `python3 docs/figures/gen_figures.py`, not piped: `exit 0`, last lines `wrote docs/figures/ordo/ordo-help.svg (4191 bytes)`, `wrote docs/figures/ordo/ordo-init.svg (18116 bytes)`, `wrote docs/figures/ordo/session-retro.svg (11029 bytes)`. `git status --short docs/figures`:
+   ` M docs/figures/academic/researcher/lifecycle.svg`
+   ` M docs/figures/academic/researcher/manuscript.svg`
+   ` M docs/figures/academic/researcher/research.svg`
+   ` M docs/figures/academic/researcher/revision.svg`
+   ` M docs/figures/gen_figures.py`
+   The checksums of the `researcher` figures are the same before and after the run.
+4. `1010 4.0.0`
+5. 34 lines (`wc -l`), each true with three settings.
+6. `researcher 70 56 14 True True 0`, `paper 28 23 5 True True 0`, `paper-review-panel 11 8 3 True True 0` (rows, stops, refusals, same order, refusals all named, empty cells).
+7. `git status --short skills/academic/paper skills/academic/paper-review-panel`: prints nothing.
+8. The names the round added resolve. Places where the two sides differ are in the findings.
+9. Read; no finding.
+
+### The round's items
+
+1. not closed: the way back is offered, but findings Spec 1, 2 and 3.
+2. not closed: the line is in the form, but manual and automatic now use it (Spec 5).
+3. closed: S, Rules, names the reading of a pivot's alternatives.
+4. closed: S, the row "A skill not installed", holds the case and its moment (see Standards 3).
+5. closed: U, the row "The checkpoint after Stage 4.5", has the correction round and "As "The checkpoints" gives".
+6. closed: S, the row "The split of the comments", has all three points.
+7. closed: no change asked, none made to "A regression".
+8. closed: T holds the bullet once.
+9. closed: C, `## Comments of the session`; `paper` writes the letter "for each referee point", and the section says no referee made these.
+10. closed: C, "The files of the added revision runs", named from U (see Standards 1).
+11. not closed: the question after a used-up approval is missing from the path of most modes (Spec 6).
+12. closed: S Steps 3 and U "Where the setting holds".
+13. closed: S "research" item 2 names the approval.
+14. closed: U "The one approval", S "targets" item 4, Steps 5 and "What it reads" 27 (see Standards 2).
+
+### Requirements
+
+1. holds: S "research" item 4; U "Where the setting holds".
+2. holds: written once in U.
+3. holds: U is the page; others name it.
+4. holds: U "Where the setting holds", "The one approval".
+5. holds: U "The one approval"; S Stops.
+6. holds: U "The record of the approval"; `project_layout.md`.
+7. holds: U; "targets" item 4.
+8. holds: U "The dataset".
+9. holds: U "The jobs"; the line "Time of a run" exists.
+10. holds: U "The limits"; the stop row.
+11. holds: U "The jobs".
+12. holds: U "The pieces".
+13. holds: T; the U table.
+14. holds: U "The test data".
+15. holds: U table, "A gap in the venue level".
+16. holds: U "The pivot"; the judge's third run.
+17. holds: U table.
+18. holds: U table.
+19. holds: U "From the results to the draft".
+20. holds: U "The checkpoints"; the orchestrator page.
+21. holds: "A decision".
+22. holds: "A failed check", "A block", CONDITIONAL.
+23. holds: "Coaching".
+24. holds: with judgment call 4 accepted.
+25. holds: "The split of the comments".
+26. holds: U's answers; check 7.
+27. holds: U's two tables.
+28. holds: "What no unattended run does".
+29. holds: stop row; "A stop that waits".
+30. holds: "A stop that waits"; key `waiting`.
+31. holds: "The list of choices".
+32. holds: "The end of the run".
+33. violated: approved targets are not shown after the setting changes (Spec 4).
+34. holds: C, "Each claim beside its target".
+35. violated: the way back through `research adopt` loses work or claims (Spec 1 and 2).
+36. holds: S "revision" items 2, 3; the split row.
+37. holds: rows of the new stops and the introduction.
+38. holds: check 6.
+39. holds: the Rules sentence and the refusal row are now right.
+40. holds: the duplicate bullet is gone; `research_brief.md` is permitted by the round.
+41. holds: check 4.
+42. holds: glossary entries, "approval" updated.
+43. holds: figures unchanged by the round; check 3.
+44. holds: ADR 0066 and the status lines.
+
+The brief's constraint "Under manual and automatic, nothing a run does changes but requirements 33 to 36" is violated (Spec 5).
+
+### Cases
+
+1. met: "targets" item 2; U "The one approval".
+2. met: "How it is asked and answered".
+3. met: "The dataset"; the list.
+4. met: "The dataset".
+5. met: "The jobs".
+6. met: "The limits".
+7. met: "The pivot".
+8. met: "The pivot", new draw.
+9. met: "The pivot", last bullet.
+10. met: T "The count of methods".
+11. met: "research" item 15; the `paper` table.
+12. met: "From the results to the draft".
+13. met: the same, approved order.
+14. met: "A stop that waits".
+15. met: with and without a README the way back is offered for the one comment.
+16. met: "A failed check".
+17. met: "A block".
+18. met: "A decision".
+19. met: `paper` table, draft review.
+20. met: C, MANDATORY and the table.
+21. met: C, the wording brought to the target.
+22. met: the no-target line.
+23. met: "revision" item 2.
+24. met: "research" item 2.
+25. met: "When it comes".
+26. met: "idea" item 7; "The pivot".
+27. met: "The jobs".
+28. met: "The dataset".
+29. met: "research" item 2; "From the results to the draft".
+30. met: "The one approval"; "The checkpoints".
+31. met: "The end of the run".
+
+### Spec
+
+1. `way_back` holds one claim only. C line 69 and `agents/state_tracker_agent.md` line 277: "holds `way_back` at the top level: `claim`, `target` and `evidence`".
+   - Wrong: a checkpoint "also names each correction, review item or comment that asks for less than a target", so the user can choose more evidence for two or more of them. A README takes one `To do:` line for each; `state.json` has one slot.
+   - Failure: on a project with no README, two comments ask for less than C1 and C2 and the user picks more evidence for both. The second write replaces the first. `research adopt` takes up C2 only, and C1's recorded target and needed evidence are gone without the user's answer.
+   - Fix: make `way_back` a list with one entry for each claim, and word C, "research adopt" item 4, "targets" item 4 and "What it reads" 27 for every entry.
+
+2. The adopted project gets no work item for the evidence. S "targets" item 4, line 600: "what its evidence must show goes under its "Stands" line as work for its next campaign."
+   - Wrong: nothing starts that campaign. "research" item 2 sends a finished project back to work only through a `To do:` line, and T "Work to do on a finished project" lists no such case.
+   - Failure: a project whose results reach C1 by its files, but whose referee wants a further experiment, is adopted. Every stage counts as done, so the run ends at item 18 with a sentence under "Stands" and no experiment. The paused `manuscript` run waits for work that never runs.
+   - Fix: once the adopted README names its stage, write a `To do:` line for each `way_back` claim (or name the stage Experiments for it).
+
+3. A paused unattended run loses its setting after `research adopt`. U line "For a run on a project with no README, the `setting` and the `unattended_approval` of its `state.json` are read in the README's place."
+   - Wrong: `research adopt` writes a README, so this sentence stops applying. That README names no unattended setting and holds no approval, and nothing carries them over from `state.json`. Both binding conditions then fail for the paused run.
+   - Failure: an unattended `manuscript` run pauses for evidence, the user runs `research adopt`, then continues. The adopt run asks the setting again and, if unattended is picked, a new approval with a new list of choices. The continued `manuscript` run is bound by an approval it did not record, or by none.
+   - Fix: have "research adopt" carry the setting, the approval and the list of choices of that `state.json` into the new README.
+
+4. Approved targets drop out of sight when the user leaves the setting. C line 40: "from the README, or from `state.json` for an unattended run whose project has no README that holds it."
+   - Wrong: once the user names manual or automatic, the run is no longer unattended, so the targets the user approved in `state.json` are not read.
+   - Failure: unattended `manuscript` on a draft with no README; the user says "manual" after Stage 2.5. The next checkpoint prints "No target is recorded for the claims of this paper.", and a review item that narrows a claim goes to `/paper revision` with no way back and no answer from the user about the claim.
+   - Fix: read the targets of `state.json` whenever it holds them and no README does, under every setting. Say the same in the state tracker's key.
+
+5. Manual and automatic now take the job time from the brief. `references/research_brief.md` line 60: "The session takes "Time of a run" on a cluster as the time the job's script asks for (`references/slurm.md`, "Job scripts")."
+   - Wrong: the bullet holds under every setting. The round says "The session under the manual and the automatic setting does nothing new with it", and the brief leaves those settings unchanged. "Job scripts" says nothing of the brief's line. The report's table of user changes says only an unattended run off a cluster enforces the line.
+   - Failure: under manual, a session now sets `#SBATCH --time` to the brief's "most time each run needs", where it chose the request inside Frame's limits before. For a job array or a short estimate, the job hits its limit.
+   - Fix: limit the bullet to the unattended setting, or drop it and keep the off-cluster bullet.
+
+6. The used-up approval question is not on the path of most modes. U lines 18 and 19: "A later call that this setting could bind ... asks before any work" and "That question belongs to the stop "The run's configuration" in a mode that has it".
+   - Wrong: in S only "research" item 2 and the row "The approval of an unattended run" hold it. Steps 3, Steps 5, the row "The run's configuration" (line 964) and U's row for that stop (line 279) say nothing of it. A call after a used-up approval is not bound and the user has not named the setting, so "What it reads" 28 gives the session no reason to read U. The stop at Steps 5 also comes after the run folder and the experiment record, not "before any work".
+   - Failure: the draft under an approval is finished. The user calls `/researcher revision`. No question is asked, the README still says unattended, and the campaigns of `revision` run the rules S writes "under the unattended setting" (items 7 to 10 of "research") with no approval standing.
+   - Fix: add the question to S at Steps 3 or 5 and to both rows of "The run's configuration".
+
+### Proof
+
+none
+
+### Standards
+
+1. Two rules differ on the files of the other revision runs. C line 87: "When a response letter stands and new results that answer an item go into a revision that is no added run, the file of that revision holds every item in the same way." S "manuscript" items 10 and 11 (lines 841 and 845) give those files the minor items alone, and the new issues with the matrix. The report's judgment call 19 says both files "keep their content under every setting".
+   - Failure: after a Minor decision with new results, one session writes only the minor items, as item 10 says, and the letter is rewritten without the other answers.
+   - Fix: name the C rule in items 10 and 11 and correct call 19.
+
+2. S, the row "A project without targets" (line 996): "A claim of the README has no target".
+   - Wrong: this round added to "targets" item 4 the case "In a project with no README", which the row's condition never meets. T line 258, "The way back of a checkpoint writes the line once the user has chosen it", is likewise false for a project with no README stage, which writes `way_back` and no line.
+   - Failure: a session working from the row does not raise the stop for results with no README.
+   - Fix: add the case to the row and limit T's bullet to a README that names a stage.
+
+3. S, "Stops", introduction (line 956): the fourteen refusals "name their cause and leave nothing".
+   - Wrong: the row "A skill not installed" now holds a refusal raised after Frame has written the README, and says `/researcher` again "resumes a project from its README".
+   - Failure: the two sentences tell the user opposite things about what the refused run left.
+   - Fix: except this case in the introduction.
+
+### Behaviour
+
+One change that the report does not state correctly: the job time under manual and automatic on a cluster (Spec 5). No other.
+
+### Declined to judge
+
+- Whether `paper`'s agents in fact leave the "Comments of the session" items out of the letter: `paper` gives every comment of such a file an item id, and only the section's own sentence marks them. A real run would settle it.
+- The figures as images: the round did not change them, and this review did not view them again.
+- The report's first run of the cases on the unchanged tree: not read again against the base.
+- The `grep -c` counts in the report's part on terms: some differ on rerun (for example "The approval of an unattended run" in S gives 6, the report 1), and no decision rests on them.
+- The whole verify list of the plan: it runs at landing.
+
+Agent usage: a0e884aa2fa1a89f9, claude-sonnet-5-6, 216856 tokens, 38 tool uses, 4.2 minutes.
+
+### Closed
+
+Every finding of this run is fixed at landing, on main, by the orchestrator:
+
+- Spec 1 and 2: `way_back` is a list with one entry per claim, and `research adopt` turns each entry into a `To do:` line.
+- Spec 3: `research adopt` carries the setting, the approval and the list of choices of the paused run into the README.
+- Spec 4: the targets of `state.json` are read under every setting when no README holds them.
+- Spec 5: the time of a run is used only under the unattended setting.
+- Spec 6: the question after a used-up approval stands in Steps 3 and in both rows of the stop "The run's configuration".
+- Standards 1: "manuscript" items 10 and 11 name the rule on the files of a revision.
+- Standards 2: the row "A project without targets" and the bullet of `references/targets.md` hold the project with no README.
+- Standards 3: the introduction of Stops names the refusal that leaves a README.
