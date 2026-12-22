@@ -57,7 +57,8 @@ dispatch:                    # or the block /spec writes (a list when plan.yaml'
   launched: 2026-12-22
   report: .scratch/32-researcher-keeps-a-project-at-the-level-of-its-claims/agents/reviews/3-report.md
   landing: not-started
-  round: 0
+  reviewer_report: ".scratch/32-researcher-keeps-a-project-at-the-level-of-its-claims/agents/reviews/3-refuter.md (a3dbc1b11ef7495f7, claude-opus-5-6, 325430 tokens, 42 tool uses, 5.2 minutes)"
+  round: 1
   brief_check: ".scratch/32-researcher-keeps-a-project-at-the-level-of-its-claims/agents/reviews/3-brief-check.md (a601705aa754e79d2, claude-opus-5-6, 280881 tokens, 37 tool uses, 4.5 minutes)"
 ```
 
@@ -73,6 +74,11 @@ A finding that is neither closed in the repair rounds nor fixed at landing is an
 - Open item B (2026-12-22), raised by the brief check of step 3. When you keep your sketch inside the new project's folder, as in `/researcher full my-project my-project/sketch.md`, the skill takes the folder for a project already underway, because it holds a file that `researcher` did not write. The run then goes to `research adopt`, which looks for finished stages in place of starting at Frame. The rule was there before this entry.
   - A. The sketch file the call names no longer counts as a file of a project underway. For it: the most natural place for the file works. Against it: it is a change of `researcher` outside this entry's goal, so it needs a small roadmap entry of its own.
   - B. It stays, and the sketch is kept beside the folder. For it: no work. Against it: nobody learns this before the run goes the wrong way.
+  - Recommended: A. The lazy option is B.
+
+- Open item C (2026-12-22), raised by run 7 of step 3. When the integrity check of a manuscript finds a small mistake, the skill corrects it with a full `/paper revision`, which ends in a prose review of the whole text. In run 7 the third failure was one phrase about a cited paper. Its correction took a peer reviewer, a draft writer, a citation check and four prose reviewers. The three rounds took the test manuscript from 552 to 1725 words by `wc -w`: 514 words came with the corrections the check asked for, and 659 with the prose reviews. None of the three failures came from a prose review. Two of them held wording that the integrity check itself had proposed and that turned out wrong. The rule was there before this entry.
+  - A. A correction round of the integrity check changes only what its corrections name and checks the citations it changed, the prose review runs once at the end, and the integrity check reads a wording against its source before it proposes it. For it: a small mistake costs a small round, correct text stays as it was, and the cause seen in run 7 is met. Against it: a prose fault brought in by a correction is seen later, and it needs a small roadmap entry of its own, since it lies outside this entry's goal.
+  - B. The round stays as it is. For it: each round leaves reviewed prose. Against it: the cost, the rewriting nobody asked for and the wrong proposals stay.
   - Recommended: A. The lazy option is B.
 
 ## Closed items (the log of what was raised and how it ended; no report carries it)
