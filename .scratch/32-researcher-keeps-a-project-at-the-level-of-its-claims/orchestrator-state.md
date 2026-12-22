@@ -57,11 +57,12 @@ dispatch:                    # or the block /spec writes (a list when plan.yaml'
   report: .scratch/32-researcher-keeps-a-project-at-the-level-of-its-claims/agents/reviews/2a-report.md
   brief_check: ".scratch/32-researcher-keeps-a-project-at-the-level-of-its-claims/agents/reviews/2a-brief-check.md (a0252051e164b5306, claude-opus-5-6, 215145 tokens, 30 tool uses, 2.8 minutes)"
   session_id: a2bb442a5183df428 (claude-opus-5-6)
+  builder_usage: 255199 tokens, 37 tool uses, 4.1 minutes
   landing: not-started
   round: 0
 - step: 3
   landing: preparing
-  brief_check: "running: a601705aa754e79d2"
+  brief_check: ".scratch/32-researcher-keeps-a-project-at-the-level-of-its-claims/agents/reviews/3-brief-check.md (a601705aa754e79d2, claude-opus-5-6, 280881 tokens, 37 tool uses, 4.5 minutes)"
 ```
 
 ## Open items (only what the user must rule on: a stop, and a proposal of the recurring-findings pass; repeated verbatim after the position line of the orchestrator's reports and the landing report until ruled or, under `self_rule: on`, until the orchestrator closes it as `plan-orchestration`'s `references/self-rule.md`, "Closing an open item", says)
@@ -72,6 +73,11 @@ A finding that is neither closed in the repair rounds nor fixed at landing is an
   - A. The two lines are brought to the new text in the commit of step 2a, which then holds four files. For it: the hub describes one skill in one way. Against it: the installed skills are still the version before this entry, so the README is ahead of them until you pin a new version. The figure of step 2a is ahead of them in the same way.
   - B. The two lines wait until you pin a new version. For it: the README matches the installed skill at every moment. Against it: nothing reminds anyone to change it, and the figure and the README disagree until then.
   - Recommended: A, since the figure and the page beside it already move now. The lazy option is B.
+
+- Open item B (2026-12-22), raised by the brief check of step 3. When you keep your sketch inside the new project's folder, as in `/researcher full my-project my-project/sketch.md`, the skill takes the folder for a project already underway, because it holds a file that `researcher` did not write. The run then goes to `research adopt`, which looks for finished stages in place of starting at Frame. The rule was there before this entry.
+  - A. The sketch file the call names no longer counts as a file of a project underway. For it: the most natural place for the file works. Against it: it is a change of `researcher` outside this entry's goal, so it needs a small roadmap entry of its own.
+  - B. It stays, and the sketch is kept beside the folder. For it: no work. Against it: nobody learns this before the run goes the wrong way.
+  - Recommended: A. The lazy option is B.
 
 ## Closed items (the log of what was raised and how it ended; no report carries it)
 
