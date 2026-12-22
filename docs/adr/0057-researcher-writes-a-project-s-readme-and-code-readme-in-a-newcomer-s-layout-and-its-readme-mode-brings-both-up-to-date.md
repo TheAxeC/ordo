@@ -1,6 +1,6 @@
 # 0057. researcher writes a project's README and code README in a newcomer's layout, and its readme mode brings both up to date
 
-Status: proposed
+Status: proposed; superseded by 0065 in what a result reaches in `## Results and how to reproduce`, now the target of its claim in place of "what was set as good enough"
 
 ## Context
 

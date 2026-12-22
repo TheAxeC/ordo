@@ -21,7 +21,7 @@ The `research` mode of `researcher` makes this layout in a new project at "resea
     .depositignore     what stays out of a public deposit of code/ (section "The deposit")
   manuscript/          the first paper
   admin/               material of the project that is no research: forms, budgets, agreements
-  notes/               other material: proofs, novelty pages, the briefs and reports of each piece of code, sections moved out of the README
+  notes/               other material: proofs, novelty pages, pivot pages, the level judge's reports, the briefs and reports of each piece, sections moved out of the README
   reviews/             real reviews of the project's papers only; no skill writes here
   logs/                the output and error file of each job, named by the job
 ```
@@ -38,17 +38,17 @@ The `research` mode of `researcher` makes this layout in a new project at "resea
 
 1. `## In short`: the project in a few sentences.
 2. `## What it is and why`, with `### The problem`, `### Why it matters` (for a method applied to a clinical dataset, its clinical relevance) and `### What it does`.
-3. `## Research questions and claims`: the section `idea` writes ("idea" item 11): each research question, then each claim with the result that would show it, the baseline and the metric.
-4. `## Data`: one `### <dataset>` per dataset, with its source, its version, its access, its local path and its cluster path, and the reason it was chosen.
+3. `## Research questions and claims`: the section `idea` writes ("idea" item 11): each research question, then each claim with its baseline, its metric and its target in the form of `references/targets.md`, "The target of a claim". A claim that has no target yet stands with the result that would show it.
+4. `## Data`: one `### <dataset>` per dataset, with its source, its version, its access, its training, validation and test data, its local path and its cluster path, and the reason it was chosen.
 5. `## Method`, with `### The approach`, each campaign's method, and `### What is not claimed`.
-6. `## Constraints and limits`: what counts as good enough, the limits on storage, compute, time and access, and the setting (manual or automatic) with its count of methods.
+6. `## Constraints and limits`: the limits on storage, compute, time and access, and the setting (manual or automatic) with its two counts of methods.
 7. `## Related work`, with `### The closest prior work`, which links the project's novelty pages, and `### What this project adds`.
-8. `## Results and how to reproduce`: one `### <result>` per result, with its number, its file under `code/results/`, the command that made it, and whether it beats the baseline and reaches what was set as good enough. A result that goes on to Consolidate below what was set is named as such.
-9. `## Papers`: each paper's folder with the results it reports, and the results a run of `revision` added to it ("revision" item 10 of `SKILL.md`).
+8. `## Results and how to reproduce`: one `### <result>` per result, with its number, its file under `code/results/`, the command that made it, the data it was read on, whether it beats the baseline and whether its claim reaches its target. The section also holds `### Methods tried and test data opened`, in the form `references/targets.md` gives.
+9. `## Papers`: one `### <paper>` per paper, written before the paper is, with its venue, the claims it reports, its venue level and the link to each report of the level judge, in the form of `references/targets.md`, "The venue level of a paper", then the paper's folder with the results it reports, and the results a run of `revision` added to it ("revision" item 10 of `SKILL.md`).
 10. `## Dead ends (do not retry)`: one `### <method>` per method that did not beat the baseline, with its folder in `code/attic/`, its diagnosis and why it failed.
 11. `## Next`: a short numbered list of the next actions, from which a finished item moves to `## Results and how to reproduce` or to `## Dead ends (do not retry)`, and for `full` the modes it runs, in order, with the mode that stands.
 12. `## Working state`, with these three `###` headings:
-    - `### The stage and campaign that stand`: the stage that stands, the campaign that stands within Experiments, each job id submitted and not yet read, a link to the brief and the two reports of each piece of code in `notes/`, for a campaign of the `revision` mode the referee comment it answers, by its id and as quoted lines, with the run folder of the revision, and beside the end of `research`, which stays the stage that stands, the end of each revision with its run folder and its comments file ("revision" items 2, 3 and 10 of `SKILL.md`).
+    - `### The stage and campaign that stand`: the stage that stands, the campaign that stands within Experiments, each job id submitted and not yet read, which of the targets, the venue, the venue level and the early check stand, a final comparison under way, a claim added after Frame with its step, each `To do:` line (`references/targets.md`, "Work to do on a finished project"), the number of comparisons with the venue level and each gap with its state, each stop that waits for the user, each proposal for a stronger claim no stop has shown, a pivot that stands with its page and the item reached, a link to the brief and the two reports of each piece in `notes/`, for a campaign of the `revision` mode the referee comment it answers, by its id and as quoted lines, with the run folder of the revision, and beside the end of `research`, which stays the stage that stands, the end of each revision with its run folder and its comments file ("revision" items 2, 3 and 10 of `SKILL.md`).
     - `### Where things live`: each folder of the tree above, or the project's own name for it in a project underway.
     - `### Cluster facts`: the cluster's facts of Frame, or the line `No cluster: the jobs run where the session runs.`
 
@@ -56,6 +56,9 @@ The `research` mode of `researcher` makes this layout in a new project at "resea
 - A section that grows past 200 lines moves to the file `notes/<slug>.md`, and the README keeps the heading with a link to the file.
 - `<slug>` is the section's heading in lower case, with each run of characters other than letters and digits written as one `-` and no `-` at either end: `## Dead ends (do not retry)` gives `dead-ends-do-not-retry`.
 - A `notes/<slug>.md` that exists is never overwritten: the file takes the next free name, `notes/<slug>-2.md`, then `-3`, and so on, as `idea` names its progress files.
+- The `readme` mode moves a target, a venue level and the tables of `### Methods tried and test data opened` word for word.
+- The `readme` mode asks no target: a project whose claims have none gets them by "targets" item 4 of `SKILL.md`.
+- The `readme` mode keeps in `## Constraints and limits` the value of what counts as good enough that an older README holds, until that item has asked the targets.
 - A section with nothing to hold yet keeps its heading and the line `None yet.`
 - The user's words reach the README as text, as the Rules bullet on the user's words says.
 
@@ -159,12 +162,14 @@ secrets/
 
 - A method that did not beat the baseline moves from its folder in `code/experiments/` to `code/attic/<campaign>-<method>/`, by a builder under a brief, so that it still runs from there.
 - `code/attic/README.md` holds one line per dead end: its folder, the command that runs it, and the entry of `## Dead ends (do not retry)` that says why it failed.
+- A proof that is a dead end stays in its file of `notes/`, which its entry in `## Dead ends (do not retry)` names.
 - `code/run_all.sh` runs no dead end, since a dead end reports no number of a paper.
 
 ## Several papers
 
 - The first paper stands in `manuscript/`, and a further paper in `manuscript-<name>/` beside it, with `<name>` one folder name of letters, digits, `-` and `_`.
 - The papers share `code/` and `code/results/`.
-- `## Papers` lists each paper's folder with the results it reports.
+- `## Papers` lists each paper under its `### <paper>`, with its folder and the results it reports.
 - `manuscript` and `integrity` run per paper: `/researcher manuscript <project folder> --manuscript <name>` writes the further paper, and `/researcher integrity <project folder>/manuscript-<name>/main.tex` checks it.
+- A further paper is held to its own venue level before it is written ("research" item 18).
 - When the user asks for it, a further paper is a new project instead: a new project folder with this layout, into whose `code/` the code the paper needs is copied, with its own README whose `### Where things live` names the project it was copied from.

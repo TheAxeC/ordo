@@ -2,12 +2,12 @@
 name: researcher
 description: "Take an idea to results and a paper. novelty: a page of closest prior work, verdicts per claim. idea: README questions and claims. research: six stages, SLURM jobs, to results and a resumable README; adopt for one underway. readme: README and code README redrafted for a newcomer. full: idea, research, manuscript. integrity: checks of references, claims, numbers, figures, ethics. manuscript: writing, review, revision. revision: referees' new results, then revision. The last three keep a run folder. Triggers on: /researcher novelty|idea|research|readme|full|integrity|manuscript|revision, is this idea new, sharpen my research idea, from a sketch to a research question, take my idea to results, run the experiments of my project, continue my research project, adopt a project underway, update my project's README, from an idea to a paper, check the integrity of my manuscript, ethics check of a paper, take my draft through review and revision, the referees asked for more experiments, revise with new results."
 metadata:
-  version: "3.1.0"
+  version: "4.0.0"
 ---
 
 # From a research idea to results and a manuscript
 
-`/researcher novelty` leaves a page of the closest prior work on each claim of an idea, with a verdict per claim, and a `.bib` of the works it confirmed, both in the project's `notes/`, and `/researcher idea` takes a rough sketch to research questions and claims in rounds of the interview and leaves a progress file and a novelty page per round in `notes/` and the questions and claims in the project's `README.md`. `/researcher research` takes the project through the stages Frame, Build, Baseline, Experiments, Compare and Consolidate, with a builder and a reviewer for each piece of code and every job on a cluster through the scheduler, and leaves the code, the results, the logs, the record of the experiments and a `README.md` from which a new session resumes, in the layout of `references/project_layout.md`; `/researcher research adopt` continues a project underway the same way, `/researcher readme` brings a project's `README.md` and the `README.md` and `.depositignore` of its code folder to that layout and leaves them as the user approved their drafts, and `/researcher full` runs `idea`, then `research` and `manuscript`, leaving what each of them leaves. `/researcher integrity` checks a finished manuscript with a fresh integrity agent and a compliance agent, and `/researcher manuscript` takes a manuscript through the stages from the writing on: Stage 2 the writing, Stage 2.5 the first integrity check, Stage 3 the review, Stage 4 the revision, Stage 3' the re-review, Stage 4' the re-revision and Stage 4.5 the final integrity check, and a run of either leaves behind the run's state, each integrity record and each compliance report, each a file of its own in its run folder (Rules). `/researcher revision` answers the referee comments on a paper of a project: each comment that needs new results is run as a campaign of the stages of `research`, and then `/paper revision` and the stages of `manuscript` for comments in hand run with the new results, leaving the new results in the project as `research` leaves them, the revised paper with its response letter, and a run folder as `manuscript` leaves it.
+`/researcher novelty` leaves a page of the closest prior work on each claim of an idea, with a verdict per claim, and a `.bib` of the works it confirmed, both in the project's `notes/`, and `/researcher idea` takes a rough sketch to research questions and claims in rounds of the interview and leaves a progress file and a novelty page per round in `notes/` and the questions and claims in the project's `README.md`. `/researcher research` takes the project through the stages Frame, Build, Baseline, Experiments, Compare and Consolidate, with each claim held to a target the user approves, each paper held to the level of its venue, a builder and a reviewer for each piece of code and every job on a cluster through the scheduler. It leaves the code, the results, the logs, the proofs, the reports of the level judge, a page for each pivot, the record of the experiments and a `README.md` from which a new session resumes, in the layout of `references/project_layout.md`; `/researcher research adopt` continues a project underway the same way, `/researcher readme` brings a project's `README.md` and the `README.md` and `.depositignore` of its code folder to that layout and leaves them as the user approved their drafts, and `/researcher full` runs `idea`, then `research` and `manuscript`, leaving what each of them leaves. `/researcher integrity` checks a finished manuscript with a fresh integrity agent and a compliance agent, and `/researcher manuscript` takes a manuscript through the stages from the writing on: Stage 2 the writing, Stage 2.5 the first integrity check, Stage 3 the review, Stage 4 the revision, Stage 3' the re-review, Stage 4' the re-revision and Stage 4.5 the final integrity check, and a run of either leaves behind the run's state, each integrity record and each compliance report, each a file of its own in its run folder (Rules). `/researcher revision` answers the referee comments on a paper of a project: each comment that needs new results is run as a campaign of the stages of `research`, and then `/paper revision` and the stages of `manuscript` for comments in hand run with the new results, leaving the new results in the project as `research` leaves them, the revised paper with its response letter, and a run folder as `manuscript` leaves it.
 
 ## Quick start
 
@@ -56,29 +56,31 @@ metadata:
    - For `revision`, the manuscript's folder is `<project folder>/manuscript/`, or `<project folder>/manuscript-<name>/` with `--manuscript <name>`, and the manuscript is the `main.tex` of that folder, and a manuscript's folder with no `main.tex` is the refusal "No paper to revise", which names `manuscript` as the mode to run first.
 4. The record of the experiments, the file `experiment-record.yaml` in the project folder: the `experiment_intake_declaration` and the `experiment_provenance[]` of Schema 9 in `references/handoff_schemas.md`, "Experiment Provenance Intake". The `research` mode writes it at its last stage. A project with no such file gets the stop "The record of the experiments".
 5. The `paper` skill's folder, with its `SKILL.md`, found from this skill's folder with every link resolved: the folder of that name beside it, and otherwise the folder of that name in a group folder beside this skill's group folder. A folder found in neither place, or that holds no `SKILL.md`, is the refusal "A skill not installed" for `integrity`, `manuscript`, `research`, `research adopt`, `full` and `revision`, and the refusal "No paper for the novelty check" for `novelty` and `idea`, each naming both paths.
-6. The `paper` skill's `templates/lookup.py`, in the folder of item 5, run as `python3 '<the paper skill's folder>/templates/lookup.py'` by the integrity agent in `integrity`, `manuscript` and `revision`, by the session in `novelty`, a run of `novelty` inside `idea` included, and by the session for the dataset of Frame in `research`. A folder that holds no such file is the refusal "lookup.py not found" for `integrity`, `manuscript`, `research`, `research adopt`, `full` and `revision`, and the refusal "No lookup.py for the novelty check" for `novelty` and `idea`.
+6. The `paper` skill's `templates/lookup.py`, in the folder of item 5, run as `python3 '<the paper skill's folder>/templates/lookup.py'` by the integrity agent in `integrity`, `manuscript` and `revision`, by the session in `novelty`, a run of `novelty` inside `idea` or `research` included, and by the session for the venue level and the dataset of Frame in `research`. A folder that holds no such file is the refusal "lookup.py not found" for `integrity`, `manuscript`, `research`, `research adopt`, `full` and `revision`, and the refusal "No lookup.py for the novelty check" for `novelty` and `idea`.
 7. For `manuscript` and `full` only, the `paper-review-panel` skill's folder, with its `SKILL.md`, found as item 5 finds the `paper` skill's folder. A folder found in neither place, or that holds no `SKILL.md`, is the refusal "A skill not installed".
 8. The environment variables `S2_API_KEY`, `OPENALEX_API_KEY` and `CROSSREF_POLITE_EMAIL`, each optional and never printed, read by `lookup.py`.
 9. For `integrity`, `manuscript` and `revision`, the two role pages the session reads and follows: `agents/pipeline_orchestrator_agent.md` for directing the stages, and `agents/state_tracker_agent.md` for the structure of the run's state.
 10. The two role pages of the agents the session starts: `agents/integrity_verification_agent.md`, read by the integrity agent, and `agents/compliance_agent.md`, read by the compliance agent.
 11. The pages the integrity agent is given with its role page: `references/integrity_review_protocol.md`, `references/plagiarism_detection_protocol.md`, `references/claim_verification_protocol.md`, `references/ai_research_failure_modes.md`, `references/ethics.md` and `references/handoff_schemas.md`.
 12. The pages the compliance agent is given with its role page: `references/compliance_checkpoint_protocol.md`, `references/prisma_trAIce_protocol.md`, `references/raise_framework.md`, `references/ai_research_failure_modes.md` and `references/handoff_schemas.md`.
-13. The pages the session reads at the step that names them: `references/pipeline_state_machine.md`, `references/mode_advisor.md`, `references/two_stage_review_protocol.md`, `references/external_review_protocol.md`, `references/score_trajectory_protocol.md`, `references/reinforcement_content.md`, `references/compliance_checkpoint_protocol.md`, `references/ai_research_failure_modes.md`, `references/ethics.md`, `references/reproducibility_audit.md`, `references/artifact_reproducibility_pattern.md`, `references/progress_dashboard_template.md`, `references/team_collaboration_protocol.md`, `templates/pipeline_status_template.md`, `references/integrity_check.md` and `references/checkpoints.md`, and for `novelty` and for `idea`, which runs it, `references/novelty_page.md`.
+13. The pages the session reads at the step that names them: `references/pipeline_state_machine.md`, `references/mode_advisor.md`, `references/two_stage_review_protocol.md`, `references/external_review_protocol.md`, `references/score_trajectory_protocol.md`, `references/reinforcement_content.md`, `references/compliance_checkpoint_protocol.md`, `references/ai_research_failure_modes.md`, `references/ethics.md`, `references/reproducibility_audit.md`, `references/artifact_reproducibility_pattern.md`, `references/progress_dashboard_template.md`, `references/team_collaboration_protocol.md`, `templates/pipeline_status_template.md`, `references/integrity_check.md` and `references/checkpoints.md`, and for `novelty`, and for `idea` and `research`, which run it, `references/novelty_page.md`.
 14. The worked runs the session reads before its first stage: `examples/full_pipeline_example.md`, a run from Stage 2, `examples/mid_entry_example.md`, a run from Stage 2.5, and `examples/integrity_failure_recovery.md`, a failed first check and its correction round.
 15. An unfinished run of the same mode for the same manuscript: a run folder in the project folder whose `state.json` holds a `pipeline_state` of `running`, `awaiting_confirmation` or `paused`. That `state.json` names the same manuscript's folder in `manuscript_folder`, and a run whose `state.json` names none counts as `manuscript/`. Its mode is the `mode` its `state.json` names, which a run of `revision` writes (Steps 3), and for a `state.json` that names none the `<mode>` of its folder's name `researcher-runs/<mode>-<date>/`.
-16. For `novelty`, the `paper` skill's `agents/citation_compliance_agent.md`, "Looking a reference up", which the Rules bullet on `lookup.py resolve` names, read by the session before its first `resolve`.
+16. For `novelty`, and for the venue level's papers in `research`, the `paper` skill's `agents/citation_compliance_agent.md`, "Looking a reference up", which the Rules bullet on `lookup.py resolve` names, read by the session before its first `resolve`.
 17. For `idea`, the sketch: the `<sketch file>` of the call, the call's text when item 1 reads it as the sketch, or else the words the user gives when the first message asks for them.
-18. For `idea`, the project's `README.md`, when it exists: its section "Research questions and claims", read for a reopening, and its other sections, left as they stand, a README in the old layout being the stop of Steps 1.
+18. For `idea`, the project's `README.md`, when it exists: its section "Research questions and claims", read for a reopening with the target of each claim, and its other sections, left as they stand, a README in the old layout being the stop of Steps 1.
 19. For `idea`, the progress files `notes/idea-<YYYY-MM-DD>.md` of the project folder, `-2`, `-3` and so on included, of which only the newest is read, for the choices it holds still open.
 20. For `research`, `research adopt`, `full` and `revision`, the project's `README.md`, its entry file, read first, in the sections of `references/project_layout.md`, "The README": its `### The stage and campaign that stand` under `## Working state`, which names the stage that stands for a project `research` started, and its `### Cluster facts`, the cluster's facts as the README records them, which Frame asks once and no later run asks again; a README in the old layout is the stop of Steps 1.
 21. For `research`, `research adopt` and `revision`, the files of the project that the completion criteria of the stages name: `code/`, `code/results/`, `code/attic/README.md`, `logs/` and the briefs and reports of `notes/code/`, or the project's own folders that `### Where things live` names.
-22. For `research`, `research adopt`, `readme` and `revision`, the pages the session reads: `references/research_stages.md` at each stage ("research" items 4 to 17, "research adopt" items 1 and 2), `references/project_layout.md` ("research" items 1, 3, 14 and 16, "research adopt" item 3, "readme" items 1 to 5), `references/research_brief.md` ("research" item 6), `references/slurm.md` at each job ("research" item 10), and `references/handoff_schemas.md`, Schema 9, with `references/artifact_reproducibility_pattern.md` for the record of the experiments ("research" item 17), each read in `revision` at the item of "research" that "revision" items 3 to 5 run.
-23. The two role pages of the agents `research` and the campaigns of `revision` start: `agents/research_builder_agent.md`, read by the builder, and `agents/research_reviewer_agent.md`, read by the reviewer, each given `references/slurm.md` with it ("research" items 7 and 8).
+22. For `research`, `research adopt`, `readme` and `revision`, the pages the session reads: `references/research_stages.md` at each stage ("research" items 4 to 17, "research adopt" items 1 and 2), `references/targets.md` at "targets" items 1 to 4 and at each item that names one of its sections, `references/pivot_page.md` at a pivot ("pivot" items 2 to 7), `references/project_layout.md` ("research" items 1, 3, 14 and 16, "research adopt" item 3, "readme" items 1 to 5), `references/research_brief.md` ("research" item 6), `references/slurm.md` at each job ("research" item 10), and `references/handoff_schemas.md`, Schema 9, with `references/artifact_reproducibility_pattern.md` for the record of the experiments ("research" item 17), each read in `revision` at the item of "research" that "revision" items 3 to 5 run.
+23. The three role pages of the agents of `research`: `agents/research_builder_agent.md`, read by the builder, and `agents/research_reviewer_agent.md`, read by the reviewer, each given `references/slurm.md` with it ("research" items 7 and 8), and `agents/level_judge_agent.md`, read by the level judge ("targets" item 3, "research" item 15). The campaigns of `revision` start the first two.
 24. For `full`, the README's section `## Next`, which records the modes `full` runs, in order, with the mode that stands ("full" item 1).
 25. For `readme`, and for `research adopt` at its item 3, the files the rewrite drafts from ("readme" item 1):
     - The project's `README.md`, when it exists.
     - The `README.md` and the `.depositignore` of the project's code folder, found as "readme" item 1 gives it, when they exist.
     - The project's files: the code, the results, `code/attic/README.md`, the notes with the novelty pages, and the manuscript of each manuscript's folder.
+26. For `research` and `research adopt`, the sources of a venue level: the reviewer guidelines of the paper's venue, and three to five of the venue's recent papers, the ones the user names among them ("targets" item 2). A source that cannot be read is handled as that item says.
+27. For `research`, `research adopt` and `revision` on a project with a claim that has no target, the places that hold its earlier wordings: the novelty pages, the progress files of `idea`, the README's git history when the project is in a git repository, and any manuscript of the project ("targets" item 4).
 
 ## Steps
 
@@ -138,7 +140,7 @@ Steps 1 to 6 run in order for `integrity`, `manuscript` and `revision`, which ne
    - Beside it, give the interaction-count budget: the round-trip caps the run enforces and the worst-case round-trip total they imply for the mode.
    - The caps are 2 full revision loops (Stage 4 and Stage 4'), one revision run for the minor items of a Minor decision at Stage 3', 8 coaching rounds after Stage 3, 5 after Stage 3', 8 coaching rounds of an external review, and 3 correction rounds at each integrity check.
    - For `revision`, write `pipeline_state: running` into `state.json` once the user confirms, as `agents/pipeline_orchestrator_agent.md`, "Writing the run's state", gives for a checkpoint passed.
-   - For `revision`, the caps are one `/paper revision` run for the comments file, 8 coaching rounds of an external review, 3 correction rounds at each integrity check, and for each campaign the counts of `research`: 3 returns of a campaign to its own start, 2 returns of a piece of code to a builder after its first review, each builder's report sent back once before its review, 2 implementation causes for one result, and the count of methods of the setting.
+   - For `revision`, the caps are one `/paper revision` run for the comments file, 8 coaching rounds of an external review, 3 correction rounds at each integrity check, and for each campaign the counts of `research`: 3 returns of a campaign to its own start, 2 returns of a piece of code to a builder after its first review, each builder's report sent back once before its review, 2 implementation causes for one result, and the two counts of methods of the setting, the methods in a row that bring a claim no closer to its target and the methods in total.
    - Ask, for the compliance agent, the AI tools used, each with its name, version, developer, stage and purpose, and the intended venue, the `user_metadata` of `agents/compliance_agent.md`, "Input contract".
    - Done when the user has confirmed the configuration, with each setting the user adjusted and the answers to the compliance questions written in `state.json`.
 6. Go on with the subsection of the mode: "novelty", "idea", "research", "research adopt", "readme", "full", "integrity", "manuscript" or "revision".
@@ -149,7 +151,7 @@ Steps 1 to 6 run in order for `integrity`, `manuscript` and `revision`, which ne
 The session does every item of this subsection itself, with no agent (Rules). `<lookup.py>` below is `python3 '<the paper skill's folder>/templates/lookup.py'` ("What it reads" 6).
 
 1. State the claims of the idea.
-   - Read the idea as "What it reads" 1 gives it, or, inside `idea`, take the candidate claims of the round of the interview ("idea" item 5).
+   - Read the idea as "What it reads" 1 gives it, or, inside `idea`, take the candidate claims of the round of the interview ("idea" item 5), inside the early check of `research` the claims no novelty page covers ("targets" item 3), and inside a pivot the claims of its alternatives ("pivot" item 4).
    - Write each claim as one sentence that says what the idea holds to be new: a method, a result, or a use of a known method on a new problem.
    - Number the claims `C1`, `C2` and so on, and show them before any search.
    - An idea that holds no claim the session can state is the stop "No claim to check", which asks the user for one.
@@ -188,6 +190,7 @@ The session does every item of this subsection itself, with no agent (Rules). `<
    - Name the page and its `.bib` by their paths, and give each claim with its verdict.
    - Say how the page reaches `paper`: the user names the `.bib` in the Existing Materials row at `paper`'s intake, so that the literature strategist starts from the confirmed works and still runs its own search (Phase 1); the page is not given as the user's own sources that let Phase 1 be skipped.
    - Inside `idea`, this item is left out, and the verdicts go into the next round of the interview ("idea" item 7).
+   - Inside `research`, this item is left out, and the page goes to the level judge ("targets" item 3) or onto the pivot page ("pivot" item 4).
    - Done when the message is sent.
 
 ### idea
@@ -197,15 +200,20 @@ The session holds the interview itself, in rounds of the interview, with no skil
 1. Look for an interview left unfinished: the newest progress file of "What it reads" 19, when it holds a choice still open.
    - Such a file is continued: its settled answers stand, its open choices are drawn again (item 4), and the first round of the interview says that it continues from that file and that answers to an earlier round of the interview are given again against this one.
    - An interview continued skips items 2 and 3.
+   - A call from `research` ("targets" item 3, "pivot" item 7) continues only a progress file that quotes the reopening evidence of that call, and otherwise goes on at item 2 whatever the newest progress file holds.
    - Done when the newest progress file holds no choice still open, or none exists, or the interview continues from it at item 4.
-2. Look for a reopening: a `README.md` whose section "Research questions and claims" holds research questions and claims, when the newest progress file holds no choice still open, or none exists.
-   - The reopening evidence is what changes the research questions: the result of the Compare stage of `research`, when that stage sends the work here, or else what the user gives at the stop "A reopening", which shows the research questions and claims that stand.
+2. Look for a reopening: a `README.md` whose section "Research questions and claims" holds research questions and claims, when the newest progress file holds no choice still open, or none exists, or the call comes from `research`.
+   - The reopening evidence is what changes the research questions:
+     - the pivot page, when a pivot of `research` sends the work here;
+     - the level judge's report, when the early check of `research` sends it here;
+     - otherwise what the user gives at the stop "A reopening", which shows the research questions and claims that stand.
    - The choices the reopening evidence bears on are open again, each with the reopening evidence beside it, and the other choices stand as the section gives them.
+   - A choice that the pivot page settles is not asked again: it is written as settled, with the user's choice of the pivot as its answer.
    - Done when no reopening stands, or the reopened choices and the reopening evidence are known.
 3. Take the sketch and write the progress file.
    - The sketch is the `<sketch file>` of the call, or the call's text when "What it reads" 1 reads it as the sketch; with neither, ask for it in the first message, the stop "The sketch". A reopening takes the section that stands and the reopening evidence in place of a sketch.
    - Make the project folder with `mkdir -p '<project folder>/notes'` when it does not exist, a new project.
-   - Write the progress file `notes/idea-<YYYY-MM-DD>.md`, with `<YYYY-MM-DD>` the local date and `-2`, `-3` and so on when that file exists: the sketch, or the reopened section with the reopening evidence, as quoted text, then one line per choice of the idea, `open` or `settled: <the answer>`, then a list of the novelty pages of the interview, empty at the start.
+   - Write the progress file `notes/idea-<YYYY-MM-DD>.md`, with `<YYYY-MM-DD>` the local date and `-2`, `-3` and so on when that file exists: the sketch, or the reopened section with the reopening evidence, as quoted text, then one line per choice of the idea, `open` or `settled: <the answer>`, then a list of the novelty pages of the interview, empty at the start, or for a pivot with the novelty page of its chosen alternative.
    - Done when the progress file, read back, holds the sketch and every choice of the idea.
 4. Draw the choices: each choice of the idea settled or open, each open one with the choices it waits on.
    - Look up each fact a choice needs, as the paragraph above says, before the choice is drawn: a dataset or a baseline the project's files name, a work in the literature.
@@ -225,7 +233,7 @@ The session holds the interview itself, in rounds of the interview, with no skil
 6. Go to item 10 when no choice is open and the settled claim has a verdict other than `done` on a page of the interview; a settled claim with no verdict goes back to item 5.
    - Done when the interview goes on to item 7 or to item 10.
 7. Ask the round of the interview, in one message, the stop "A round of the interview".
-   - The message opens with the pages of item 5, each named, and a settled claim found `done` comes first as a choice of its own: a sharpened claim, another claim, or the claim dropped.
+   - The message opens with the pages of item 5, each named, and a settled claim found `done` comes first as a choice of its own: a sharpened claim, another claim, or the claim dropped, which item 10 writes for a claim that has a target.
    - Each choice of the round of the interview has its lettered options, the pros and the cons of each, one recommendation with its reason, and the lazy option named, or "none" with the reason.
    - Each option of the claim choice is shown with its verdict and its page, or as unchecked with the stop "The searches did not run" named.
    - The message ends with the answer form: `<n> => <letter or text>` one line per choice, and `<n> Agree` to take the recommendation.
@@ -239,20 +247,26 @@ The session holds the interview itself, in rounds of the interview, with no skil
    - Done when item 6 sends the interview on to item 10.
 10. Show the section the README will hold, the stop "The end of the interview".
     - The section is `## Research questions and claims`: each research question, formed from the problem and the claims settled, then each claim with the result that would show it, the baseline and the metric, and the novelty page that covers it.
+    - A claim that has a target is shown beside its approved wording, with each line of its target.
+    - A claim that has a target is changed only by the user's answer, written as a `Changed` line of `references/targets.md`, "The target of a claim".
+    - A claim that has a target and that the user dropped, in the interview or in the choice of a pivot, stays with its target, its "Stands" line reading `dropped by the user`.
+    - `idea` changes no other line of a target.
+    - A claim that a pivot replaces is shown as the one line that section gives for it.
+    - `idea` sets no target: a claim without one gets it at Frame ("targets" item 1).
     - In a reopening, each changed research question is written with the reopening evidence that changed it and the progress file that records it.
     - The user's words go into the section as the Rules bullet on the user's words says.
     - Done when the user has confirmed the section, or corrected it and the corrected section is shown.
 11. Write the section into the project's `README.md` and close the progress file.
-    - In a `README.md` that exists, the section takes the place of the section of that heading where it stands.
+    - In a `README.md` that exists, the section takes the place of the section of that heading where it stands, with every line of each target it held kept, except the lines that item 10 changes.
     - In a `README.md` with no section of that heading, the section stands at its place in the order of `references/project_layout.md`, "The README": after the title and after `## In short` and `## What it is and why` where the README holds them, and before every other section.
     - Every other section of the README stays as it stands.
     - A project with no `README.md` gets one: a title line `# <the project folder's name>` and the section.
     - Write `The interview ended: <date>` into the progress file, with the README named.
-    - Done when the README, read back, holds the section, and the progress file holds the end line.
+    - Done when the README, read back, holds the section with each target it held, and the progress file holds the end line.
 
 ### research
 
-The session directs the work through the six stages of `references/research_stages.md`, each with its completion criterion there, and builds nothing itself (Rules). `<lookup.py>` below is `python3 '<the paper skill's folder>/templates/lookup.py'` ("What it reads" 6). Each stage ends with the README written and the stage that stands named in `### The stage and campaign that stand` (Rules).
+The session directs the work through the six stages of `references/research_stages.md`, each with its completion criterion there, and builds nothing itself (Rules). It holds each claim to its target and each paper to its venue level by `references/targets.md`, whose sections the items below name in quotes with the page. `<lookup.py>` below is `python3 '<the paper skill's folder>/templates/lookup.py'` ("What it reads" 6). Each stage ends with the README written and the stage that stands named in `### The stage and campaign that stand` (Rules).
 
 1. Read the project folder and settle where the run starts, before anything is written.
    - A folder that does not exist or is empty is a new project, which starts at item 3.
@@ -262,49 +276,92 @@ The session directs the work through the six stages of `references/research_stag
    - Any other folder is the stop "A project underway", which offers `/researcher research adopt <project folder>`.
    - Done when the run goes on at item 2 or item 3, or the stop is raised.
 2. Resume a project `research` started from its README alone.
-   - Read the README whole, then the files its `### The stage and campaign that stand` names: the brief and the two reports of the piece of code that stands, and the log and the result file of each job id it holds.
+   - Read the README whole, then the files its `### The stage and campaign that stand` names: the brief and the two reports of the piece that stands, and the log and the result file of each job id it holds.
    - A job whose log in `logs/` does not show its end has not ended: name it with its id at the stop "The jobs submitted", and poll only when the user asks for it, as `references/slurm.md`, "Submitting", gives.
-   - The item of each stage is 4 for Frame, or 5 when the README holds each answer of item 4, 9 for Build, 11 for Baseline, 12 for Experiments, 13 for Compare and 16 for Consolidate.
-   - Done when the stage and the campaign that stand and the state of each job are known, and the run goes on at the item of that stage.
+   - Read an opening of the test data that the README records, with the result `running` too, as `references/targets.md`, "Validation data and the final comparison", says.
+   - Raise again each stop that `### The stage and campaign that stand` names as waiting for the user's answer.
+   - A pivot that stands is resumed in "pivot", at the item the README names, and never at the stage it left.
+   - Work the user asks for in a call on a finished project gets its `To do:` line first, as `references/targets.md`, "Work to do on a finished project", gives.
+   - A finished project with a `To do:` line goes on where that line sends it, before item 18, as that section gives.
+   - A claim added after Frame that has not finished its steps is resumed at the step the README names (`references/targets.md`, "A claim added after Frame").
+   - A final comparison under way is resumed at the item its piece or its job has reached, 6 to 8 or 10, with Compare as the stage that stands.
+   - Take each claim whose "Stands" line reads `dropped by the user` out of "Claims it reports" of its paper.
+   - A project the README names as ended by the user raises the stop "The choice of a pivot" again, with its pivot page.
+   - A project past Frame that holds a claim with no target goes to "targets" item 4 first, unless the README names the targets as standing.
+   - A claim with no target in a README that names the targets as standing is a claim added after Frame, at the first of its steps when the README names none.
+   - Such a claim on a finished project gets its `To do:` line first.
+   - A project past Frame whose README names one of the four parts of "targets" as not standing goes to that part's item first.
+   - The item of each stage is 4 for Frame, or 5 when the README holds each answer of item 4 and names the four parts of "targets" as standing, 9 for Build, 11 for Baseline, 12 for Experiments, 13 for Compare, 16 for Consolidate and 18 for the end of `research` with no `To do:` line.
+   - Done when the stage and the campaign that stand and the state of each job are known, and the run goes on at the item of that stage, of "pivot" or of "targets", or at the step of an added claim.
 3. Make the layout of a new project, as `references/project_layout.md`, "The tree", gives it.
    - Make each folder with `mkdir -p '<project folder>/<folder>'`.
    - Write `code/attic/README.md` with a title line, only when it does not exist.
    - Write `code/README.md` with the title and the seven sections of `references/project_layout.md`, "The code README", in their order, each section holding `None yet.`, only when it does not exist.
    - Write `code/.depositignore` with the lines of `references/project_layout.md`, "The deposit", only when it does not exist.
    - Write every section of `references/project_layout.md`, "The README", in its order, each section and each fixed `###` heading its item names holding `None yet.`, except the two sections the next bullets keep.
-   - Leave out the placeholder headings `### <dataset>`, `### <result>` and `### <method>`: `## Data`, `## Results and how to reproduce` and `## Dead ends (do not retry)` hold `None yet.` until their writer adds the first `###`.
+   - Leave out the placeholder headings `### <dataset>`, `### <result>`, `### <paper>` and `### <method>`: `## Data`, `## Papers` and `## Dead ends (do not retry)` hold `None yet.` until their writer adds the first `###`, and `## Results and how to reproduce` holds it above its fixed `### Methods tried and test data opened`.
    - A `## Research questions and claims` that `idea` wrote stays as it stands, at its place in that order, after `## What it is and why` and before `## Data`.
    - A `## Next` that records the modes of `full` stays as it stands, at its place in that order, after `## Dead ends (do not retry)` and before `## Working state`.
    - A project with no README gets the title line `# <the project folder's name>`.
    - Write each folder of the tree into `### Where things live`.
    - Write `Frame` as the stage that stands in `### The stage and campaign that stand`, so that a new session resumes at Frame.
    - Done when each folder of the tree exists, `code/README.md` holds its eight headings, `code/.depositignore` holds its lines, and the README, read back, holds every section in order and names Frame as the stage that stands.
-4. Frame: ask what the run needs, the stop "Frame's questions", in one message.
-   - Take the research questions and claims, each claim with its baseline and its metric, from `## Research questions and claims` when `idea` wrote it, and ask for them when it did not.
-   - Ask what counts as good enough, and the limits on storage, compute, time and access.
-   - Ask the setting, manual or automatic. Under manual the run stops at each result that does not beat the baseline or does not reach what was set. Under automatic it tries methods by itself until a result beats the baseline or the count of methods the user gives is reached.
-   - Ask the cluster's facts when `### Cluster facts` holds none: whether the work runs on a cluster, and for a cluster its scheduler, its partitions, its account, its modules, its scratch storage and its time limits.
-   - Ask what the project is, its problem, why it matters (for a method applied to a clinical dataset, its clinical relevance), what it does and its venue, where the project's files do not hold them.
+4. Frame: ask what the run needs, the stop "Frame's questions".
+   - Each message asks everything whose earlier answers stand, so the stop takes a further message only for a question that waits on an answer.
+   - The first message asks the research questions and claims, each claim with its baseline and its metric, when `## Research questions and claims` does not hold them.
+   - The first message asks the venue of each paper or its rank, and the claims the paper reports when the claims stand ("targets" item 2).
+   - The first message asks the limits on storage, compute, time and access.
+   - The first message asks the setting, manual or automatic, each explained in the question:
+     - Under manual, the run stops at each claim below its target.
+     - Under automatic, it tries methods by itself until the claim reaches its target or the count of methods is reached (`references/targets.md`, "The count of methods").
+   - With the setting it asks the two counts of methods for the automatic setting, 3 in a row that bring the claim no closer to its target and 10 in total as the defaults.
+   - The first message asks the cluster's facts when `### Cluster facts` holds none: whether the work runs on a cluster, and for a cluster its scheduler, its partitions, its account, its modules, its scratch storage and its time limits.
+   - The first message asks what the project is, its problem, why it matters (for a method applied to a clinical dataset, its clinical relevance) and what it does, where the project's files do not hold them.
+   - The next message proposes the target of each claim ("targets" item 1), the venues of a rank, and the example papers of each named venue ("targets" item 2).
    - Give each question its options and a recommendation, from what the project's files and a lookup show.
    - Write the answers into `## Research questions and claims`, in the form `idea` writes it ("idea" item 10) when `idea` did not, into `## Constraints and limits` and into `### Cluster facts`.
    - Write the line under the title, `## In short` and `## What it is and why` with its three `###` headings, from the research questions and claims and the user's answers.
    - Write `### The closest prior work` from the project's novelty pages in `notes/`, each page linked, when the project has one.
-   - Done when the README, read back, holds each answer and each section this item writes.
+   - Then run "targets" items 1 to 3: the targets, the venue with its level, and the early check, before a dataset is chosen.
+   - Done when the README, read back, holds each answer and each section this item writes, and names the four parts of "targets" as standing.
 5. Frame: the dataset, the stop "The dataset".
    - Find candidate datasets with a web search, and the published works that report on each with `<lookup.py> search '<the dataset's name> <the task's key terms>'`.
    - Show each candidate with its size, its licence, how it is obtained, the published works that report on it and whether it fits each limit of `## Constraints and limits`, with one recommendation and its reason.
-   - Write the user's choice into `## Data`, as a `### <dataset>` with its source, its version, its access, where its raw inputs stand, by their local path and on a cluster their cluster path, and the reason it was chosen.
-   - Done when Frame's completion criterion holds and the README names Build as the stage that stands.
-6. Write the brief of one piece of code, in the form of `references/research_brief.md`, to `notes/code/<piece>-brief-<n>.md`.
-   - A piece of code is a unit a stage needs: in Build each piece the baseline needs, in Experiments a campaign's method, in Compare a dead end to keep or the fault an implementation cause names.
+   - Show with each candidate its training, its validation and its test data, as `references/targets.md`, "Validation data and the final comparison", gives them.
+   - Show with each candidate the two parts of each target that name data, "Confirmed on" and the data of the early test, for the user to approve.
+   - Filling in these two parts completes the target and is no change of it.
+   - For the claim of a pivot, show in "Confirmed on" only evidence that did not suggest the claim.
+   - When the project has no such evidence, say so and ask for a dataset that gives it.
+   - Ask nothing for a claim that needs no dataset, as `references/targets.md`, "A claim with no baseline or no dataset", says.
+   - Skip the stop when no claim needs a dataset.
+   - When a dataset cause reopens this item, a new "Confirmed on" of a target that was complete is an approved change, written as a `Changed` line.
+   - Write the user's choice into `## Data`, as a `### <dataset>` with its source, its version, its access, its training, validation and test data, where its raw inputs stand, by their local path and on a cluster their cluster path, and the reason it was chosen.
+   - Write the completed parts into each target.
+   - A call from another item than item 4 leaves the stage that stands as it was, except for a dataset cause.
+   - Done when Frame's completion criterion holds and the README names Build as the stage that stands, or the run is back at the item that called this one.
+6. Write the brief of one piece, in the form of `references/research_brief.md`, to `notes/code/<piece>-brief-<n>.md`.
+   - Before a brief is written, read each report and each result that has arrived as `references/targets.md`, "Reading against the targets", says.
+   - A piece is a unit of code or a proof that a stage needs:
+     - in Build, each early test and each piece the baseline needs;
+     - in Experiments, a campaign's method, its proof or its analysis;
+     - in Compare, a dead end to keep, the code of a final comparison, or the fault an implementation cause names;
+     - in "pivot", the small test of an alternative.
+   - The brief quotes each claim the piece serves with its target.
+   - The brief states which of the training, the validation and the test data the piece reads.
+   - The brief of a piece that reads test data names the opening it reads it in: the first one for its claim, the first one of another dataset for a claim whose method is fixed, or a further one with the user's word quoted.
+   - A further opening of data already opened for the claim, with no word of the user yet, is the stop "The test data opened again", before the brief is written.
+   - The brief of a proof names the file the builder writes: `notes/proof-<claim>.md` for the first method's proof of a claim, and `notes/proof-<claim>-<n>.md`, with `<n>` from 2, for each further method's.
+   - A proof corrected after a finding stays in its file.
+   - The proof of an earlier method stays in its file, named by its row in `### Methods tried and test data opened`.
    - The research question and the user's words reach the brief as quoted lines, as the Rules bullet on the user's words says.
    - Link the brief from `### The stage and campaign that stand`.
-   - Done when the brief, read back, holds each section of the form.
+   - Done when the brief, read back, holds each section of the form filled, a section with nothing to hold as `none` with its reason.
 7. Start the builder of `agents/research_builder_agent.md` as a fresh agent on the runner's default agent, as `plan-orchestration`'s "Launching an agent", "A fresh agent on the runner's default agent" says.
    - Give it its role page, the brief, the README and `references/slurm.md`.
-   - It works in the project's `code/`, with no worktree, no landing and no ledger.
+   - It works in the project's `code/`, and for a proof in the file of `notes/` its brief names, with no worktree, no landing and no ledger.
    - Write its report, which it returns as its final message, to `notes/code/<piece>-builder-<n>.md`, linked from the README.
    - Keep the builder's agent id beside its report.
+   - Read the report against the targets when it arrives (`references/targets.md`, "Reading against the targets").
    - A report that leaves an item of "What to build" unbuilt, with no proof that the item cannot be built as written, is sent back once to the same builder, resumed as `plan-orchestration`'s "Launching an agent", the resume, says, the message naming each such item, before item 8 starts the reviewer.
    - The builder's next report replaces `notes/code/<piece>-builder-<n>.md`.
    - A second report that still leaves an item unbuilt with no such proof is not reviewed: the session tells the user and the piece waits, the stop "A builder's report still unfinished".
@@ -312,17 +369,34 @@ The session directs the work through the six stages of `references/research_stag
 8. Start the reviewer of `agents/research_reviewer_agent.md` as a fresh agent on the runner's default agent, as `plan-orchestration`'s "Launching an agent", "A fresh agent on the runner's default agent" says.
    - Give it its role page, the brief, the builder's report, the README and `references/slurm.md`.
    - Write its report, which it returns as its final message, to `notes/code/<piece>-review-<n>.md`, linked from the README.
+   - Read the report against the targets when it arrives (`references/targets.md`, "Reading against the targets"), before any new brief and before any job.
    - Send each finding of the report back to a builder through a new brief with `<n>` one more, which quotes it (item 6), and run items 7 and 8 again.
    - A piece goes back to a builder at most twice after its first review, and a report sent back under item 7 does not count toward these two.
-   - A third review that still reports a finding that makes a result false is the stop "A piece of code that does not pass its review".
-   - Submit no job of the baseline or of the experiments from the piece before its first reviewer's report, or while its newest reviewer's report holds a finding that makes a result false; on a cluster the small local test is the one job of the piece submitted before the review, since nothing may compute on the login node and the test produces no result (`references/slurm.md`, "A small local test").
+   - A third review that still reports a finding that makes a result false, or for a proof any finding, is the stop "A piece of code that does not pass its review".
+   - Submit no job of the piece but its small local test before its first reviewer's report, or while its newest reviewer's report holds a finding that makes a result false.
+   - On a cluster the small local test is submitted before the review, since nothing may compute on the login node and the test produces no result (`references/slurm.md`, "A small local test").
    - Done when the newest reviewer's report holds no finding that makes a result false, or the stop is raised.
-9. Build: have each piece of code the baseline needs built and read, by items 6 to 8 for each piece.
-   - The pieces are the loading and the split of the dataset, the metric, the baseline method, `code/run_all.sh` and `code/paper.py`, the last two as `references/project_layout.md`, "The tree", gives them.
+9. Build: have the early tests, and then each piece of code the baseline needs, built and read, by items 6 to 8 for each piece.
+   - The first piece is the early test of each claim's riskiest assumption, one piece for each claim, or one for several claims that share an assumption.
+   - A claim the user dropped gets no early test.
+   - No other piece is briefed until the result of each early test is read against its target.
+   - An early test loads the data it needs, reads no test data, and is small in the limits it uses.
+   - For a theoretical claim, the early test is a check of the proof or a search for a counterexample.
+   - The job of an early test runs by item 10, after its review.
+   - A claim that already has a result of Baseline or of a later stage needs no early test, a result of an adopted project whose file stands included.
+   - Write each early test's result into its target and its method into the table of `### Methods tried and test data opened`.
+   - A failed early test changes the method first: diagnose it as item 14 gives, and another method for the same claim gets its own early test and counts as a method.
+   - Under the manual setting a failed early test is the stop "A claim below its target", and the other method starts on the user's word.
+   - Under the automatic setting the session goes on to the other method by itself, within the counts of `references/targets.md`, "The count of methods".
+   - An early test that shows the claim itself false goes on as `references/targets.md`, "A claim below its target", gives.
+   - The pieces after the early tests are the loading and the split of the dataset, the metric, the baseline method, `code/run_all.sh` and `code/paper.py`, the last two as `references/project_layout.md`, "The tree", gives them.
+   - A project that computes nothing has none of these pieces, and one whose claims have no baseline has no baseline method.
    - The brief of `code/run_all.sh` holds the case of a raw input missing, which names that input before any work.
    - A later piece that adds a result, a table or a figure brings `code/run_all.sh` and `code/paper.py` in line with it in its own brief, so that both stay true as results are added.
-   - Done when Build's completion criterion holds and the README names Baseline as the stage that stands.
+   - Done when Build's completion criterion holds and the README names Baseline as the stage that stands, or, for a claim added after Frame, when its early test is read and the stage stands as it was.
 10. Run each job of a stage, as `references/slurm.md` gives it.
+    - Before a job that reads the test data is submitted, write the row of its opening, as `references/targets.md`, "Validation data and the final comparison", says.
+    - Submit no such job for a further opening that the user's word does not cover: it is the stop "The test data opened again".
     - On a cluster, run each job from its script in `code/hpc/`, submitted with `sbatch` from that folder.
     - On a cluster, compute nothing on the login node.
     - Make `logs/` with `mkdir -p '<project folder>/logs'` before the first submission, since the scheduler makes no folder for a job's output.
@@ -332,46 +406,76 @@ The session directs the work through the six stages of `references/research_stag
     - Poll only when the user asks for it in the run.
     - Stop polling when the user asks.
     - A job whose log shows an error, or whose result file lacks a value the metric asks for, is the stop "A job that fails".
-    - Done when each job id stands in the README and the run has stopped, or each job has ended and its log and its result file are read.
-11. Baseline: run the baseline under the conditions of Frame, as item 10 gives a job.
+    - Done when each job id stands in the README and the run has stopped, or each job has ended, its log and its result file are read, and its result is read against the targets (`references/targets.md`, "Reading against the targets").
+11. Baseline: run the baseline on the validation data under the conditions of Frame, as item 10 gives a job.
     - Write its result to `code/results/` with the command that made it, and its entry, a `### <result>`, into `## Results and how to reproduce`.
+    - When no claim has a baseline, the stage is done at once, with the reason written into `## Results and how to reproduce`.
     - Done when Baseline's completion criterion holds and the README names Experiments as the stage that stands.
-12. Experiments: run each campaign, each with its own method and its own section in `### The stage and campaign that stand`.
+12. Experiments: run each campaign, each with its own method, or the gap of the venue level it answers, and its own section in `### The stage and campaign that stand`.
     - Write each campaign's method into `### The approach` of `## Method` when the campaign starts.
     - Have each campaign's code built and read by items 6 to 8, and run its jobs by item 10.
+    - Run each method on the validation data, and on test data only in the first opening of a gap's dataset that item 15 gives.
+    - The proof of a theoretical claim is its campaign's piece, by items 6 to 8, with no job when nothing is computed.
+    - A campaign for a gap of the venue level reads the validation data where that supplies the evidence.
     - A campaign can send the work back to its own start, with the reason in its section, at most 3 times, after which its results go on to Compare.
     - A new campaign is added with a section of its own.
     - Write each result to `code/results/` with the command that made it, and its entry into `## Results and how to reproduce`.
-    - Done when Experiments' completion criterion holds, `### The approach` names the method of each campaign, and the README names Compare as the stage that stands.
-13. Compare: read each result against the baseline and against what Frame set as good enough.
-    - Write in `## Results and how to reproduce`, for each result, whether it beats the baseline and whether it reaches what was set.
+    - Done when Experiments' completion criterion holds, `### The approach` names the method of each campaign that has one, and the README names Compare as the stage that stands, or the stage that stood for a claim added after Frame.
+13. Compare: read each result against the baseline and against the target of each claim it bears on, as `references/targets.md`, "Reading against the targets", says.
+    - Write in `## Results and how to reproduce`, for each result, the data it was read on, whether it beats the baseline and whether its claim reaches its target.
+    - Write the entry of an analysis for a gap of the venue level as `references/targets.md`, "What goes on to Consolidate and to a paper", gives.
+    - Write each method with its validation result into the table of `### Methods tried and test data opened`, and whether it brought the claim closer, as `references/targets.md`, "The count of methods", gives.
     - Write into `### What is not claimed`, with each result's comparison, what the project does not claim from it, such as a dataset or a setting the result does not cover.
+    - A limit that the approved wording of a claim covers is a weakening of that claim, read against its target, and is not written into `### What is not claimed` in its place.
     - Write into `### What this project adds`, with each result's comparison, what a result that beats the baseline adds beyond the closest prior work.
-    - Done when each result of the campaigns that stand has its entry, and the two sections hold what its comparison shows.
-14. Diagnose each result that does not beat the baseline or does not reach what was set.
+    - Done when each result of the campaigns that stand has its entry, the two sections hold what its comparison shows, and each claim's "Stands" line is written.
+14. Diagnose each result that does not beat the baseline or leaves its claim below its target.
     - Name the cause as the dataset, the method, the implementation or the research question, with the evidence from the result files, the logs and the code.
     - Write a proposal: a new method, which is a change of objective, of optimisation or of model structure; a change of the method; or another dataset.
     - Write the diagnosis and the proposal into the README, or into a file `notes/diagnosis-<campaign>-<YYYY-MM-DD>.md` that the README links.
+    - A result of a campaign for a gap of the venue level is read as evidence for that gap: with no lead over the baseline it needs no diagnosis and is no dead end.
+    - A claim that such a result weakens is diagnosed as any other.
     - A method that did not beat the baseline is a dead end: have it moved into `code/attic/` by items 6 to 8, indexed in `code/attic/README.md` and listed in `## Dead ends (do not retry)` with why it failed, as `references/project_layout.md`, "The dead ends", gives.
+    - A proof that is a dead end stays in its file, as that section gives.
     - Record each such result as guidance for the next method, as the Rules bullets on a result that does not beat the baseline say.
     - Done when each such result has its diagnosis with its cause and its proposal, and each dead end stands in `code/attic/` and in `## Dead ends (do not retry)`.
 15. Send the work on, by the setting of `## Constraints and limits`, which the user can change at any time in words.
-    - Manual: a result that does not beat the baseline is the stop "A result that does not beat the baseline", which shows its diagnosis with what was tried and the proposal.
-    - Manual: a result that beats the baseline and does not reach what was set is the stop "A result short of what was set, in `research`", which shows its diagnosis with what was tried and the proposal.
-    - Automatic: go on by itself with each proposal, one method at a time with its diagnosis written.
-    - Automatic: stop trying methods when a result beats the baseline, which goes on to Consolidate, or when the count of methods is reached, the stop "The count of methods reached".
-    - A result that beats the baseline and does not reach what was set goes on to Consolidate in the automatic setting, and in the manual setting on the user's word at its stop.
-    - Such a result is named in `## Results and how to reproduce` as below what was set, and item 18's message names it the same way.
-    - The causes below send on each result that does not go to Consolidate, and each proposal the user takes at a stop.
+    - A claim below its target or shown false goes on as `references/targets.md`, "A claim below its target", gives for the setting.
+    - A claim added after Frame goes on as `references/targets.md`, "A claim added after Frame", gives.
+    - A claim whose validation result reaches its target goes to its final comparison (`references/targets.md`, "Validation data and the final comparison").
+    - The final comparison belongs to Compare: its code is built and read by items 6 to 8 and its job runs by item 10, with Compare as the stage that stands.
+    - Name the final comparison under way, with its claim and its piece, in `### The stage and campaign that stand`.
+    - The result of the final comparison is read at item 13 again.
+    - The causes below send on each claim that the session wins back by itself, and each proposal the user takes at a stop.
     - A dataset cause reopens Frame's choice of the dataset at item 5, the stop "The dataset", in either setting.
-    - A research question cause reopens `idea` with the diagnosis as the reopening evidence, as "idea" item 2 gives it, in either setting, and Frame then runs again at item 4 on the research questions `idea` writes.
+    - A research question cause of a main claim starts a pivot ("pivot"), by itself under the automatic setting and on the user's word at the stop "A claim below its target" under the manual one.
+    - A research question cause of a supporting claim is the stop "A claim below its target", in either setting.
     - An implementation cause sends the work to Build with a brief for the fault (items 6 to 8), at most twice for one result.
-    - A third implementation cause for one result is the stop "A result that does not beat the baseline", in either setting.
+    - A third implementation cause for one result is the stop "A claim below its target", in either setting.
     - A method cause sends the work to Experiments with the new method as a campaign (item 12).
-    - A stop and the end of the count show what was tried and the next proposal, and never propose to drop the idea after one method.
+    - A stop shows what was tried and the next proposal, and never proposes to drop the idea after one method.
+    - Once every claim a paper reports has reached its target, start the level judge of `agents/level_judge_agent.md` for the comparison with the results, once for each paper, started and saved as "targets" item 3 gives it.
+    - Give it the README, the venue level with its sources, the novelty pages, the result files, the figures and the proofs, and leave out the session's own opinion of the level.
+    - A gap is what the judge says a reviewer would miss at a line partly met or not met.
+    - Each gap that more experiments can supply becomes a campaign (item 12), which counts as no method.
+    - A gap that needs data the project does not hold goes to item 5 first, the stop "The dataset", and its campaign starts after the user's pick.
+    - The pieces of code such a dataset needs are built and read first, in the gap's campaign.
+    - The campaign then runs the baseline and the claim's fixed method on that dataset's validation data.
+    - The baseline and that method run last on the dataset's test data, which is that dataset's own first opening.
+    - A gap's campaign that needs test data already opened waits until the campaigns of the other gaps have ended, and all such openings are then asked in one question, the stop "The test data opened again".
+    - After those campaigns the comparison runs once more.
+    - The comparison runs at most twice by itself for one set of claims and venue ("targets" item 3).
+    - A gap left after the second comparison, or a gap no experiment can supply at any comparison, is the stop "A gap in the venue level", in either setting, before a further campaign.
+    - Each answer of more campaigns at that stop brings one more comparison after them, and a gap left after it is the same stop.
+    - Write the number of comparisons made, with their set, and each gap with its state into `### The stage and campaign that stand`.
+    - What goes on to Consolidate is settled by `references/targets.md`, "What goes on to Consolidate and to a paper".
     - When Compare's completion criterion holds, the README names Consolidate as the stage that stands.
-    - Done when the README names the stage the work goes to, or a stop is raised.
+    - Done when the README names the stage or the pivot the work goes to, or a stop is raised.
 16. Consolidate: run `code/run_all.sh` once from the raw inputs in a clean copy of `code/`, and compare what it yields with what is reported.
+    - A project that computes nothing skips the run and its comparison, and does only the next bullet's reading and item 17.
+    - Each proof is read whole once more by a fresh reviewer, started as item 8 starts one, in place of a rerun, its report `notes/code/<piece>-review-<n>.md` with `<n>` one more than the piece's newest review.
+    - A finding of that reading sends the work back to Experiments, and Consolidate then has the proof read once more.
+    - A second such reading with a finding is the stop "A number that does not reproduce".
     - Make the clean copy with `rsync -a --exclude '/data/' --exclude '/results/' --exclude '/figures/' --exclude '/attic/' '<project folder>/code/' '<copy>/'`, which copies none of the four folders.
     - `<copy>` is the folder `code` inside a folder `mktemp -d` makes, on the scratch storage `### Cluster facts` names on a cluster.
     - Make `logs/` beside `<copy>` with `mkdir -p`, so that the job scripts' `../../logs/` of `references/slurm.md` writes there.
@@ -382,18 +486,24 @@ The session directs the work through the six stages of `references/research_stag
     - A second reproduction run that still differs is the stop "A number that does not reproduce".
     - Copy the reproduction run's logs into the project's `logs/` with `cp`, then remove the folder `mktemp -d` made with `rm -r` once the comparison is written.
     - Bring `code/README.md` to the layout of `references/project_layout.md`, "The code README", from the code the reproduction run ran, its command and the files it yielded, once the comparison shows no difference beyond its tolerance.
-    - Done when the comparison shows no difference beyond that tolerance and `code/README.md`, read back, holds the eight headings of that layout, or the stop is raised.
+    - Done when each proof has been read with no finding, and, for a project that computes, the comparison shows no difference beyond that tolerance and `code/README.md`, read back, holds the eight headings of that layout, or the stop is raised.
 17. Consolidate: write the record of the experiments, `experiment-record.yaml` in the project folder, in the form of Schema 9 of `references/handoff_schemas.md`, "Experiment Provenance Intake".
     - Write `experiment_intake_declaration` with `status: experiments_declared`, `declared_at` and `declared_by: scholar`.
+    - A project that computes nothing gets `status: no_experiments_declared` and an empty `experiment_provenance[]`, and the next two bullets do not apply.
     - Write one entry of `experiment_provenance[]` for each experiment of `## Results and how to reproduce`: its `experiment_id`, its `title`, its `repro_lock` in the shape of `references/artifact_reproducibility_pattern.md`, its `planned_vs_executed[]` with each result file, metric and value, and its `known_limitations[]`.
     - Fill each entry's `negative_results[]` from the dead ends of `## Dead ends (do not retry)` for that experiment: a list the integrity check holds claims against, which is never manuscript content.
     - Load the file as YAML after the write, and check that it holds one entry for each experiment of `## Results and how to reproduce`.
     - Done when Consolidate's completion criterion holds, so that the stop "The record of the experiments" does not arise for this project, and the README names the end of `research` as the stage that stands.
 18. End the run.
     - Write `## Next` with the next actions, as a short numbered list.
-    - Write `## Papers` with each paper the results serve.
-    - Name the results, `experiment-record.yaml` and the comparison of item 16 by their paths, each result below what was set named as such, and give the line `/researcher manuscript <project folder>` for the first paper and `/researcher manuscript <project folder> --manuscript <name>` for a further one.
+    - Write into `## Papers`, under each `### <paper>`, the results it reports.
+    - Name the results, `experiment-record.yaml` and the comparison of item 16 by their paths, name each claim with its target, each approved change of it and each gap of a venue level the user went on with, and give the line `/researcher manuscript <project folder>` for the first paper and `/researcher manuscript <project folder> --manuscript <name>` for a further one.
+    - Show each stronger claim that no stop has shown yet (`references/targets.md`, "A stronger claim").
+    - A stronger claim the user agrees to here goes back to work, as `references/targets.md`, "Work to do on a finished project", gives.
     - A further paper the user asks for in words is written in `manuscript-<name>/`, or as a new project that copies the code it needs when the user asks for that, as `references/project_layout.md`, "Several papers", gives.
+    - A paper named after Frame gets its venue, its claims, its venue level and its early check by "targets" items 2 and 3, and its comparison with the venue level by item 15, with Compare as the stage that stands, before its `manuscript` line is given.
+    - Until each is done for such a paper, the README names its venue, its venue level and its early check as not standing, so that item 2 resumes them.
+    - When that comparison asks for no campaign, the run comes back to this item, with the end of `research` as the stage that stands.
     - Inside `full`, this item is left out, and `full` goes on at its item 5.
     - Done when the message is sent.
 
@@ -404,11 +514,12 @@ The adopt mode reads a project underway that `research` did not start, moves not
 1. Read the README first, when it is usable, and check each stage it calls done.
    - A usable README holds the section `### The stage and campaign that stand` under `## Working state`.
    - Check each stage the README calls done, in stage order, against its completion criterion in `references/research_stages.md`, in the project's files.
-   - A result that is partial, unfinished or below what Frame set as good enough counts as not done.
+   - A result that is partial, unfinished or leaves its claim below its target counts as not done.
+   - What Frame and Build ask of the targets, the venue, the venue level, the early check and the early tests, and what Baseline asks of a validation result, is left out of this check for a project whose claims have no targets, since item 4 sets it.
    - The first stage whose completion criterion fails is where the run continues.
    - Done when that stage is known, or the README is not usable.
 2. With no usable README, read the project against each stage in order, the stop "What the adopt mode found".
-   - Show, for each stage, what the files show of it, with the file that shows it, and whether its completion criterion holds, a result that is partial, unfinished or below what was set counted as not done.
+   - Show, for each stage, what the files show of it, with the file that shows it, and whether its completion criterion holds, read as item 1 reads it.
    - The first stage whose completion criterion fails is where the run continues.
    - Done when the user has confirmed what was found, once, with each correction the user gives.
 3. Bring the README to the layout of `references/project_layout.md`, "The README", by the readme mode's rewrite, "readme" items 1 to 5, with its stop "The README drafts".
@@ -417,8 +528,119 @@ The adopt mode reads a project underway that `research` did not start, moves not
    - The draft names the stage of item 1 or item 2 in `### The stage and campaign that stand`.
    - A project with no README gets its README drafted by the rewrite, from the project's files and what item 2 found.
    - Done when the README, read back, is the draft the user approved, and names the stage of item 1 or item 2.
-4. Go on as `research` from that stage, at the item "research" item 2 names for it.
+4. Set the targets, then go on as `research` from that stage, at the item "research" item 2 names for it.
+   - When the README holds a claim with no target, run "targets" item 4 first, before any further work.
+   - "targets" item 4 names the stage where the work goes on after it.
    - Done when the last item of "research" is done.
+
+### targets
+
+The session holds each claim to a target and each paper to a venue level that the user approved. "research" item 4 runs items 1 to 3 at Frame, and `research`, `research adopt` and `revision` run item 4 on a project whose claims have no targets. The four parts are the targets, the venue, the venue level and the early check. As each part is settled, the session writes into `### The stage and campaign that stand` which of the four stand, the early check with its set of claims and venue, so that a new session goes on at the first that does not.
+
+1. Set the target of each claim that has none.
+   - Propose each part of the form of `references/targets.md`, "The target of a claim", from the README, the novelty pages and a lookup, with a recommendation, at the stop "Frame's questions", or for item 4 at its own stop.
+   - Leave "Confirmed on" and the data of the early test to the stop "The dataset", since they name data.
+   - Propose these two parts here for a claim that needs no dataset.
+   - Move the result that would show the claim, which `idea` writes under it, into "Needs", so that it stands once.
+   - Write the target the user approves under its claim, with the approved wording as the user approved it.
+   - A claim whose target the user has not answered is asked again in the next message of the stop.
+   - Done when each claim, read back in the README, has its target.
+2. Settle the venue of each paper and write its venue level.
+   - Ask one named venue for each paper and the claims the paper reports, each approved by the user.
+   - When the user names a rank such as A*, propose two or three venues of that rank that fit the topic, each with its reason, and the user picks one before any level is written.
+   - Read the venue's reviewer guidelines from its own pages, in this run.
+   - Take three to five of the venue's recent papers closest to the topic: the two or three the user names, completed by the session's search, or found by the session when the user names none.
+   - Aim the search at the stronger papers of the venue, such as its award papers and its most cited ones, and never at the weakest it accepted.
+   - Write what a paper shows from text of the paper read in this run, and never from its abstract alone.
+   - Confirm each paper as the Rules bullet on `lookup.py resolve` says.
+   - Guidelines that cannot be read are named as not read, and the papers are then the source of their lines.
+   - A paper that cannot be read is replaced by the next closest one, at most five replacements for one venue level, and fewer than three papers are named as such with the reason.
+   - When neither the guidelines nor two papers can be read, ask the user for them at the stop "Frame's questions", and write no level until they are read.
+   - Write the venue, the claims and the table of six lines into `## Papers`, in the form of `references/targets.md`, "The venue level of a paper".
+   - Done when each paper, read back in the README, has its venue, its claims and its table with a source for each line.
+3. Run the early check of each paper, before a dataset is chosen and before anything is built.
+   - Check each claim that no novelty page covers with `novelty`, items 1 to 6, one run for all of them.
+   - Start the level judge of `agents/level_judge_agent.md` as a fresh agent on the runner's default agent, as `plan-orchestration`'s "Launching an agent", "A fresh agent on the runner's default agent" says.
+   - Give it its role page, the README, the venue level with its sources and the novelty pages, and leave out the session's own opinion of the level.
+   - It judges the lines Contribution and Difference, as if every claim held.
+   - Write its report, which it returns as its final message, to `notes/level-<YYYY-MM-DD>.md`, with `-2`, `-3` and so on when that file exists, linked from the paper's `### <paper>`.
+   - A line not met is the stop "A line of the early check not met", in either setting.
+   - At that stop the user strengthens the idea, takes another venue or goes on:
+     - A strengthened idea reopens `idea` with the judge's report as its reopening evidence ("idea" item 2), and items 1 to 3 then run for what changed.
+     - Another venue runs item 2 again for it, and then this item.
+     - Going on writes the line under the paper as not met and gone on with by the user.
+   - A line partly met is no stop: write it under the paper with what would make it met, and show it at the next stop.
+   - The check runs once for each set of claims and venue the user approved.
+   - A new wording of a claim, a claim added, replaced or dropped, or another venue makes a new set, and a changed need alone makes none.
+   - A new set approved after Frame gets its check before the next brief is written, except in `revision`, where no level judge runs.
+   - Done when each paper has its report for its set, and each line not met has the user's answer.
+4. Set the targets of a project that has none, once, before any further work: the stop "A project without targets".
+   - It runs in `research adopt` once the README stands ("research adopt" item 4), in `research` when it resumes ("research" item 2), and in `revision` before the first campaign ("revision" item 3).
+   - Recover the earliest wording of each claim from the places of "What it reads" 27, and name the file or the commit of each.
+   - Read the README's git history with `cd '<project folder>' && git log --reverse -p -- README.md`.
+   - Show the earliest wording beside the current one, and say for each claim whether the current one is narrower and where it changed.
+   - Propose each target from the stronger wording, by item 1, with "Confirmed on" named from the project's data.
+   - Show the value of what counts as good enough that an older README holds in `## Constraints and limits` as the proposed lead, and take it out of that section once the targets stand.
+   - Ask the training, the validation and the test data of a dataset whose `### <dataset>` does not name them, proposed from the code.
+   - Write both counts of methods into `## Constraints and limits`, an older count read as `references/targets.md`, "The count of methods", gives and a count no line holds at its default.
+   - Write the methods tried and the openings of the test data that the files show into `### Methods tried and test data opened`.
+   - A result already on test data counts as its claim's opening.
+   - Such a result counts as its claim's final comparison when its method was not chosen on that data.
+   - Name at the stop each claim whose method was chosen on test data, with the data that could confirm it: it needs a final comparison on evidence that was not used for the choice.
+   - Then run items 2 and 3, except in `revision`, which asks no venue and starts no level judge.
+   - Outside `revision`, the work goes on from the stage that stood before the targets were asked, or from Compare when that stage is later and a claim has not reached its target or no comparison with the venue level stands.
+   - In `revision` the stage that stands stays as it was, and the run goes on to the campaigns.
+   - In `revision`, a finished project with a claim that has not reached its target, or with no comparison with the venue level, gets a `To do:` line for it (`references/targets.md`, "Work to do on a finished project").
+   - An absent target sends no project back to Frame.
+   - A claim with no result gets its early test by "research" item 9 before any other piece is briefed, with the stage unchanged.
+   - Done when each claim has its target, each part this item runs stands in the README, and the README names the stage where the work goes on.
+
+### pivot
+
+A pivot replaces a research question by an alternative drawn from what was learned. It starts from any stage, once the evidence shows a main claim false or a diagnosis names the research question of a main claim, by itself under the automatic setting and on the user's word under the manual one. The user can also ask for it at the stops "A claim below its target" and "A gap in the venue level", or in a call of `research` on a finished project, and no claim is then called false. No pivot runs in `revision`.
+
+1. Check the evidence the pivot rests on.
+   - The evidence that shows a claim false comes from a piece whose newest reviewer's report holds no finding that makes a result false.
+   - When that report holds one, the finding is answered first ("research" item 8), and no pivot starts.
+   - For a pivot the user asked for on a claim that is not false, the evidence is the level judge's report, the evidence of the stop where the user asked, or the user's words in the call of `research`, quoted.
+   - Done when the evidence stands with its file or as the user's quoted words, or the work is back at "research" item 8.
+2. Write the pivot page and name the pivot in the README.
+   - Write `notes/pivot-<YYYY-MM-DD>.md`, with `-2`, `-3` and so on when that file exists, in the form of `references/pivot_page.md`, with its sections on the claim, on why the question is left and on what was learned.
+   - Write into `### The stage and campaign that stand` that a pivot stands, with its page and the item reached, before each job of the pivot and at the end of each of its items.
+   - Done when the page, read back, holds those sections and the README names the pivot.
+3. Draw three to five alternatives from what was learned, of more than one kind.
+   - Draw fewer when the evidence supports fewer, with the reason on the page.
+   - Each alternative holds every line `references/pivot_page.md`, "The form", gives it, its level against the original target among them.
+   - Each alternative holds a positive claim, and none reports the failed claim or a result that does not beat the baseline as a finding.
+   - With no alternative that the evidence supports, go on at item 6.
+   - Done when the page holds each alternative, or the reason for none.
+4. Check the alternatives with one run of `novelty`, items 1 to 6, over their claims.
+   - An alternative found `done` is sharpened once beyond the works the page names and checked in one more run, or dropped.
+   - A sharpened alternative found `done` in that run is dropped.
+   - Write each verdict with its novelty page onto the pivot page.
+   - With no alternative left, go on at item 6.
+   - Done when each alternative left has a verdict other than `done`.
+5. Test the riskiest assumption of the strongest two or three alternatives, or of the one that is left, once each.
+   - Each test is a piece by "research" items 6 to 8 and its job runs by "research" item 10, as "research" item 9 gives an early test.
+   - Each test reads data that is no test data.
+   - Each result is read against the alternative's proposed target, and none raises the stop "A claim below its target".
+   - Write each result onto the page, and drop an alternative whose test shows its assumption wrong.
+   - Done when each test's result stands on the page with its reviewer's report.
+6. Stop for the user's choice, in either setting: the stop "The choice of a pivot".
+   - Recommend the strongest alternative at or above the original target.
+   - Label each alternative below the original target as such, and recommend one only when none is at or above it, with that said.
+   - When no alternative is left, say so with the reason, recommend the way the evidence supports best, and offer one new draw of alternatives on the user's word, which goes on at item 3.
+   - Write the user's answer onto the page.
+   - Done when the user has answered.
+7. Carry out the user's choice.
+   - An alternative, or a question the user names in its place, goes to `idea` with the pivot page as its reopening evidence ("idea" item 2), which writes the question and the claim into the README and asks only the choices the page leaves open.
+   - `idea` writes the claim that is left as the one line `references/targets.md`, "The target of a claim", gives for a replaced claim, and each other claim the choice drops as "idea" item 10 gives.
+   - Bring "Claims it reports" of each paper to the claims that stand.
+   - Frame then runs again at "research" item 4 for what the new claim lacks: its target, its paper's venue level when the venue changed, its early check and its data.
+   - The small test of the chosen alternative counts as its early test when it tested its riskiest assumption.
+   - A claim the user keeps, with another method, goes on as a campaign ("research" item 12), or in Build as the next early test ("research" item 9), and the user's word extends a count of methods that was reached.
+   - A project the user ends is named as ended, with the date, and its pivot page, in `### The stage and campaign that stand` ("research" item 2).
+   - Done when the README names Frame, the stage of the kept claim or the end of the project in place of the pivot.
 
 ### readme
 
@@ -480,10 +702,10 @@ The readme mode drafts a project's `README.md`, and the `README.md` and `.deposi
 2. Run `idea` as "idea" gives it, with the call's sketch: its `<sketch file>`, or its text when "What it reads" 1 reads it as the sketch.
    - Done when the last item of "idea" is done.
 3. Show the modes it will run and the ones it leaves out, each with its reason, the stop "The modes of full".
-   - Leave `research` out for a review paper, and when results exist that the adopt mode's reading ("research adopt" items 1 and 2) counts as done, with `manuscript` run on them.
-   - Count results that exist but are partial, unfinished or below what Frame set as not done.
-   - Run `research` on a project that holds only what `idea`, `novelty` and `full` write, and on a project `research` started ("research" item 1).
-   - Run `research adopt` on a project underway that `research` did not start.
+   - Leave `research` out for a review paper, and when results exist that the adopt mode's reading ("research adopt" items 1 and 2) counts as done and each claim has its target, with `manuscript` run on them.
+   - Count results that exist but are partial, unfinished or leave their claim below its target as not done.
+   - Run `research` on a project that holds only what `idea`, `novelty` and `full` write, and on a project `research` started ("research" item 1) that the next bullet does not name.
+   - Run `research adopt` on a project underway that `research` did not start, and on a project whose results stand and whose claims have no targets.
    - Write the modes, in order, with the mode that stands, into `## Next`.
    - Done when the user has confirmed, once, and `## Next` holds the modes.
 4. Run `research` or `research adopt`, when the modes hold it, as its subsection gives it.
@@ -491,13 +713,19 @@ The readme mode drafts a project's `README.md`, and the `README.md` and `.deposi
    - Write the mode that stands into `## Next`.
    - Done when "research" item 17 is done, or the run has stopped at one of its stops.
 5. Check the results before `manuscript`, when `research` or `research adopt` ran.
-   - Name each result that is partial, unfinished or below what Frame set as good enough as such, at the stop "A result short of what was set".
+   - Name each result that is partial or unfinished, and each claim below its target, as such, at the stop "A result short of its target".
    - Go on to `manuscript` on such a result only with the user's word.
-   - The stop offers `manuscript` only for a result that beats the baseline.
-   - For a result that does not beat the baseline, the stop offers the next proposal of Compare and the way back to Experiments ("research" item 15), and never `manuscript`.
-   - Done when each result the paper reports beats the baseline and reaches what was set, the user's word sends a result that beats the baseline on to `manuscript`, or the run has gone back to Experiments.
+   - The user's word to go on with a claim below its target is an approved change of that target, written as `references/targets.md`, "The target of a claim", gives it.
+   - The stop offers `manuscript` only for what `references/targets.md`, "What goes on to Consolidate and to a paper", lets go on.
+   - For a claim whose result does not beat the baseline, the stop offers the next proposal of Compare and the way back to Experiments ("research" item 15), and never `manuscript`.
+   - Done when each claim the paper reports rests on a result that beats the baseline and has reached its target, as approved or as changed by the user, the user's word sends a partial or unfinished result that beats the baseline on to `manuscript`, or the run has gone back to Experiments.
 6. Run `manuscript` as "manuscript" gives it, for `/researcher manuscript <project folder>`, with Steps 2 to 5 first.
    - Say that the mode before ends and `manuscript` begins.
+   - Show at the stop "The run's configuration" of Steps 5 each proposal for a stronger claim that no stop has shown yet (`references/targets.md`, "A stronger claim").
+   - The user's yes to one sends `full` back to item 4, after three writes:
+     - the approved change, with its line of `references/targets.md`, "Work to do on a finished project";
+     - the run folder Steps 3 just made, removed;
+     - `research`, or `research adopt` for a project `research` did not start, written into `## Next` among the modes and as the mode that stands.
    - Write `manuscript` as the mode that stands into `## Next`.
    - Done when the last item of "manuscript" is done, and `## Next` records that the modes of `full` have run.
 
@@ -605,7 +833,7 @@ The readme mode drafts a project's `README.md`, and the `README.md` and `.deposi
 
 ### revision
 
-`revision` answers one comments file of referee comments on the paper of the manuscript's folder ("What it reads" 3), in this order: the split of the comments, a campaign for each results comment, one Consolidate, Stage 2.5 the first integrity check, the coaching, `revision-comments.md`, one `/paper revision` as Stage 4, the completeness check, and Stage 4.5 the final integrity check. The campaigns and Consolidate run the items of "research" that the items below name, the stages from Stage 2.5 on run the items of "manuscript" that they name, each item as its subsection gives it, and Frame is not run again, except its choice of a dataset for a results comment that needs a dataset the project does not hold (item 3).
+`revision` answers one comments file of referee comments on the paper of the manuscript's folder ("What it reads" 3), in this order: the split of the comments, a campaign for each results comment, one Consolidate, Stage 2.5 the first integrity check, the coaching, `revision-comments.md`, one `/paper revision` as Stage 4, the completeness check, and Stage 4.5 the final integrity check. The campaigns and Consolidate run the items of "research" that the items below name, the stages from Stage 2.5 on run the items of "manuscript" that they name, each item as its subsection gives it, and Frame is not run again, except its choice of a dataset for a results comment that needs a dataset the project does not hold, and the targets of a project whose claims have none (item 3). No pivot and no level judge runs in `revision`.
 
 1. Settle where the run stands, and keep it in `state.json` at each item, in the structure of `agents/state_tracker_agent.md`, "Tracked State Structure", with the keys below, which the other items name.
    - `current_stage` names the part that stands: `split` for item 2, `campaigns` for items 3 and 4, `consolidate` for item 5, and then `2.5`, `4`, `3p` and `4.5`, the stages of "manuscript" that items 6 to 10 run.
@@ -621,6 +849,7 @@ The readme mode drafts a project's `README.md`, and the `README.md` and `.deposi
      - `state`: `open`, `in_campaign`, `answered_by_results` or `answered_in_text`.
      - `campaign`: the campaign's folder name under `code/experiments/`, or `null`.
      - `results`: the entries of `## Results and how to reproduce` that answer it, or an empty list.
+     - `test_data`: `open_again` for a comment whose opening of test data already opened the user's confirmation of the split allows (item 2), or `null`.
    - `pipeline_state` is `awaiting_confirmation` at each stop of items 2 to 5 that waits on the user's answer, as `agents/pipeline_orchestrator_agent.md`, "Writing the run's state", gives for a checkpoint.
    - `pipeline_state` is `paused` at the stop "The jobs submitted", where the session ends while the jobs run; in `revision` it marks that stop as well as a pause the user asks for.
    - `pipeline_state` is `running` again once the user answers or the run is continued, so that Steps 2 offers the run after any of these stops.
@@ -633,9 +862,12 @@ The readme mode drafts a project's `README.md`, and the `README.md` and `.deposi
    - A comment with a commitment of type `add_experiment` or `add_analysis` is a results comment, and every other comment is a text comment: the types the coach gave decide, never the session's own reading of a comment.
    - Show the split at the stop "The split of the comments": each comment with its id, its commitments and their types, under results comments or under text comments.
    - A comment the user moves to the other side counts as a comment of that side from then on, so a text comment moved to results work gets its campaign at item 3.
+   - Mark at the stop each comment that needs test data already opened, read from `### Methods tried and test data opened`, or for a project without that table from the results its files show, with the dataset and how often it was opened.
+   - The user's confirmation of the split is the user's word for one such opening for each comment marked.
    - Write the split into `revision_comments` with `split_confirmed: true` (item 1), and each results comment, by its id and as quoted lines, into `### The stage and campaign that stand`.
    - Done when the user has confirmed the split and the README names each results comment.
 3. Run each results comment as one campaign of the project's Experiments stage, by "research" items 6 to 15, one comment at a time.
+   - Before the first campaign, a project whose README holds a claim with no target gets its targets by "targets" item 4, the targets alone.
    - A results comment that needs a dataset the project does not hold first has that dataset chosen by "research" item 5, the stop "The dataset" with its candidates, their size, licence and fit to `## Constraints and limits`, for that comment only.
    - The dataset chosen is written into `## Data` beside the project's dataset, as a `### <dataset>` of its own.
    - Frame's questions of "research" item 4 are not asked again.
@@ -643,16 +875,22 @@ The readme mode drafts a project's `README.md`, and the `README.md` and `.deposi
    - Each brief of a campaign quotes, beside the research question, the results comment the campaign answers, as quoted lines, `> `, so that the builder and the reviewer read the code against the comment.
    - Write `state: in_campaign` and the campaign's folder name into the comment's entry of `revision_comments` when its campaign starts.
    - Each campaign's section in `### The stage and campaign that stand` names the comment it answers by its id, and the run folder of the revision, so that a new session resumes the revision from the README (item 1).
-   - Each campaign keeps the counts of `research`: 3 returns to its own start ("research" item 12), 2 returns of a piece of code to a builder ("research" item 8), each builder's report sent back once before its review ("research" item 7), 2 implementation causes for one result and the count of methods of the setting ("research" item 15).
+   - Each campaign keeps the counts of `research`: 3 returns to its own start ("research" item 12), 2 returns of a piece of code to a builder ("research" item 8), each builder's report sent back once before its review ("research" item 7), 2 implementation causes for one result ("research" item 15) and the two counts of methods of the setting, counted for the campaign and not for a claim (`references/targets.md`, "The count of methods").
    - Compare reads each result of the campaign against the baseline as "research" items 13 and 14 give it, and for a comment that asks for a new baseline it reads the project's method against that new baseline.
-   - "research" item 15 sends the work on with its stops as they stand, except for the causes and the count that item 4 gives.
-   - A results comment is answered when a result of its campaigns beats the baseline, a result that does not reach what Frame set as good enough named as below what was set in `## Results and how to reproduce`, and its entry of `revision_comments` then holds `state: answered_by_results` and those results.
+   - A lead over that new baseline that is smaller than the target of a claim puts the claim below its target, since the paper will report that baseline.
+   - A claim that a campaign weakens below its target is the stop "A claim below its target", by `references/targets.md`, "A claim below its target".
+   - An opening of test data that the user's confirmation of the split allows runs with no second question, its row written with those words, and any further opening of it is the stop "The test data opened again".
+   - "research" item 15 sends the work on with its stops as they stand, except for the causes and the counts that item 4 gives and its bullets on the pivot and the level judge.
+   - A results comment is answered when a result of its campaigns beats the baseline, once each claim the campaign left below its target has the user's answer at the stop "A claim below its target", and its entry of `revision_comments` then holds `state: answered_by_results` and those results.
    - Done when each results comment is answered, or is answered in text alone at the stop of item 4.
 4. Stop at a results comment that the results do not answer yet: the stop "A comment the results do not answer yet".
-   - It arises at a diagnosis whose cause is the dataset or the research question, which "research" item 15 sends to Frame or to `idea`, since neither runs in `revision`.
-   - It arises under the automatic setting when the count of methods is reached with no result that beats the baseline, in place of the stop "The count of methods reached".
-   - It arises under the manual setting when the user, at the stop "A result that does not beat the baseline", stops trying methods for the comment.
-   - It shows the comment, each method tried with its result against the baseline, the diagnosis with its cause and the next proposal, and for a dataset or a research question cause the line `/researcher research <project folder>`, which runs on the changed question outside the revision.
+   - It arises at a diagnosis whose cause is the dataset, which "research" item 15 sends to Frame, or the research question, for which it starts a pivot, since neither runs in `revision`.
+   - It arises under the automatic setting when a count of methods is reached with no result that beats the baseline, in place of the stop "A claim below its target".
+   - It arises under the manual setting when the user, at the stop "A claim below its target", stops trying methods for the comment.
+   - It arises at once under the manual setting when a result does not beat the baseline and weakens no claim.
+   - It shows the comment, each method tried with its result against the baseline, the diagnosis with its cause and the next proposal, and for a dataset or a research question cause the line `/researcher research <project folder>`, which runs on the changed dataset or question outside the revision.
+   - Before that line is offered, the work it starts is written into the README, as `references/targets.md`, "Work to do on a finished project", gives.
+   - The stop asks whether that work is wanted, and its line is removed on a no.
    - The user's word sends the next proposal on as a new campaign at item 3, or has the comment answered in text alone: the response says what the revision does instead, as `paper`'s response letter does for a comment it declines, and names no result that does not beat the baseline.
    - Done when the comment is back at item 3, or its entry of `revision_comments` holds `state: answered_in_text`.
 5. Consolidate, once every results comment is answered: run "research" items 16 and 17 once for the revision, the reproduction run and the record of the experiments written again with the results of the campaigns.
@@ -685,7 +923,7 @@ The readme mode drafts a project's `README.md`, and the `README.md` and `.deposi
 
 ## Stops
 
-The checkpoints wait for the user, and so does every other row but the fourteen refusals at the end, which name their cause and leave nothing. A run of `paper` or `paper-review-panel` stops at its own stops, which its `SKILL.md` gives.
+The checkpoints wait for the user, and so does every other row but the fourteen refusals at the end, which name their cause and leave nothing. A run of `paper` or `paper-review-panel` stops at its own stops, which its `SKILL.md` gives. The next stop of a run that holds a proposal for a stronger claim, whichever mode raises it, also shows that proposal (`references/targets.md`, "A stronger claim"). A stop of `research`, whatever it is, also shows each partly met line of an early check ("targets" item 3) that no stop has shown yet.
 
 | Stop | When | What it shows | What resumes it |
 |---|---|---|---|
@@ -693,7 +931,7 @@ The checkpoints wait for the user, and so does every other row but the fourteen 
 | A README in the old layout | A call of `idea`, `research`, `research adopt`, `full` or `revision` on a project whose `README.md` is in the old layout of `references/project_layout.md`, "A README in the old layout", before any item of the mode (Steps 1) | That the README is in the old layout, and the line `/researcher readme <project folder>` | `/researcher readme <project folder>`, whose drafts the user approves and which writes the README, then the call again |
 | An unfinished run | A run folder of the same mode holds an unfinished state (Steps 2) | The Progress Dashboard of that run and the stage it stopped at | The user continues that run from its stage, or starts a new run |
 | The record of the experiments | The project folder holds no `experiment-record.yaml` (Steps 4) | The question, asked once, whether the paper reports experiments of its own, with the result files found | The user's answer and, with experiments, the record built with the user, written before the run goes on |
-| The run's configuration | Before the first stage (Steps 5) | The entry stage, the run or depth of each stage, the token estimate, the interaction-count budget and the questions of the compliance agent | The user confirms or adjusts it and answers the questions |
+| The run's configuration | Before the first stage (Steps 5) | The entry stage, the run or depth of each stage, the token estimate, the interaction-count budget and the questions of the compliance agent, and in `full` each proposal for a stronger claim not shown yet ("full" item 6) | The user confirms or adjusts it and answers the questions, and a yes to a stronger claim sends `full` back to `research` |
 | The checkpoint after Stage 2 | `/paper full` has ended (manuscript item 4) | The FULL or SLIM checkpoint of `references/checkpoints.md` | The user's answer, as "Checkpoint Confirmation Semantics" gives it, with continue going on to Stage 2.5 |
 | The checkpoint after Stage 2.5 | The first integrity check passed (manuscript item 5) | The MANDATORY checkpoint with the verdict per phase and the ethics verdict | The user's explicit confirmation, with the run going on to Stage 3, or to Stage 4 with a comments file |
 | The review decision | `/paper-review-panel full` has ended (manuscript item 6) | The MANDATORY checkpoint with the Editorial Decision and the counts of the Revision Roadmap, and for Reject the choice of a major restructuring at Stage 2 or the end of the run | The user's explicit answer: Accept to Stage 4.5, Minor or Major Revision to Stage 4, Reject to Stage 2 or to the end, with every material saved |
@@ -713,37 +951,40 @@ The checkpoints wait for the user, and so does every other row but the fourteen 
 | The compliance block | The compliance agent's `block_decision` is `block` (`references/integrity_check.md` 4) | The block message of `references/compliance_checkpoint_protocol.md`, "On block", with the maturity note of `agents/compliance_agent.md` for a Mandatory item | The user picks (a) backfill, giving the missing material, which reaches the manuscript through `/paper revision` before the compliance agent runs again, (b) manual handling, editing the manuscript and having the compliance agent run again, or (c) the override of the Override Ladder, with its rationale. After an override, the session starts the compliance agent again with it, writes the `disclosure_addendum` it returns to a file of the run folder and gives that file to `/paper revision` as its comments (`references/integrity_check.md` 5) |
 | A BLOCKED ethics verdict | The ethics check of the record is BLOCKED (`references/integrity_check.md` 4) | The problem and its resolution path, as `references/ethics.md`, "Verdict and stop", gives | The user accepts the fix, which goes to `/paper revision` before the check runs again, overrides with reasons written verbatim in `state.json`, or revises the passage |
 | A CONDITIONAL ethics verdict | The ethics check of the record is CONDITIONAL (`references/integrity_check.md` 4) | Each issue with its exact fix, and each fix that needs a fact only the user has | The user's confirmation, and each fix goes to `/paper revision` in a correction round (`references/integrity_check.md` 5 and 6); a fix that needs a fact only the user has is named in the final message |
-| The searches did not run | The two `lookup.py search` runs of a claim left out every index and its web search found nothing ("novelty" item 2) | Each index left out with the reason `lookup.py` printed, and that the claim gets no verdict | The user runs the check again, `/researcher novelty` or the next round of the interview |
+| The searches did not run | The two `lookup.py search` runs of a claim left out every index and its web search found nothing ("novelty" item 2) | Each index left out with the reason `lookup.py` printed, and that the claim gets no verdict | The user runs the check again: `/researcher novelty`, the next round of the interview, or the item of `research` that made the check |
 | No claim to check | The idea holds no claim the session can state ("novelty" item 1) | The idea as read, and the question what it holds to be new | The user's claim, and the run goes on with it |
 | The sketch | A call of `idea` gives no `<sketch file>` and no text read as the sketch, and no interview is continued or reopened ("idea" item 3) | The question for the rough sketch of the idea, in the user's words | The user's sketch, and the interview goes on |
 | The project folder | A call of `idea` or `full` whose text after the mode is read as the sketch, before the mode's first item ("What it reads" 1) | The sketch as read from the call, and the question for the project folder | The user's project folder, made when it does not exist, a new project ("idea" item 3), and the run goes on with the call's sketch; an interview continued or a reopening of that folder ("idea" items 1 and 2) sets the call's sketch aside, as it does a `<sketch file>`, and its first round says so |
-| A reopening | The README holds research questions and claims, the newest progress file holds no choice still open or none exists, and the call did not come from `research`'s Compare stage ("idea" item 2) | The research questions and claims that stand, and the question for the reopening evidence | The user's reopening evidence, and the choices it bears on are asked again |
+| A reopening | The README holds research questions and claims, the newest progress file holds no choice still open or none exists, and the call did not come from `research` ("idea" item 2) | The research questions and claims that stand, and the question for the reopening evidence | The user's reopening evidence, and the choices it bears on are asked again |
 | A round of the interview | Each round of the interview ("idea" item 7) | The novelty pages of the round, then each choice of the round with its options, their pros and cons, one recommendation and the lazy option, each claim option with its verdict and page, and the answer form | The user's answers |
 | A claim found done | The novelty page of a round of the interview gives a settled claim the verdict `done` ("idea" item 5) | The claim, the confirmed works that already do it and the page, as the first choice of the next round of the interview | The user's answer: a sharpened claim, another claim, or the claim dropped |
-| The end of the interview | No choice of the idea is open ("idea" item 10) | The section `## Research questions and claims` as the README will hold it | The user confirms it, and it is written, or corrects it and it is shown again |
+| The end of the interview | No choice of the idea is open ("idea" item 10) | The section `## Research questions and claims` as the README will hold it, each claim that has a target beside its approved wording and its target | The user confirms it, and it is written, or corrects it and it is shown again |
 | A project underway | `research` on a folder that holds files beyond what `idea` and `novelty` write, whose README names no stage of `research` ("research" item 1) | What the folder holds, and the line `/researcher research adopt <project folder>` | The user runs `/researcher research adopt <project folder>` |
-| Frame's questions | Frame, before the dataset ("research" item 4) | Each question the README does not answer yet, the research questions and claims, what the project is, its problem, why it matters, what it does and its venue where the project's files do not hold them, what counts as good enough, the four limits, the setting with its count and the cluster's facts, each with its options and a recommendation | The user's answers, written into the README, and the run goes on to the dataset |
-| The dataset | Frame's choice of the dataset, a Compare diagnosis that blames the dataset ("research" items 5 and 15), and in `revision` a results comment that needs a dataset the project does not hold ("revision" item 3) | Each candidate dataset with its size, its licence, how it is obtained, the published works that report on it and whether it fits each limit, and the recommendation | The user's pick, written with its reason into the README, and the run goes on to Build |
-| A piece of code that does not pass its review | A third review of a piece still reports a finding that makes a result false ("research" item 8) | The findings of each review of the piece, with its briefs and reports in `notes/code/` | The user's word: a new brief from what the user says, another way to build the piece, or the work sent back to Frame |
+| Frame's questions | Frame, before the dataset ("research" item 4, "targets" items 1 and 2), in more than one message when a question waits on an answer | Each question the README does not answer yet, each with its options and a recommendation. First the research questions and claims, the venue or its rank with the claims each paper reports, the baseline, the metric, the four limits, the setting with its two counts, the cluster's facts, and what the project is, its problem, why it matters and what it does. Then the proposed target of each claim, the venues of a rank with their reasons, and the example papers of each venue, or the request for them when neither the guidelines nor two papers can be read | The user's answers, written into the README, and the run goes on to the early check and then to the dataset |
+| A line of the early check not met | The level judge's early check gives the contribution or the difference from the closest work as not met, in either setting ("targets" item 3) | The line, what the venue asks for, the judge's evidence, and ways to strengthen the idea with one recommendation | The user's answer: the idea strengthened, another venue, or going on with the line named in the README |
+| A project without targets | A claim of the README has no target and was not added after Frame (`references/targets.md`, "A claim added after Frame"), in `research adopt`, in `research` when it resumes, and in `revision` before its first campaign ("targets" item 4) | For each claim its earliest wording with its file or commit beside the current one, whether the current one is narrower and where it changed, the proposed target with an older README's value as the lead, the openings of test data found, and each claim whose method was chosen on test data with the data that could confirm it | The user approves or changes each target, and the run goes on to the venue, the venue level and the early check, or in `revision` to the campaigns |
+| The dataset | Frame's choice of the dataset, a diagnosis that blames the dataset ("research" items 5 and 15), a pivot's new claim that the project has no evidence left to confirm, a gap of the venue level that needs data the project does not hold ("research" item 15), a claim added after Frame (`references/targets.md`, "A claim added after Frame"), and in `revision` a results comment that needs a dataset the project does not hold ("revision" item 3) | Each candidate dataset with its size, its licence, how it is obtained, the published works that report on it, whether it fits each limit, its training, validation and test data and what each target needs of it ("Confirmed on" and the data of the early test), and the recommendation | The user's pick and approval of the completed targets, written into the README, and the run goes on to Build, or back to the gap, the added claim or the comment that asked for the dataset |
+| A piece of code that does not pass its review | A third review of a piece still reports a finding that makes a result false, or for a proof any finding ("research" item 8) | The findings of each review of the piece, with its briefs and reports in `notes/code/` | The user's word: a new brief from what the user says, another way to build the piece, or the work sent back to Frame |
 | A builder's report still unfinished | The builder's second report, after its first was sent back under "research" item 7, still leaves an item of "What to build" unbuilt with no proof that it cannot be built as written | Each item left unbuilt, with the brief and the builder's second report in `notes/code/` | The user's word: the item built by a new brief, the brief changed, or the piece set aside |
 | The jobs submitted | Jobs were submitted, or a job of a resumed project has not ended ("research" items 2 and 10) | Each job id with its script, and that the README holds them | `/researcher research <project folder>`, in this session or a new one, which resumes from the README, or the user's request to poll |
 | A job that fails | A job's log shows an error, or its result file lacks a value the metric asks for ("research" item 10) | The job's script, the lines of its log that show the error, and the result file | The user's word: a brief for the fault through "research" items 6 to 8, the job submitted again as it stands, or the work sent back to Frame |
-| A result that does not beat the baseline | Under the manual setting, a result that does not beat the baseline, and in either setting a third implementation cause for one result ("research" item 15) | The result against the baseline and what was set, the diagnosis with its cause and its evidence, what was tried, and the next proposal | The user takes the proposal, names another method, or changes the setting, and the work goes to the stage the proposal names; in `revision` the user can also stop trying methods for the comment, the stop "A comment the results do not answer yet" ("revision" item 4) |
-| A result short of what was set, in `research` | Under the manual setting, a result that beats the baseline and does not reach what Frame set as good enough ("research" item 15) | The result against the baseline and what was set, the diagnosis with its cause and its evidence, what was tried, and Compare's next proposal | The user's word: Consolidate, with the result named in `## Results and how to reproduce` as below what was set, or Compare's next proposal as a new method, which goes to Experiments |
-| The count of methods reached | Under the automatic setting, the count of methods is reached with no result that beats the baseline ("research" item 15) | Each method tried with its diagnosis, and the next proposal | The user sets a new count, takes the proposal under the manual setting, or names another method |
-| A number that does not reproduce | A second reproduction run still differs from what is reported ("research" item 16) | Each number, table and figure that differs, with the reported and the reproduced values and the comparison's file | The user names the stage the work goes back to, and Consolidate runs again after it |
+| A claim below its target | A claim is below its target or shown false, in any stage, or a third implementation cause stands for one result, under the setting and the conditions of `references/targets.md`, "A claim below its target" ("research" items 7 to 9, 13 and 15) | For each such claim the approved wording and the target, the evidence with its file, what was tried, the diagnosis with its cause, the ways to win the claim back with one recommendation, and the narrower wording as what the evidence supports now | The user's word: a way to win the claim back, new counts of methods, another setting, a pivot, or a change of the claim or its target that the user asks for, as that section carries out each answer. In `revision` the user can also stop trying methods for the comment, the stop "A comment the results do not answer yet" ("revision" item 4) |
+| The test data opened again | A run would read test data that the README records as opened for the same claim, in either setting (`references/targets.md`, "Validation data and the final comparison"), the openings of several gaps in one question ("research" item 15) | Each opening asked for with its claim, first the data not yet opened that could serve in its place, then how many methods were tried and how often the data was opened | The user's word: the unopened data, the opening, written into its row with those words, or neither, and the work goes on with the validation data |
+| A gap in the venue level | A gap is left after the second comparison of the results with the venue level, or no experiment can supply it, in either setting ("research" item 15) | Each gap with the level judge's evidence, and what more experiments could supply | The user's word: more campaigns with one more comparison after them, another venue ("targets" items 2 and 3), a pivot, or Consolidate with the gaps named in the README |
+| The choice of a pivot | A pivot has its alternatives checked and tested, or none is left, in either setting ("pivot" item 6) | The pivot page: why the question is left, what was learned, each alternative with its target, its level against the original one, its verdict and its small test, and one recommendation | The user picks an alternative, names another question, keeps the claim with another method, asks for the one new draw when no alternative is left, or ends the project ("pivot" item 7) |
+| A number that does not reproduce | A second reproduction run still differs from what is reported, or a second reading of a proof still reports a finding ("research" item 16) | Each number, table and figure that differs, with the reported and the reproduced values and the comparison's file, or each finding with the proof's file | The user names the stage the work goes back to, and Consolidate runs again after it |
 | What the adopt mode found | `research adopt` on a project with no usable README ("research adopt" item 2) | For each stage, what the files show of it with the file that shows it, whether its completion criterion holds, and the stage where the run continues | The user confirms once, with any correction, and the README is drafted ("research adopt" item 3) |
 | The README drafts | A run of `readme`, or "research adopt" item 3, has drafted the README and, for a project with a code folder, its `README.md` and `.depositignore` ("readme" item 4) | Each draft whole with every change from the file it replaces, the section or `notes/` file each fact of the old text went to, each sentence's source, each question, each `notes/` file with its name, and the code folder with the files it was found by when no README named it | The user confirms or corrects the code folder, or answers that the project has none, answers the questions and approves each draft, corrected and shown again where the user corrects it, and the drafts are written ("readme" item 5) |
 | The modes of full | `idea` has ended in `full` ("full" item 3) | The modes `full` will run and the ones it leaves out, each with its reason | The user confirms once, or changes the modes, and `## Next` records them |
-| A result short of what was set | In `full`, after `research`, a result is partial, unfinished, below what was set as good enough, or does not beat the baseline ("full" item 5) | Each such result named as partial, unfinished or below what was set; `manuscript` offered only for a result that beats the baseline; for one that does not, the next proposal of Compare and the way back to Experiments | The user's word: `manuscript` on a result that beats the baseline, or the way back to Experiments with the proposal |
-| The split of the comments | `/paper revision-coach` has ended in `revision` ("revision" item 2) | Each comment with its id, its commitments and their types, under results comments (a commitment of type `add_experiment` or `add_analysis`) or under text comments | The user moves a comment from one side to the other or confirms the split, and the run goes on to the campaigns |
-| A comment the results do not answer yet | In `revision`, a diagnosis of a results comment names the dataset or the research question as the cause, the count of methods of the automatic setting is reached, or under the manual setting the user stops trying methods for the comment ("revision" item 4) | The comment, each method tried with its result against the baseline, the diagnosis with its cause and the next proposal, and for a dataset or a research question cause the line `/researcher research <project folder>` for the changed question outside the revision | The user's word: the next proposal as a new campaign, or the comment answered in text alone, with no result that does not beat the baseline named in `revision-comments.md`, the response letter or the manuscript |
+| A result short of its target | In `full`, after `research`, a result is partial or unfinished, or a claim is below its target or rests on a result that does not beat the baseline ("full" item 5) | Each such result named as partial or unfinished and each such claim as short of its target; `manuscript` offered only for a claim whose result beats the baseline, with the analyses of it; for one whose result does not, the next proposal of Compare and the way back to Experiments | The user's word: `manuscript` on a result that beats the baseline, an approved change of the target for a claim below it, or the way back to Experiments with the proposal |
+| The split of the comments | `/paper revision-coach` has ended in `revision` ("revision" item 2) | Each comment with its id, its commitments and their types, under results comments (a commitment of type `add_experiment` or `add_analysis`) or under text comments, and each comment marked that needs test data already opened | The user moves a comment from one side to the other or confirms the split, which is also the word for each marked opening, and the run goes on to the campaigns |
+| A comment the results do not answer yet | In `revision`, a diagnosis of a results comment names the dataset or the research question as the cause, a count of methods of the automatic setting is reached with no result that beats the baseline, or under the manual setting the user stops trying methods for the comment or a result does not beat the baseline and weakens no claim ("revision" item 4) | The comment, each method tried with its result against the baseline, the diagnosis with its cause and the next proposal, and for a dataset or a research question cause the line `/researcher research <project folder>` for the changed dataset or question outside the revision | The user's word: the next proposal as a new campaign, or the comment answered in text alone, with no result that does not beat the baseline named in `revision-comments.md`, the response letter or the manuscript |
 | A run that fails | A run of `paper` or `paper-review-panel`, or an agent, fails or ends with no output (any stage) | The error, with the state saved in the run folder | The user retries the run or pauses it. No integrity check or failure-mode block is skipped |
 | No manuscript | The call gives no `<main.tex>`, or one that does not exist (Steps 1) | The mode's line of Quick start | The call corrected, then `/researcher` again |
 | No project folder | For `manuscript`, `novelty` or `revision`, the `<project folder>` does not exist, for `readme` it does not exist or is empty, or a call of `idea`, `research`, `research adopt`, `readme`, `full` or `revision` gives none, other than a call of `idea` or `full` whose text is read as the sketch, which asks for it ("What it reads" 1) (Steps 1) | The mode's line of Quick start | The call corrected, then `/researcher` again |
 | No comments file | The `<comments file>` does not exist, or a call of `revision` gives none (Steps 1) | The mode's line of Quick start | The call corrected, then `/researcher` again |
 | A skill not installed | In a run of `integrity`, `manuscript`, `research`, `research adopt`, `full` or `revision`, the `paper` folder, or for `manuscript` and `full` the `paper-review-panel` folder, with its `SKILL.md`, is in neither place of "What it reads" 5 (Steps 1) | That `researcher` runs that skill, with both paths | The skill installed, then `/researcher` again |
-| lookup.py not found | In a run of `integrity`, `manuscript`, `research`, `research adopt`, `full` or `revision`, the `paper` folder holds no `templates/lookup.py` (Steps 1) | That the integrity agent looks every reference up with it, and Frame the published works on each dataset, with the path | `paper` installed whole, then `/researcher` again |
+| lookup.py not found | In a run of `integrity`, `manuscript`, `research`, `research adopt`, `full` or `revision`, the `paper` folder holds no `templates/lookup.py` (Steps 1) | That the integrity agent looks every reference up with it, and Frame the published works on each dataset and the venue level's papers, with the path | `paper` installed whole, then `/researcher` again |
 | No idea given | A call of `novelty` gives no `<idea>`, or one that holds no word (Steps 1) | The line of `novelty` in Quick start | The call corrected, then `/researcher` again |
 | No sketch file | The `<sketch file>` of a call of `idea` does not exist (Steps 1) | The line of `idea` in Quick start | The call corrected, then `/researcher` again |
 | No paper for the novelty check | In a run of `novelty` or `idea`, the `paper` folder with its `SKILL.md` is in neither place of "What it reads" 5 (Steps 1) | That the novelty check confirms each work it cites with `paper`'s `lookup.py`, with both paths | `paper` installed, then `/researcher` again |
@@ -772,7 +1013,7 @@ The checkpoints wait for the user, and so does every other row but the fourteen 
 | The answers of the interview held in the conversation until the end | A session that ends early loses them, and a new session cannot continue the interview | Write each answer into the progress file as it settles ("idea" item 8) |
 | A choice of the idea taken for the user, or a fact asked of the user | The user loses the decision, or spends time on what a lookup gives | Put each choice with its options and a recommendation, and look each fact up ("idea" items 4 and 7) |
 | The session writing or fixing the code of `research` itself | Its context fills with code and logs, and no reviewer reads what it wrote | Write a brief and start a builder, then a reviewer ("research" items 6 to 8) |
-| A job submitted before the review, other than the builder's small local test | A leak of test data or a wrong metric costs cluster hours and yields a false number | Submit the jobs of the baseline and of the experiments only after a reviewer's report with no finding that makes a result false ("research" item 8) |
+| A job submitted before the review, other than the builder's small local test | A leak of test data or a wrong metric costs cluster hours and yields a false number | Submit every job but the small local test only after a reviewer's report with no finding that makes a result false ("research" item 8) |
 | A computation on a cluster's login node, a small local test included | It runs outside the scheduler's limits and the cluster's rules | Run it as a job through the scheduler, as `references/slurm.md` gives it |
 | Polling the scheduler by default | The session is held open for hours, and its state is lost if it dies | Write the job ids to the README and stop, and poll only when the user asks ("research" item 10) |
 | A result that does not beat the baseline written as a finding of a paper | The paper then reports what the next method is meant to replace, and the idea is left there | Record it as a dead end with its diagnosis, and propose the next method ("research" items 14 and 15) |
@@ -784,6 +1025,12 @@ The checkpoints wait for the user, and so does every other row but the fourteen 
 | A README rewritten and written without its draft shown | A fact moved to the wrong place reaches the file every later run reads first, unseen | Show each draft with where each fact of the old text went, and write after the user's approval ("readme" items 4 and 5) |
 | A fact of the old README dropped because no section of the layout holds it | The project loses what only that README recorded | Keep it in a `notes/` file the section links ("readme" item 2) |
 | The state of a project kept only in the conversation | A new session cannot resume it | Write the README before each stage ends, as the Rules bullet on the notes says |
+| Any other piece briefed before the early test is read | The project pays for code whose claim a small test could have shown wrong | Build and read the early test first ("research" item 9) |
+| A weakened claim noted and carried along to Compare | Several small weakenings add up to a paper below the level the user approved | Read each report and result against the targets when it arrives (`references/targets.md`, "Reading against the targets") |
+| The narrower claim recommended as the way out | The project's level drops by the session's word | Recommend a way to win the claim back, or the pivot, and show the narrower wording as what the evidence supports now (`references/targets.md`, "A claim below its target") |
+| Methods compared on the test data | The best of several on one test set is favoured by luck | Choose the method on the validation data and open the test data once (`references/targets.md`, "Validation data and the final comparison") |
+| The session judging its own results against the venue | The one who made the results grades them | Start the level judge and leave the session's opinion out of what it is given ("targets" item 3) |
+| A pivot's claim confirmed on the data that suggested it | The data fits the claim by construction, and the main claim stays unproved | Name evidence that did not suggest it in "Confirmed on" ("research" item 5) |
 | `full` going on to `manuscript` on a partial result | The paper then reports work that is not done | Name the result as partial and wait for the user's word ("full" item 5) |
 | The session sorting the referee comments into results work and text work by its own reading | Its sorting can differ from the commitment types the coach gave, which the revision and the completeness check read | Take the split from the commitment types `add_experiment` and `add_analysis` of `/paper revision-coach`, and let the user move a comment at the stop ("revision" item 2) |
 | Changing a file of the manuscript outside `/paper revision` | The change bypasses `paper`'s patches, its checks and its own stops | Send every correction, fix and addendum to `/paper revision` as its comments |
@@ -794,18 +1041,21 @@ The checkpoints wait for the user, and so does every other row but the fourteen 
 - In `integrity`, `manuscript` and `revision`, the session holds the role of `agents/state_tracker_agent.md`: it writes the run's state itself, in that page's structure, and starts no agent for that role.
 - The agents a run of `integrity`, `manuscript` or `revision` starts for its integrity checks are the integrity agent and the compliance agent, each a fresh agent on the runner's default agent, started as `plan-orchestration`'s "Launching an agent", "A fresh agent on the runner's default agent" says, for each integrity check.
 - A run of `novelty` or `idea` starts no agent: the session makes every search, read, lookup and write itself.
-- In `research` and in the campaigns of `revision`, the session directs the work and builds nothing itself: it writes each brief, starts each builder and each reviewer, reads their reports, decides the next stage, writes the README and submits the jobs.
-- The agents that a run of `research` starts, and that the campaigns of a run of `revision` start, are a builder and a reviewer for each piece of code, each a fresh agent on the runner's default agent, started as `plan-orchestration`'s "Launching an agent", "A fresh agent on the runner's default agent" says.
+- In `research` and in the campaigns of `revision`, the session directs the work and builds nothing itself: it writes each brief, starts each builder, each reviewer and in `research` the level judge, reads their reports, decides the next stage, writes the README and submits the jobs.
+- The agents that a run of `research` starts are a builder and a reviewer for each piece, and the level judge for each early check and each comparison of a paper with its venue level, each a fresh agent on the runner's default agent, started as `plan-orchestration`'s "Launching an agent", "A fresh agent on the runner's default agent" says.
+- The campaigns of a run of `revision` start a builder and a reviewer for each piece, started the same way, and no level judge.
+- No session writes a narrower claim, a lower lead or a lower venue level as the project's own without the user's answer: it writes what the evidence supports now under the claim's "Stands" line, and the target stands as approved.
+- A stop of `research` that waits for the user is written into `### The stage and campaign that stand` before it is shown, and the user's answer in its place when it is given, so that a new session raises the stop again or goes on from the answer.
 - A run of `research` or `revision` uses no worktree, no landing and no ledger: the briefs and reports of its pieces of code are files of the project's `notes/code/`.
 - A run of `full` starts the agents of the modes it runs, and no other.
-- One documented command, `code/run_all.sh`, rebuilds every reported number, table and figure from the raw inputs, then runs `code/paper.py` ("research" items 9 and 16).
+- One documented command, `code/run_all.sh`, rebuilds every reported number, table and figure from the raw inputs, then runs `code/paper.py` ("research" items 9 and 16), in every project that computes something.
 - `code/run_all.sh` names each missing prerequisite at its start, before it does any work ("research" item 9).
 - Nothing computes on a cluster's login node ("research" item 10, `references/slurm.md`).
 - Every job on a cluster goes through the scheduler ("research" item 10, `references/slurm.md`).
-- An idea is not shelved after a weak first attempt: each result that does not beat the baseline gets its diagnosis and the next proposal ("research" items 14 and 15).
+- An idea is not shelved after a weak first attempt: each result that does not beat the baseline gets its diagnosis and the next proposal, except an analysis for a gap of the venue level ("research" items 14 and 15).
 - The project's notes let a new session resume without the conversation: each stage of `research` writes the README before it ends ("research" items 3 to 17).
 - A new session of `research` reads the README first ("research" item 2).
-- A result that does not beat the baseline is guidance for the next method, recorded as a dead end ("research" item 14).
+- A result that does not beat the baseline is guidance for the next method, recorded as a dead end, except an analysis for a gap of the venue level ("research" item 14).
 - No text of `research`, `full` or `revision`, and nothing any of them sends to `manuscript` or to `/paper revision`, `revision-comments.md` and the response letter included, frames a result that does not beat the baseline as a finding to publish, and no negative or null result is written up: such a result is recorded as a dead end, guidance for the next method, as the bullet above says.
 - The session holds the interview of `idea` itself and invokes no skill for it, since `grill` reads a roadmap entry and a plan configuration, which a research project does not have.
 - Every run of `paper` and `paper-review-panel` is invoked through the Skill tool, with its own stops: `/paper full`, `/paper-review-panel full`, `/paper revision`, `/paper-review-panel re-review` and `/paper revision-coach`.
@@ -828,6 +1078,6 @@ The checkpoints wait for the user, and so does every other row but the fourteen 
 - The run folder holds `state.json`, `material-passport.yaml`, `external-comments.md` when review comments were in hand in `manuscript`, `revision-comments.md` in `revision`, `minor-revision-comments.md` after a Minor decision at Stage 3', each `integrity-<stage>-<n>.md`, each `compliance-<stage>-<n>.md`, each `corrections-<stage>-<n>.md`, each `failure-modes-<stage>-<n>.md`, `backfill-<stage>-<n>.md`, `compliance-<stage>-<n>-override.md` and `disclosure-addendum-<stage>-<n>.md` a block's answer wrote, `re-revision-comments.md` when Stage 4' ran and `audit-trail.md` at the end of a `manuscript` or `revision` run.
 - The skill reads and writes no file of any other tool, such as a project manifest: what it records of a project stands in the files of `references/project_layout.md`.
 - Every path and every value the user gives reaches a command as one argument in single quotes, a single quote inside it written `'\''`, so that `the author's method` reaches the command as `'the author'\''s method'`, and a project folder reaches `mkdir`, `sbatch` and `code/run_all.sh` the same way.
-- The user's words reach a novelty page, a progress file, a brief of `research` and the README as text: an idea or a sketch as quoted lines, `> `, and a line of an answer that opens with `#` also as a quoted line, so that no line of the user's opens a section.
+- The user's words reach a novelty page, a progress file, a pivot page, a brief of `research` and the README as text: an idea or a sketch as quoted lines, `> `, and a line of an answer that opens with `#` also as a quoted line, so that no line of the user's opens a section.
 - A referee comment reaches `revision-comments.md`, a brief of a campaign and the README as supplied text, each of its lines a quoted line, `> `, so that a line of it that opens with `#` opens no section.
 - The session's messages follow the user's language, and academic terms stay in English.

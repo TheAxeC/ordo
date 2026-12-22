@@ -1,17 +1,17 @@
 # The novelty page
 
-`novelty` writes one page in this form at its item 6, to `notes/novelty-<YYYY-MM-DD>.md` of the project folder, with the `.bib` of its confirmed works beside it as `notes/novelty-<YYYY-MM-DD>.bib`, and `idea` writes one for each round of the interview that has a candidate claim. A reader of the page is the user; `paper`'s literature strategist reads the `.bib` when the user names it in the Existing Materials row at `paper`'s intake.
+`novelty` writes one page in this form at its item 6, to `notes/novelty-<YYYY-MM-DD>.md` of the project folder, with the `.bib` of its confirmed works beside it as `notes/novelty-<YYYY-MM-DD>.bib`, `idea` writes one for each round of the interview that has a candidate claim, and `research` writes one for the early check when a claim has no page, and for the alternatives of a pivot. A reader of the page is the user; `paper`'s literature strategist reads the `.bib` when the user names it in the Existing Materials row at `paper`'s intake.
 
 ## The form
 
 ```markdown
 # Novelty check: <the idea in a few words>
 
-Date: <YYYY-MM-DD>. Made by `/researcher novelty`, or by round <n> of the interview of `/researcher idea`, progress file `notes/idea-<YYYY-MM-DD>.md`.
+Date: <YYYY-MM-DD>. Made by `/researcher novelty`, or by round <n> of the interview of `/researcher idea`, progress file `notes/idea-<YYYY-MM-DD>.md`, or by `/researcher research` for the early check, or for the alternatives of the pivot page `notes/pivot-<YYYY-MM-DD>.md`.
 
 ## The idea
 
-> <the idea or the candidate claims as the user gave them, each line quoted, or in a page made by `idea` the sketch and the answers the claims rest on>
+> <the idea or the candidate claims as the user gave them, each line quoted, or in a page made by `idea` the sketch and the answers the claims rest on, in a page of the early check the README's claims, and in a page of a pivot the pivot page's alternatives>
 
 ## The claims
 
@@ -61,6 +61,8 @@ Name `notes/novelty-<YYYY-MM-DD>.bib` in the Existing Materials row at `paper`'s
 - A claim at the stop "The searches did not run" has no verdict line; its section gives the reasons the searches printed.
 - The searches list every query of `SKILL.md`'s "novelty" item 2, three per claim, each with the indexes it left out.
 - In a page made by `idea`, the section "The idea" quotes only the user's words: the sketch from the progress file and the user's answers the round's claims rest on.
+- In a page of the early check, the section "The idea" quotes the claims it checks from the README's `## Research questions and claims`.
+- In a page of a pivot, the section "The idea" quotes the question and the claim of each alternative it checks from the pivot page.
 - Under each answer that takes an option, a letter or `Agree`, the page states unquoted the option it took as the round put it, named by its round and its choice, such as "Round 2, choice 2 (the claim), option (a): <the option>".
 - A line the session writes in "The idea", such as a summary of what a round settled, stands unquoted.
 

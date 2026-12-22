@@ -31,8 +31,8 @@ Writes these figures, each at its path under docs/figures/:
   manuscript mode of the researcher skill, with what the integrity mode runs alone, and what the
   novelty, idea and readme modes do with no agent started, in its note.
 - academic/researcher/research.svg: the six stages of the research mode of the researcher skill,
-  the builder and the reviewer of each piece of code, the jobs, the stops and each way back to
-  an earlier stage, with what the adopt mode and the full mode run in its note.
+  the builder and the reviewer of each piece, the level judge, the jobs, the pivot, the stops and
+  each way back to an earlier stage, with what the adopt mode and the full mode run in its note.
 - academic/researcher/revision.svg: the revision mode of the researcher skill: the split of the
   referee comments with its stop, the campaigns with their builder and reviewer, Compare and its
   stops, Consolidate, /paper revision, and the stages of the manuscript mode that follow it.
@@ -1147,28 +1147,39 @@ def researcher() -> str:
 def researcher_research() -> str:
     """The research mode of the researcher skill: its stages, agents, jobs, stops and ways back."""
     nodes = (
-        Node("FQ", "Frame: the research questions, the baseline, the metric, the limits, the cluster's facts and the setting", "stop"),
-        Node("FD", "Frame: the dataset, from candidates with their size, licence and fit to the limits", "stop"),
-        Node("B", "Builder: one piece of code from the session's brief, with its small local test"),
-        Node("R", "Reviewer: the code against the brief, the test again, what makes a result false"),
+        Node("FQ", "Frame: the research questions, each claim's target, each paper's venue, the baseline, the metric, the limits, the cluster's facts and the setting", "stop"),
+        Node("LE", "Level judge, the early check: the contribution and the difference from the closest work, as if every claim held"),
+        Node("LN", "A line of the early check not met", "stop"),
+        Node("FD", "Frame: the dataset, from candidates with their size, licence and fit to the limits, and the parts of each target that name data", "stop"),
+        Node("B", "Builder: one piece, code or a proof, from the session's brief, the early tests first"),
+        Node("R", "Reviewer: the piece against the brief, the test again, what makes a result false, the effect on the claims"),
         Node("RS", "A piece of code that does not pass its review", "stop"),
         Node("US", "A builder's report still unfinished", "stop"),
-        Node("BA", "Baseline: its jobs through the scheduler, under the conditions of Frame", "script"),
-        Node("EX", "Experiments: each campaign's jobs through the scheduler", "script"),
+        Node("ET", "The early tests: a small job for each claim's riskiest assumption", "script"),
+        Node("BA", "Baseline: its jobs through the scheduler, on the validation data", "script"),
+        Node("EX", "Experiments: each campaign's jobs through the scheduler, on the validation data", "script"),
         Node(
             "C",
-            "Compare: each result against the baseline, a diagnosis and a proposal for each "
-            "that does not beat it",
+            "Compare: each result against the baseline and its claim's target, a diagnosis and "
+            "a proposal for each that falls short",
             "judge",
         ),
-        Node("M", "A result that does not beat the baseline, under the manual setting", "stop"),
-        Node("MS", "A result short of what was set, in research: it beats the baseline, under the manual setting", "stop"),
-        Node("I", "idea, reopened with the diagnosis: the rounds of the interview", "stop"),
+        Node("M", "A claim below its target: the evidence, what was tried and the ways to win it back", "stop"),
+        Node("FC", "The final comparison: the baseline and the one method on the test data, once per claim", "script"),
+        Node("LC", "Level judge, the comparison: the results against every line of the venue level, at most 2 times by itself"),
+        Node("GV", "A gap in the venue level", "stop"),
+        Node("P", "Pivot: a page with what was learned and 3 to 5 alternatives, novelty over them, the strongest tested small", "judge"),
+        Node("PC", "The choice of a pivot", "stop"),
+        Node("I", "idea, reopened with the pivot page: the choices the page leaves open", "stop"),
         Node("CO", "Consolidate: run_all.sh once in a clean copy through the scheduler, each number compared, the record written", "script"),
         Node("N", "A number that does not reproduce", "stop"),
     )
     edges = (
-        Edge("FQ", "FD"),
+        Edge("FQ", "LE"),
+        Edge("LE", "LN", "not met"),
+        Edge("LE", "FD", "met or partly met"),
+        Edge("LN", "FQ", "the idea strengthened, or another venue", "back"),
+        Edge("LN", "FD", "you go on"),
         Edge("FD", "FQ", "you change a limit or the dataset: Frame again", "back"),
         Edge("FD", "B"),
         Edge("B", "B", "an item unbuilt with no proof: sent back once, not reviewed, not a return", "back"),
@@ -1177,7 +1188,9 @@ def researcher_research() -> str:
         Edge("B", "FQ", "the dataset does not fit the limits", "back"),
         Edge("R", "B", "a finding: a new brief, at most 2 times", "back"),
         Edge("R", "RS", "still a finding after the third review"),
-        Edge("R", "BA", "no finding that makes a result false"),
+        Edge("R", "ET", "no finding that makes a result false"),
+        Edge("ET", "B", "read against the target: the next pieces, or another method's early test", "back"),
+        Edge("ET", "BA", "the baseline's pieces built and read"),
         Edge("BA", "EX"),
         Edge("BA", "B", "a job that fails: a brief for the fault, on your word", "back"),
         Edge("BA", "FQ", "the baseline cannot run inside the limits, or a job that fails, on your word", "back"),
@@ -1185,15 +1198,22 @@ def researcher_research() -> str:
         Edge("EX", "FQ", "a job that fails, on your word", "back"),
         Edge("EX", "EX", "a campaign again from its start, at most 3 times", "back"),
         Edge("EX", "C"),
-        Edge("C", "M", "manual setting: does not beat the baseline"),
-        Edge("C", "MS", "manual setting: beats the baseline, short of what was set"),
+        Edge("C", "M", "manual: at once; automatic: the methods run out"),
         Edge("C", "EX", "a method cause: a new campaign", "back"),
         Edge("C", "B", "an implementation cause, at most 2 times", "back"),
         Edge("C", "FD", "a dataset cause", "back"),
-        Edge("C", "I", "a research question cause"),
-        Edge("I", "FQ", "the new research questions", "back"),
-        Edge("C", "CO", "a result beats the baseline, one short of what was set named as such"),
-        Edge("MS", "CO", "on your word, named as below what was set"),
+        Edge("C", "FC", "the validation result reaches the target"),
+        Edge("FC", "C", "read against the target", "back"),
+        Edge("C", "LC", "every claim of a paper reached its target"),
+        Edge("LC", "EX", "gaps experiments can supply: campaigns", "back"),
+        Edge("LC", "GV", "a gap left, or one no experiment supplies"),
+        Edge("GV", "EX", "more campaigns", "back"),
+        Edge("GV", "CO", "you go on, the gaps named"),
+        Edge("C", "P", "a main claim false, or a research question cause, on your word under manual"),
+        Edge("P", "PC"),
+        Edge("PC", "I", "an alternative"),
+        Edge("I", "FQ", "the new question: its target and its early check", "back"),
+        Edge("LC", "CO", "no gap"),
         Edge("CO", "N", "a second run still differs"),
         Edge("CO", "BA", "a difference in a baseline number: back to Baseline, once", "back"),
         Edge("CO", "EX", "a difference in a campaign's number: back to Experiments, once", "back"),
@@ -1203,7 +1223,8 @@ def researcher_research() -> str:
         Node("O", "A README in the old layout: /researcher readme offered", "stop"),
         Node("J", "The jobs submitted: the job ids in the README, and the run stops", "stop"),
         Node("JF", "A job that fails: its log and its script", "stop"),
-        Node("K", "The count of methods reached with no result that beats the baseline, under the automatic setting", "stop"),
+        Node("TO", "The test data opened again: asked before a second opening for the same claim", "stop"),
+        Node("NT", "A project without targets: the targets asked before any further work", "stop"),
         ENTRY_POINT,
         RUN_FAILS,
     )
@@ -1211,14 +1232,18 @@ def researcher_research() -> str:
         "The session writes each brief, starts each builder and each reviewer, submits the jobs "
         "and writes the README before each stage ends, so that a new session resumes from the "
         "README alone. Every job on a cluster runs from a script in code/hpc/, the small local "
-        "test as a short job, and the session polls only when you ask. research adopt reads a "
+        "test as a short job, and the session polls only when you ask. Every report and result "
+        "of any stage is read against the targets when it arrives, so a claim below its target "
+        "and a pivot can come from any stage, and are drawn from Compare alone. The automatic "
+        "setting tries methods until a claim reaches its target, and stops after 3 in a row that "
+        "bring it no closer or after 10 in all. research adopt reads a "
         "project underway against each stage, "
         "drafts its README in the layout by the readme mode's rewrite and writes it after you "
         "approve the draft, moves nothing and goes on from the first stage not done. full "
         "runs idea, shows the modes it will run "
         "and leaves out for you to confirm, then runs research or research adopt and manuscript, "
-        "and goes on to manuscript on a partial result, or one below what was set, only on your "
-        "word."
+        "and goes on to manuscript on a partial result, or with a claim below its target, only on "
+        "your word."
     )
     return _single(
         "academic/researcher/research.svg",
@@ -1252,21 +1277,21 @@ def researcher_revision() -> str:
         Node("X", "The record of the experiments, when the project holds none", "stop"),
         Node("G", "You confirm the run's configuration and its budget", "stop"),
         Node("RC", "/paper revision-coach: the parsed comments with their commitments", "paper"),
-        Node("SP", "The split of the comments: results comments and text comments", "stop"),
+        Node("SP", "The split of the comments: results comments and text comments, and each that needs the test data opened again", "stop"),
         Node("FD", "The dataset, for a comment that needs one the project does not hold: candidates with their size, licence and fit to the limits", "stop"),
         Node("B", "Builder: one piece of code a results comment needs, from the session's brief"),
-        Node("R", "Reviewer: the code against the brief, the test again, what makes a result false"),
+        Node("R", "Reviewer: the code against the brief, the test again, what makes a result false, the effect on the claims"),
         Node("RS", "A piece of code that does not pass its review", "stop"),
         Node("US", "A builder's report still unfinished", "stop"),
         Node("EX", "Experiments: one campaign per results comment, its jobs through the scheduler", "script"),
         Node(
             "C",
-            "Compare: each result against the baseline, a diagnosis and a proposal for each "
-            "that does not beat it",
+            "Compare: each result against the baseline and its claim's target, a diagnosis and "
+            "a proposal for each that falls short",
             "judge",
         ),
-        Node("M", "A result that does not beat the baseline, under the manual setting", "stop"),
-        Node("MS", "A result short of what was set, in research: it beats the baseline, under the manual setting", "stop"),
+        Node("FC", "The final comparison, where a claim needs one: the baseline and the one method on the test data", "script"),
+        Node("M", "A claim below its target: the evidence, what was tried and the ways to win it back", "stop"),
         Node("CA", "A comment the results do not answer yet: what was tried, the cause and the next proposal", "stop"),
         Node("CO", "Consolidate, once: run_all.sh in a clean copy through the scheduler, each number compared, the record written again", "script"),
         Node("N", "A number that does not reproduce", "stop"),
@@ -1301,16 +1326,17 @@ def researcher_revision() -> str:
         Edge("R", "EX", "no finding that makes a result false"),
         Edge("EX", "EX", "a campaign again from its start, at most 3 times", "back"),
         Edge("EX", "C"),
-        Edge("C", "M", "manual setting: does not beat the baseline"),
-        Edge("C", "MS", "manual setting: beats the baseline, short of what was set"),
-        Edge("C", "CA", "a dataset or a question cause, or the count of methods reached"),
+        Edge("C", "CA", "not answered"),
+        Edge("C", "CO", "every results comment answered"),
+        Edge("C", "M", "manual: at once; automatic: the methods run out"),
         Edge("M", "CA", "you stop trying methods for the comment"),
         Edge("C", "EX", "a method cause: a new campaign", "back"),
         Edge("C", "B", "an implementation cause, at most 2 times", "back"),
         Edge("CA", "EX", "the next proposal: a new campaign", "back"),
-        Edge("C", "CO", "every results comment answered"),
-        Edge("MS", "CO", "on your word"),
-        Edge("CA", "CO", "answered in text alone, no result named"),
+        Edge("C", "FC", "the validation result reaches the target"),
+        Edge("FC", "C", "read against the target", "back"),
+        Edge("M", "EX", "another method", "back"),
+        Edge("CA", "CO", "text alone"),
         Edge("CO", "I25", "no difference"),
         Edge("CO", "N", "a second run still differs"),
         Edge("CO", "BA", "a difference in a baseline number: back to Baseline, once", "back"),
@@ -1328,6 +1354,8 @@ def researcher_revision() -> str:
         *final_edges,
     )
     floating = (
+        Node("NT", "A project without targets: the targets asked before the first campaign", "stop"),
+        Node("TO", "The test data opened again: asked before an opening the split did not allow", "stop"),
         Node("O", "A README in the old layout: /researcher readme offered", "stop"),
         Node("J", "The jobs submitted: the job ids in the README, and the run stops", "stop"),
         Node("JF", "A job that fails: its log and its script", "stop"),
@@ -1341,8 +1369,12 @@ def researcher_revision() -> str:
         "add_analysis mark a results comment. Each results comment is one campaign of the "
         "project's Experiments stage, with Build first only for a new dataset or a new baseline, "
         "and of Frame only the choice of a dataset runs, for a comment that needs one the project "
-        "does not hold. A result short of what was set goes on, on your word, named as below what "
-        "was set. Only a result that beats the baseline reaches "
+        "does not hold, and the targets of a project that has none. No pivot and no level judge "
+        "runs. A claim or a target that you change at the stop A claim below its target is read "
+        "in Compare again. The arrow not answered is a dataset or a question cause, the methods "
+        "of the automatic setting run out with no result that beats the baseline, or under the "
+        "manual setting such a result that weakens no claim. The arrow text alone is a comment "
+        "answered in text, with no result named. Only a result that beats the baseline reaches "
         "revision-comments.md and /paper revision; a result that does not is a dead end, named in "
         "no response and no manuscript text. The README names each campaign with the comment it "
         "answers, so that a new session resumes the revision from it. Each run of paper is "
@@ -1388,11 +1420,11 @@ def researcher_lifecycle() -> str:
     stages = tuple(
         Lane(stage, parts(part), node_width=210)
         for stage, part in (
-            ("Frame", "The questions, the limits, the cluster's facts and the dataset"),
-            ("Build", "Each piece of code by a builder, checked by a reviewer"),
-            ("Baseline", "The baseline's jobs through the scheduler"),
-            ("Experiments", "Each campaign's jobs through the scheduler"),
-            ("Compare", "Each result against the baseline, with a diagnosis"),
+            ("Frame", "The questions, each claim's target, each paper's venue level with its early check, the limits and the dataset"),
+            ("Build", "The early test of each claim first, then each piece by a builder, checked by a reviewer"),
+            ("Baseline", "The baseline's jobs through the scheduler, on validation data"),
+            ("Experiments", "Each campaign's jobs through the scheduler, on validation data"),
+            ("Compare", "Each result against the baseline and its claim's target, then the level judge on the venue level"),
             ("Consolidate", "run_all.sh in a clean copy, the record of the experiments"),
         )
     )
@@ -1421,8 +1453,8 @@ def researcher_lifecycle() -> str:
         "README.md: what each mode that reads or writes it keeps there",
         parts(
             "idea: the research questions and claims",
-            "research and research adopt: the working state a new session resumes from, "
-            "and the results",
+            "research and research adopt: the targets, the venue levels, the working state a new "
+            "session resumes from, and the results",
             "full: the modes it runs, in order, in ## Next",
             "revision, and manuscript when the README holds ## Papers: each paper and the "
             "results it reports",
@@ -1444,7 +1476,7 @@ def researcher_lifecycle() -> str:
             "FROM THE QUESTIONS TO RESULTS: /researcher research, SIX STAGES",
             stages,
             returns=(
-                (4, 3, "a method cause"),
+                (4, 3, "a method cause, or a gap of the level"),
                 (4, 1, "an implementation cause"),
                 (4, 0, "a dataset cause"),
             ),
@@ -1455,7 +1487,9 @@ def researcher_lifecycle() -> str:
     note = (
         "full runs idea, then research and manuscript, each with its own stops. research "
         "adopt continues a project underway from the first stage not done, and integrity "
-        "runs one integrity check alone. A research question cause in Compare reopens idea. "
+        "runs one integrity check alone. A pivot can start from any stage once a main claim "
+        "proves false, and is not drawn: you choose an alternative, idea writes it, and the work "
+        "goes on at Frame with its target. "
         "novelty reads no README and writes its page into notes/. The figure draws no run: a "
         "frame is a mode, a stage of research or the project's README, and a box in it is a "
         "part of it."

@@ -1,6 +1,6 @@
 # 0055. researcher's revision mode runs each comment that needs new results as a campaign of the research stages, then paper's revision
 
-Status: proposed
+Status: proposed; superseded by 0065 in the words "Frame is not run again.", for the targets of a project that has none
 
 ## Context
 

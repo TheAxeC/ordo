@@ -1,6 +1,6 @@
 # 0054. researcher's idea mode forms the research question in rounds with a novelty check between them, and full starts with it
 
-Status: proposed; superseded by 0065 in the sentence "The Compare stage of `research` can reopen it, and a changed question is written with the finding that changed it.", now a pivot from any stage
+Status: proposed; superseded by 0065 in the sentence "The Compare stage of `research` can reopen it, and a changed question is written with the finding that changed it.", now a pivot from any stage, and in the words "below what was set as good enough" of the Decision's second paragraph, now below its target
 
 ## Context
 

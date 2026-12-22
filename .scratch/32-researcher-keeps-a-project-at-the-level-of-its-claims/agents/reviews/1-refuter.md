@@ -163,3 +163,239 @@ No private file, person, project or history was found in the changed shipped fil
 - How often a session would resolve Spec 4, 9 and 12 by common sense: only the runs of step 3 can settle it.
 
 Reviewer usage: a5daaeae89be8a6a8, claude-opus-5-6, 272705 tokens, 37 tool uses, 5.8 minutes.
+
+## Repair round 1, refuted (step 1 of plan 32, worktree .agents/worktrees/32-researcher-keeps-a-project-at-the-level-of-its-claims-1, base 6ee0666c)
+
+`SKILL.md`, `references/` and `agents/` are those of `skills/academic/researcher/`. "item" with a number is an item of "research" unless another subsection is named.
+
+```
+1. character-set check over the changed and new files: printed nothing, exit 0
+2. python3 skills/ordo/ordo-init/templates/sync_rules.py . --only glossary
+   ok: the plan-terms block equals the template      (exit 0)
+3. python3 docs/figures/gen_figures.py, on a copy of the tree: exit 0
+   cmp of every docs/figures svg, worktree against copy: no difference
+   git status --short docs/figures:
+    M docs/figures/academic/researcher/lifecycle.svg
+    M docs/figures/academic/researcher/research.svg
+    M docs/figures/academic/researcher/revision.svg
+    M docs/figures/gen_figures.py
+4. 1015 4.0.0
+5. grep "good enough|what was set|...": two lines, SKILL.md:578 and references/project_layout.md:61, both on an older README's value (requirement 35)
+6. the pointers of the round's delta, read against the places they name: no dead pointer found
+7. read of the delta against the standards: see Standards
+report's "file, line N" quotes: 134 compared; 133 found as printed, the other is a table row quoted with its cells joined
+report's git diff --numstat and wc -l tables: equal to the rerun
+revision.svg rendered with rsvg-convert: no overlapping or unreadable label
+```
+
+## The rulings
+
+The scenario of the first review no longer happens for rulings 1 to 16, with the limits named here. No closure removed a rule in place of fixing it, and I found no fix that reaches beyond its finding.
+
+- 1: built; the offered line now reaches the pivot. Gaps: Spec 5, 6, 8, 9, 10.
+- 2: built (dataset stop, then campaign). The brief of its first opening contradicts it: Spec 1.
+- 3: built as written.
+- 4: built as written; a claim dropped outside that stop still blocks Build: Spec 3.
+- 5: built in one place, "A claim added after Frame". Its steps move the stage: Spec 2, 4.
+- 6: built; its two-value wording of the opening is wrong for another dataset: Spec 1.
+- 7: built.
+- 8: built; consequence for a later `research` call: Spec 7.
+- 9: built.
+- 10: built (see Spec 3).
+- 11: built; one edge: Spec 11.
+- 12: built.
+- 13: built.
+- 14: built; an interrupted further paper is lost: Spec 8.
+- 15: built.
+- 16: built.
+- 17: not fully built: Standards 1.
+
+## Verdicts
+
+Requirements, over the whole diff, read with the rulings:
+
+- 1: holds, targets.md "The target of a claim", "targets" item 1, item 5.
+- 2: holds, item 4, "targets" item 1.
+- 3: holds, the form in targets.md.
+- 4: holds, project_layout.md "The README" 6.
+- 5: holds, item 4, "The count of methods".
+- 6: holds, "targets" item 2, item 18.
+- 7: holds, "The venue level of a paper".
+- 8: holds, "targets" item 2.
+- 9: holds, the sentence under the venue level's table.
+- 10: holds, "targets" item 3.
+- 11: holds, agents/level_judge_agent.md.
+- 12: violated, Spec 1.
+- 13: holds, item 9.
+- 14: holds, item 9.
+- 15: holds with ruling 13, item 6, the brief's form, both agent pages.
+- 16: holds, "Reading against the targets".
+- 17: holds, "The report" of both agent pages.
+- 18: holds, item 6, the brief's form.
+- 19: holds, "Reading against the targets".
+- 20: violated, Spec 2 (the way "another supporting claim").
+- 21: holds, the Stops row, "A claim below its target".
+- 22: holds, the Rules bullet "No session writes a narrower claim".
+- 23: holds, "The count of methods".
+- 24: holds, "Validation data and the final comparison".
+- 25: holds, the same section, item 11.
+- 26: violated, Spec 1.
+- 27: holds, "Data read", the reviewer's list, the two tables.
+- 28: holds, "pivot" items 1 to 7 (Spec 10 is the entry ruling 1 added).
+- 29: holds, item 5, "Confirmed on".
+- 30: holds, the replaced-claim line.
+- 31: holds, the form.
+- 32: holds, the `### <paper>` form.
+- 33: holds, the two tables.
+- 34: holds, project_layout.md.
+- 35: violated, Spec 7.
+- 36: holds, "A stronger claim" (Spec 5 is what follows the user's yes).
+- 37: holds, "idea" items 10 and 11.
+- 38: holds, "idea" item 10.
+- 39: violated, Spec 3.
+- 40: holds, "full" item 5.
+- 41: holds, "revision" items 2 to 4.
+- 42: holds, Stops, Anti-patterns, Rules.
+- 43: holds, 4.0.0, 1015 characters.
+- 44: holds, the glossary entries.
+- 45: holds, the three figures and README.md.
+- 46: holds, ADR 0065 and the four status lines.
+
+Cases, by reading:
+
+- 1: met, "targets" item 1, item 5.
+- 2: met, "targets" item 2.
+- 3: met, "targets" item 3.
+- 4: met, item 9.
+- 5: met, "A claim below its target", manual.
+- 6: met, the same, automatic.
+- 7: met, "The count of methods", Compare's criterion.
+- 8: met, the count stops after the fourth method.
+- 9: met, "A fix of faulty code uses up no method".
+- 10: met, "Validation data and the final comparison".
+- 11: met, item 15, "pivot" items 6 and 7.
+- 12: met, "pivot" items 3 and 6.
+- 13: met, item 5.
+- 14: met, "targets" item 4.
+- 15: met, "targets" item 4, item 9.
+- 16: met, "idea" item 11.
+- 17: met, "A stronger claim".
+- 18: met, item 15.
+- 19: met, item 14, "What goes on to Consolidate and to a paper".
+- 20: met, item 6, the reviewer's page.
+- 21: met, "What goes on to Consolidate and to a paper".
+- 22: met, item 9.
+- 23: met, "A claim below its target".
+- 24: met, item 2, "pivot" item 2.
+- 25: met, items 2 and 4.
+- 26: met, "A claim with no baseline or no dataset".
+- 27: met, item 2, the row and the job lookup.
+- 28: met, item 15.
+- 29: met, item 15.
+- 30: met, "A claim below its target", automatic.
+- 31: met, "pivot" items 4 and 6.
+
+## 1. Spec
+
+1. SKILL.md item 6, and references/research_brief.md "Data read": "The brief of a piece that reads test data names the opening it reads it in, the first one for its claim or a further one with the user's word quoted." followed by "A further opening with no word of the user yet is the stop "The test data opened again", before the brief is written."
+   - What is wrong: the first opening of another dataset, for a claim already opened, is neither value. targets.md calls it "that dataset's own first opening" and item 15 sends a gap's campaign to it with no question. By item 6 it is "a further one" for the claim.
+   - Failure scenario: claim C1 was opened on dataset A. The level judge asks for breadth, the user picks dataset B, the baseline and method pass validation, and the session writes the brief of the test run on B. Item 15 runs it; item 6 stops for the user's word before the brief. The same holds for a pivot-free second dataset named by a dataset cause.
+   - Leads a run wrong (two next moves). Verdict: 12 and 26 violated.
+
+2. references/targets.md "A claim added after Frame": "goes the whole way a claim goes, with the stage that stands unchanged" with "4. Have its early test built, read and run by item 9" and "5. Run its campaign by item 12."
+   - What is wrong: item 9 ends "Done when Build's completion criterion holds and the README names Baseline as the stage that stands", item 12 ends "the README names Compare as the stage that stands". Only item 5 got the exception for a caller ("or the run is back at the item that called this one").
+   - Failure scenario: in Build a supporting claim is replaced. Step 4 runs item 9, whose end names Baseline; or step 5 runs item 12, whose end names Compare while Build's pieces and the baseline are not done. In Compare, step 4 sends the README to Baseline.
+   - Leads a run wrong. Verdict: 20 violated.
+
+3. references/research_stages.md "Build": "For each claim, one of these holds:" ... "Its early test failed, and the user dropped the claim at the stop "A claim below its target"."
+   - What is wrong: a claim dropped by a pivot's choice or in `idea` stays in the README with its target (ruling 10, "idea" item 10) and meets none of the four alternatives when it has no result and no failed test. Item 9 "each claim's riskiest assumption" does not exclude it either.
+   - Failure scenario: a pivot in Build drops C2, not yet tested. Frame runs again, then item 9 briefs an early test for C2, or, if the session skips it, Build's criterion can never hold.
+   - Leads a run wrong. Verdict: 39 violated.
+
+4. SKILL.md item 2: "A claim with no target in a README that names the targets as standing is a claim added after Frame." and "A claim added after Frame that has not finished its steps is resumed at the step the README names"
+   - What is wrong: a claim the user added in `idea` has no step in the README (`idea` writes none) and no `To do:` line. The item list still says "18 for the end of `research`".
+   - Failure scenario: on a finished project the user adds a claim with `idea` and calls `research`. One reading goes to item 18 and closes, leaving the claim without target or test; the other starts "A claim added after Frame" at step 1.
+   - Leads a run wrong (two next moves).
+
+5. references/targets.md "Work to do on a finished project": "| A stronger claim the user agreed to | Compare | item 13 |"
+   - What is wrong: "A stronger claim" says the proposal names "the further evidence it needs", and nothing runs that evidence. Items 13 to 15 act on a claim below its target, shown false, added, or whose validation result reaches the target. A claim raised to a wider scope that is not tested yet is none of these.
+   - Failure scenario: the user agrees to "also holds under noisy labels". The run goes to Compare, finds no new result, Compare's criterion does not hold and item 15 names no move.
+   - Leads a run wrong (no next move).
+
+6. SKILL.md "revision" item 4: "Before that line is offered, the work it starts is written into the README" and targets.md "A line is removed once its work is done"
+   - What is wrong: the line is written before the user answers, and nothing removes it when the answer is not to do that work.
+   - Failure scenario: at "A comment the results do not answer yet" with a research question cause, the user has the comment answered in text alone. Weeks later a call of `research` on the finished project finds `To do:` and starts the pivot the user declined.
+   - Leads a run wrong.
+
+7. SKILL.md "targets" item 4: "In `revision` the stage that stands stays as it was, and the run goes on to the campaigns."
+   - What is wrong: requirement 35 sends a project to Compare when a claim has not reached its target or no level comparison stands. After `revision` the targets stand, so item 4 never runs again, and no other item applies that rule.
+   - Failure scenario: `revision` on an older finished project sets targets from the stronger wording; one claim no comment touches is below it. A later `research` call settles the venue and early check at most, then goes to item 18: the claim is never read against its target and the results are never compared with the venue level.
+   - Leads a run wrong. Verdict: 35 violated.
+
+8. targets.md "Work to do on a finished project": "| A further paper | Compare | "targets" item 2, as item 18 gives |" with "A line is read only while the README names the end of `research`, the oldest line first."
+   - What is wrong: once Compare stands the line is not read, and the four parts of "targets" already stand from the first paper, so nothing resumes "targets" item 2 or 3 for the new one.
+   - Failure scenario: the session ends after Compare is written and before the new paper's venue level. The next session resumes at item 13, and the further paper is forgotten or goes to item 15 with no venue level.
+   - Leads a run wrong, narrow.
+
+9. SKILL.md item 2: "A finished project with a `To do:` line goes on where that line sends it"
+   - What is wrong: ruling 1's case of work asked in words stands only in targets.md, which the session reads "at each item of "research" ... that names one of its sections"; item 2 names it only inside the bullet conditional on a line existing.
+   - Failure scenario: `research` on a finished project with "try one more method" and no line: the item list sends it to item 18, which closes the run.
+   - Leads a run wrong, unless the session reads the page anyway.
+
+10. SKILL.md "pivot" introduction: "or in a call of `research` on a finished project, and no claim is then called false" against item 1: "For a pivot the user asked for on a claim that is not false, the evidence is the level judge's report, or the evidence of the stop where the user asked."
+    - What is wrong: the new entry has neither a level report nor a stop, and pivot_page.md's "Started" and "Why the question is left" have no form for it.
+    - Failure scenario: item 1's "Done when the evidence stands with its file" cannot be met for a pivot asked for in words; the session invents a source or stalls.
+    - Mostly reads badly: targets.md "To do" lets the user's quoted words stand as evidence.
+
+11. SKILL.md "full" item 6: "On the user's yes to one, ... write `research` as the mode that stands into `## Next`, and go back to item 4."
+    - What is wrong: item 4 runs "when the modes hold it", and item 3 can leave `research` out. A proposal left waiting in the README by an earlier run is then shown in such a `full`.
+    - Failure scenario: yes to the stronger claim; items 4 and 5 are skipped; item 6 runs again and the manuscript is written with a raised target that nothing read in Compare.
+    - Leads a run wrong, narrow edge.
+
+## 2. Proof
+
+- reviews/1-report.md "Repair round 1", row 17: "Items 15 and 16, and the other bullets of the diff with more than one rule" is not reproduced; see Standards 1. No other claim of the round failed to reproduce.
+
+## 3. Standards
+
+1. SKILL.md "full" item 6: "On the user's yes to one, write the approved change with its line of ..., remove the run folder Steps 3 just made, write `research` as the mode that stands into `## Next`, and go back to item 4." Item 15: "On such a dataset the campaign has the pieces of code the dataset needs built and read, and runs the baseline and the claim's fixed method on its validation data."
+   - What is wrong: several rules in one bullet (skill-layout.md "Lists and tables", one rule per bullet), in bullets the round itself wrote.
+   - Failure scenario: a reader misses the removal of the run folder or the build step. Reads badly. Verdict: ruling 17 not fully built.
+
+No private file, person, project or history found in the delta.
+
+## 4. Behaviour
+
+- none
+
+## Declined to judge
+
+- The report's two one-off scripts of check 6: they are not given, so I read the delta's pointers instead.
+- `squeue --name` and `sacct --name --starttime`: no scheduler to run them on; the report says they were not run.
+- Under the manual setting, ruling 15 raises "A comment the results do not answer yet" "at once" also for an implementation cause that item 15 would send to Build: the ruling words it so.
+- Whether `revision.svg`'s label "automatic: the methods run out" on the arrow to "A claim below its target" needs the qualifier its note gives to the other arrow: wording of a figure, no run depends on it.
+
+Reviewer usage: a17c41cdb07dc63ae, claude-sonnet-5-6, 249044 tokens, 40 tool uses, 6.6 minutes.
+
+## Closed
+
+Paths are under `skills/academic/researcher/`.
+
+First review:
+
+- Spec 1 to 16 and Standards 1: closed in round 1 by rulings 1 to 17 of `agents/briefs/1-round-1.md`, at the places the table "Repair round 1" of `agents/reviews/1-report.md` names. The run over round 1 finds no scenario of Spec 1 to 16 left; what it finds beside them is below.
+
+Run over round 1, each fixed at landing:
+
+- Spec 1 (the first opening of another dataset): "research" item 6 and the line "Data read" of `references/research_brief.md` name it beside the two other openings.
+- Spec 2 (an added claim moved the stage): `references/targets.md`, "A claim added after Frame", and the last bullets of items 9 and 12.
+- Spec 3 (a dropped claim blocked Build): `references/research_stages.md`, Build, and item 9.
+- Spec 4 (a claim added by `idea` had no step): item 2.
+- Spec 5 (the further evidence of a stronger claim): `references/targets.md`, "A stronger claim" and the table of "Work to do on a finished project".
+- Spec 6 (a `To do:` line for work the user declined): "revision" item 4 and the same section, which ask whether the work is wanted and remove the line on a no.
+- Spec 7 (targets set in `revision` and never compared): "targets" item 4 and the table's row for it.
+- Spec 8 (an interrupted further paper): item 18.
+- Spec 9 (work asked for in words): item 2.
+- Spec 10 (a pivot asked for in a call): "pivot" item 1 and `references/pivot_page.md`.
+- Spec 11 (`full` without `research` among its modes): "full" item 6.
+- Proof (row 17 of the report) and Standards 1 (several rules in one bullet): "full" item 6 and item 15 split.
