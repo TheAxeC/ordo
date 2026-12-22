@@ -1,6 +1,6 @@
 # 0052. researcher's integrity and manuscript modes are a copy of academic-pipeline, with the documents it relies on, and a notice names the source
 
-Status: proposed; superseded by 0066 in the list of differences from academic-pipeline, which gains the unattended setting and the targets shown at the checkpoints
+Status: proposed; superseded by 0066 in the list of differences from academic-pipeline, which gains the unattended setting and the targets shown at the checkpoints, and by 0067 in the same list, which gains the limits of a correction round and the prose review after the last one
 
 ## Context
 

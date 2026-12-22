@@ -48,7 +48,7 @@ From Stage 2 on, each checkpoint of `manuscript` and of `revision`, whatever its
 - The table of the next checkpoint shows whether the comment was carried out.
 - When no such run is left before Stage 4.5, the session makes one for it, once in a run of the mode, with the comments in `target-wording-comments.md` ("The files of the added revision runs").
 - A wording found after Stage 4.5 has passed is corrected in a correction round of Stage 4.5, within its three rounds, so that the final check reads the corrected draft. With no round left it is the stop "The third correction round failed".
-- `integrity` only shows such a wording, since it changes no manuscript that passed its check.
+- `integrity` only shows such a wording, since after its check has passed it changes the manuscript only for the prose review of `references/integrity_check.md` 6.
 
 The form of the section, with a comment made up for this example:
 

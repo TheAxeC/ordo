@@ -175,7 +175,7 @@ These rules answer the checkpoints and decisions of `manuscript`, `integrity` an
 - **The count of "continue".** A pass by the setting is no "continue" of the user and turns no checkpoint SLIM.
 - **A claim below its target.** A correction, a review item or a comment that asks for less than a target waits at the checkpoint that shows it ("The way back to `research`" of `references/checkpoints.md`). Nothing below a target goes to `/paper revision` without the user's word.
 - **A decision.** Accept, Minor and Major go on as the decision says. Reject waits.
-- **A failed check.** A FAIL runs its correction round without waiting. The stop "The third correction round failed" waits.
+- **A failed check.** A FAIL runs its correction round without waiting, except where its row in "The stops of `researcher`" waits. The stop "The third correction round failed" waits.
 - **A block.** The failure-mode block, the compliance block and a BLOCKED ethics verdict wait, always.
 - **A CONDITIONAL ethics verdict.** It goes on when no fix needs a fact of the user, and waits otherwise.
 - **Coaching.** The coaching of the review, of the re-review and of comments in hand is skipped with "just fix it".
@@ -196,7 +196,7 @@ The session answers the stops of `paper` and `paper-review-panel` in the user's 
 - An answer comes from the approval, the project's files or the venue's own pages, and each one goes into the list of choices.
 - A fact that none of them holds waits. At the intake it waits before anything is written.
 - A fact that is first needed later is left as the `[GAP: ...]` the draft marks, and the run waits at the next checkpoint.
-- A row of a configuration that the approval does not settle takes the default `paper` gives it, and the row Internal only stays "no".
+- A row of a configuration that the approval does not settle takes the default `paper` gives it, except the rows and the question `references/integrity_check.md` 6 answers, and the row Internal only stays "no".
 - A target journal is never lowered, an unresolved Critical issue is never accepted as a limitation, and an override is never given.
 - A file that the run did not write is not replaced unless the approval says so, and the last message names it.
 
@@ -291,7 +291,7 @@ A cell that names a section in quotes stands for the rules of that section of th
 | The checkpoint after the completeness check | It goes on to Stage 4.5 | As "The checkpoints" gives, and when the draft marks a gap that only a fact of the user fills |
 | The checkpoint after Stage 4' | It goes on to Stage 4.5 | When a Critical or a P0 issue is left, and as "The checkpoints" gives |
 | The checkpoint after Stage 4.5 | It runs the correction round `references/checkpoints.md`, "Each claim beside its target", gives for a wording found here, and then ends the run or starts the next paper of the approval | As "The checkpoints" gives, and when the draft still marks a gap that only a fact of the user fills |
-| A FAIL of an integrity check | It runs the correction round | When a correction asks for less than a target |
+| A FAIL of an integrity check | It runs the correction round | When a correction asks for less than a target, or needs a fact only the user has |
 | The third correction round failed | It raises the stop with the items still failing | Always |
 | The failure-mode block | It raises the stop with each mode flagged | Always |
 | The compliance block | It raises the stop, and gives no override | Always |

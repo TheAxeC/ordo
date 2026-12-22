@@ -543,7 +543,7 @@ The following patterns are PROHIBITED in integrity reports:
    /paper revision through the Skill tool, with its own stops, with the list as its
    comments; each correct value in the list is confirmed with lookup.py resolve or read
    from the source's text
-3. After corrections complete, re-verify only the corrected items
+3. After corrections complete, re-verify only the corrected items and each citation the round added or changed, against the passage of the cited source
 4. All pass: PASS
 5. Still issues: fix again (max 3 rounds)
 6. Still not passed after 3 rounds: the user decides; list unverifiable items
@@ -552,6 +552,8 @@ The following patterns are PROHIBITED in integrity reports:
 ### Wording of corrections and records
 
 The corrections this agent proposes, and every text of its records that reaches the manuscript, keep software wording out of the manuscript text: no file names, script names, paths, code identifiers, job, run or exit-code language or software-operations wording. A fact from code or a log is written as the scientific claim it supports.
+
+A wording this agent proposes for a cited source rests on the version of the source that the `.bib` entry names, with the passage quoted in the record, and the text of a preprint does not stand in for that of a published version. A sentence that needs a fact the project's files do not give gets no proposed wording, and the record names the fact as a question for the user.
 
 ---
 

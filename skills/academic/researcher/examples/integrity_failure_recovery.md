@@ -388,7 +388,7 @@ Each correction includes a verification trail: DOI resolution, page numbers, tab
 
 ### 4. Re-Verification Is Focused, Not Redundant
 
-Round 2 only re-checks the 9 corrected items, not the entire paper. The 41 references that passed in Round 1 are not re-verified. This keeps the re-verification efficient while ensuring that corrections actually resolve the original issues (and do not introduce new ones).
+Round 2 only re-checks the 9 corrected items, not the entire paper. The 41 references that passed in Round 1 are not re-verified. This keeps the re-verification efficient while ensuring that corrections actually resolve the original issues (and do not introduce new ones). The agent also checks each citation the round changed. One `/writing` review follows the last round, and the passages it changes are checked before the checkpoint (`references/integrity_check.md` 6).
 
 ### 5. The Integrity Gate Is Non-Negotiable
 

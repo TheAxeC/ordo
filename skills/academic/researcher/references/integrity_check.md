@@ -43,9 +43,18 @@ Stage 2.5 and Stage 4.5 of `manuscript`, and each run of `integrity`, run this c
    - A CONDITIONAL issue whose fix needs a fact only the user has is named in the final message of the run, and the run addresses it before it ends.
    - Done when each answer is carried out.
 6. Run a correction round on a FAIL the user, or an unattended run, sends on.
+   - At the stop "A FAIL of an integrity check", before the corrections file is written, ask the user each question the record holds on a fact only the user has, and write the answer into the file with its correction.
    - Write the issue list of the record, sorted by severity with its `IL-` IDs and `EA-` IDs, to `corrections-<stage>-<n>.md` in the run folder, in the wording of Rules.
    - Invoke `/paper revision '<main.tex>' '<run folder>/corrections-<stage>-<n>.md'` through the Skill tool, with its own stops.
+   - The round changes only the passages its corrections name, so under every setting the session answers the rows Closing review, Claim check and Incremental checks with no in each `/paper revision` call of a correction round, that of item 5 included.
+   - The session answers that call's question on the result files and the code with "none", since the integrity agent reads the numbers itself in Phase C.
    - Resume the integrity agent with the corrected draft, which re-verifies the corrected items as its page's "Correction Process on FAIL" says.
+   - The agent also checks each citation the round added or changed against the passage of the cited source.
    - Write its record to `integrity-<stage>-<n>.md`, with `<n>` one more than the check before, and run items 2 to 5 again.
    - At most 3 correction rounds run at a stage. A check that has not passed after the third is the stop "The third correction round failed".
-   - Done when the check ends with PASS or PASS WITH NOTES in a run of `integrity` and at Stage 2.5 of `manuscript`, with PASS and zero issues at Stage 4.5 of `manuscript`, or the user has decided at that stop.
+   - Once at a stage where a correction round ran, after the check has passed or the user has decided at that stop, keep a copy of the manuscript as checked in `checked-<stage>/` of the run folder, and invoke `/writing` on the manuscript through the Skill tool.
+   - Show its report at the stop "The pick of the prose findings". Under the unattended setting the pick is the one `references/unattended.md`, "The reply to the closing review", gives. A pick of none ends item 6.
+   - Write the findings picked, each with its number and text, to `prose-<stage>.md` in the run folder, and invoke `/paper revision` with that file as its comments and the same answers.
+   - Resume the integrity agent to check each passage that differs from the copy, and write its record to `prose-check-<stage>.md`.
+   - Put a passage that fails back to its checked wording through `/paper revision`, with that wording in `prose-restore-<stage>.md` as its comments and the same answers. No further correction round or prose review follows.
+   - Done when the check ends with PASS or PASS WITH NOTES in a run of `integrity` and at Stage 2.5 of `manuscript`, with PASS and zero issues at Stage 4.5 of `manuscript`, or the user has decided at that stop, and, where a correction round ran, each passage the prose review changed has passed its check or is back to its checked wording.
