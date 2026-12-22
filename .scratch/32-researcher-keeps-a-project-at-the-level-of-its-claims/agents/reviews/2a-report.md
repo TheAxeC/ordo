@@ -31,15 +31,15 @@ After the change:
 | Case | Where the reader finds it |
 |---|---|
 | Target | Frame, "Each claim's target, approved by you", and paragraph 2 |
-| Built first | Build, "Before any other piece: the early test of each claim", and paragraph 4 |
-| Venue level and its judge | Frame, boxes 3 and 4, Compare, box 3, and paragraphs 3 and 5 |
-| Data | Baseline and Experiments, "They run on validation data", Compare, box 2, and paragraph 4 |
-| A missed target | The four ways back from Compare, and paragraph 5 |
-| When it waits | The frame "The setting, asked at Frame", and paragraphs 6 to 8 |
-| The claims in the paper | The last boxes of `manuscript` and `revision`, and paragraph 11 |
-| `research adopt` | The note, and paragraph 12 |
-| Main claim false | The frame "A pivot: another research question", and paragraphs 9 and 10 |
-| Running alone | The last two boxes of the setting's frame, and paragraphs 7 and 8 |
+| Built first | Build, "Before any other piece: the early test of each claim", and paragraph 5 |
+| Venue level and its judge | Frame, boxes 3 and 4, Compare, box 3, and paragraphs 3, 4 and 7 |
+| Data | Baseline and Experiments, "They run on validation data", Compare, box 2, and paragraph 5 |
+| A missed target | The four ways back from Compare, and paragraphs 6 and 7 |
+| When it waits | The frame "The setting, asked at Frame", and paragraphs 8 to 12 |
+| The claims in the paper | The last boxes of `manuscript` and `revision`, and paragraph 15 |
+| `research adopt` | The note, and paragraph 16 |
+| Main claim false | The frame "A pivot: another research question", and paragraphs 13 and 14 |
+| Running alone | Boxes 4 to 6 of the setting's frame, and paragraphs 10 to 12 |
 | The generator's run | Exit 0 and three files, below |
 
 ## DONE / NOT DONE
@@ -47,7 +47,7 @@ After the change:
 | Item | State | Proof |
 |---|---|---|
 | 1. The figure | DONE | Checks 1 and 4 |
-| 2. The paragraph | DONE | Twelve paragraphs, each one line; every old sentence stands word for word |
+| 2. The paragraph | DONE | Sixteen paragraphs, each one line; every old sentence stands word for word |
 | 3. Nothing else | DONE | Check 2: three files. The diff of the generator lies inside `researcher_lifecycle_svg`, and no drawing helper changed |
 
 Check 1, `python3 hubs/main/docs/figures/gen_figures.py`:
@@ -66,7 +66,7 @@ Check 2, `git status --short`:
 
 Check 3, the search for a character outside ASCII over the three files, printed nothing.
 
-Check 4, the image `/private/tmp/claude-502/s/127026045164/scratchpad/b2a/final.png`, read whole:
+Check 4, the image `/private/tmp/claude-502/s/127026045164/scratchpad/b2a/round1.png`, read whole:
 
 - `novelty` and `idea`: as before.
 - Frame: five boxes, of one to three lines.
@@ -75,7 +75,7 @@ Check 4, the image `/private/tmp/claude-502/s/127026045164/scratchpad/b2a/final.
 - Compare: three boxes, of five, four and four lines.
 - Consolidate: the old label as two boxes.
 - The ways back: four dotted lines. "a method cause" and "a gap of the venue level" both end at Experiments on one arrowhead, and the longer label ends before the line down from Compare.
-- The setting: five boxes across the frame, of one or two lines.
+- The setting: six boxes across the frame, of one to three lines.
 - The pivot: six boxes in two columns.
 - `manuscript`: eight boxes in three columns. `revision`: four boxes.
 - The two README frames, the note and the legend: whole.
@@ -123,9 +123,9 @@ Each was read against its entry in `docs/glossary.md`: target, of a claim; venue
 
 | File | Added | Removed | Lines now |
 |---|---|---|---|
-| `hubs/main/docs/figures/gen_figures.py` | 53 | 19 | 1556 |
-| `hubs/main/docs/figures/researcher-lifecycle.svg` | 258 | 154 | 292 |
-| `hubs/main/docs/AGENT-APPROACH.md` | 23 | 1 | 192 |
+| `hubs/main/docs/figures/gen_figures.py` | 55 | 19 | 1558 |
+| `hubs/main/docs/figures/researcher-lifecycle.svg` | 262 | 154 | 296 |
+| `hubs/main/docs/AGENT-APPROACH.md` | 31 | 1 | 200 |
 
 ## Judgment calls
 
@@ -153,9 +153,73 @@ Each was read against its entry in `docs/glossary.md`: target, of a claim; venue
 | README box of `research` | "the working state a new session resumes from, and the results" | "the targets, the venue levels, the working state a new session resumes from, and the results" |
 | Note | "A research question cause in Compare reopens idea." | Removed. Added: `research adopt` sets the targets first when the project has none, what a target is, who the level judge is, and why a pivot is not drawn as an arrow |
 | Legend, solid box | "a part of the mode, the stage or the README named above it" | "a part of the mode, the stage, the setting, the pivot or the README named above it" |
-| `AGENT-APPROACH.md`, line 138 | One paragraph of six sentences | Twelve paragraphs that hold those six sentences word for word and the new facts |
+| `AGENT-APPROACH.md`, line 138 | One paragraph of six sentences | Sixteen paragraphs that hold those six sentences word for word and the new facts |
 
 ## Wrong or impossible in the brief
 
 - Nothing in the brief was impossible.
 - The brief does not list one old sentence that is too wide: "Every mode leaves what the next session needs in the project's `README.md`". `novelty` writes no README (SKILL.md "novelty"; the figure's note says so), and `integrity` and `manuscript` keep their run's state in `state.json` of the run folder (SKILL.md Steps 3). The sentence was already too wide before this plan and none of the new facts changes it, so it stands word for word, and whether to narrow it is the orchestrator's to rule.
+
+## Repair round 1
+
+Every point of the round is done. The six old sentences stand word for word, and the figure was rendered and read whole again: `/private/tmp/claude-502/s/127026045164/scratchpad/b2a/round1.png`. The parts above state the files as they stand after this round.
+
+### 1. Spec 1, what the run never submits
+
+- Before: "It submits nothing."
+- After: "It submits its own jobs, and never a paper, a dataset or a form."
+- Source: `references/unattended.md`, "What no unattended run does" and "The limits".
+
+### 2. Spec 2, the early check
+
+- Before: "Before the dataset is chosen, the level judge makes an early check against it."
+- After: "Before the dataset is chosen, the level judge makes an early check against the venue level."
+
+### 3. Spec 3, the waits
+
+- The early check, a new paragraph: "When the early check finds that the contribution or the difference does not meet what the venue asks for, the work stops for me before anything is built. I then strengthen the idea, take another venue or go on with the shortfall written in the README." Source: SKILL.md "targets" item 3.
+- Under unattended, that stop is part of the approval, so its paragraph gained: "It also holds my answer to each shortfall of the early check." Source: `references/unattended.md`, "The one approval".
+- Compare, before: "When every claim a paper reports has reached its target, the level judge reads the results against the venue level. A gap it finds that more experiments can close also goes back to Experiments."
+- Compare, after, a paragraph of its own: "When every claim a paper reports has reached its target, the level judge reads the results against the venue level and names each gap, which is what a reviewer of the venue would miss. A gap that more experiments can close goes back to Experiments, and the level judge then reads the results a second time. A gap that no experiment can close, or that is left after the second reading, stops the work for me. I then ask for more experiments, take another venue, change the research question or go on with the gap named in the README." Source: SKILL.md "research" item 15, and the row "A gap in the venue level" of its Stops.
+- The setting, before: "One setting, asked at Frame, decides when the skill waits for me: manual, automatic or unattended."
+- The setting, after: "One setting, asked at Frame, decides what the skill does by itself and where it waits for me: manual, automatic or unattended."
+- A new paragraph: "Some stops hold under every setting. Among them are a shortfall the early check finds, a gap of the venue level that experiments do not close, a supporting claim shown false and test data that would have to be opened again. A main claim is one the paper is about, and a supporting claim adds to a main claim." Sources: those above, and `references/targets.md`, "A claim below its target", "Validation data and the final comparison" and "The target of a claim".
+- The figure, a new box: "every setting: stops at an early check not met, a gap left open, a supporting claim shown false and test data to be opened again".
+- The figure, the unattended box, so that the two do not repeat each other. Before: "unattended still waits where the level or the integrity is at risk, at a limit and for a fact only you have". After: "unattended still waits where a claim would drop below its target or an integrity check keeps failing, at a limit and for a fact only you have".
+
+### 4. Spec 4, the terms
+
+- The lead and the guarantee, before: "its wording, the lead or the guarantee it needs, the result that would show it false and the evidence that will confirm it."
+- After: "its wording, what it needs, the result that would show it false and the evidence that will confirm it. What it needs is a lead, the margin on the metric by which it must beat the baseline, the method it is compared with. A claim that is proved needs a guarantee in its place, the statement the proof must establish."
+- The limits, before: "the venues, the limits and whether the run may change the research question."
+- After: "the venues, the limits on storage, compute, time and access, and whether the run may change the research question."
+- A limit reached, before: "It also waits when a limit is reached and when it needs a fact only I have."
+- After: "It also waits when its next job would pass a limit and when it needs a fact only I have, such as the funding."
+- The jobs, before: "Both also wait for me at the choice of the dataset, after submitting jobs and at each checkpoint of `manuscript` and `revision`, the stop after each of their stages."
+- After: "Manual and automatic also wait for me at the choice of the dataset and after submitting jobs, which are the runs on the cluster, or on my own computer when there is no cluster. In `manuscript` and `revision`, both wait at each checkpoint, the stop after each stage."
+
+### 5. Standards 1, the two long sentences
+
+- Automatic, before: "Under automatic, it tries methods by itself until the claim reaches its target, and stops for me after 3 methods in a row that bring the claim no closer or after 10 in total, two counts I can change."
+- After: "Under automatic, it tries methods by itself until the claim reaches its target. It stops for me after 3 methods in a row that bring the claim no closer, or after 10 in total, and I can change both counts."
+- The pivot, before: "It can start at any stage of `research`, once a main claim proves false or a diagnosis names its research question as the cause of a result that falls short: by itself under automatic and unattended, on my word under manual. I can also ask for one. `revision` runs no pivot."
+- After: "It can start at any stage of `research`, once a main claim proves false or a diagnosis names its research question as the cause of a result that falls short. Under automatic and unattended, the skill starts the pivot by itself, and under manual the pivot waits for my word. I can also ask for one, except in `revision`, which runs no pivot."
+
+### 6. The paragraphs read again
+
+There are sixteen, none of more than four sentences. The early check's outcome, the level judge's reading of the results, the waits of manual and automatic, and the stops of every setting each have a paragraph of their own.
+
+### The checks
+
+```text
+python3 hubs/main/docs/figures/gen_figures.py
+exit 0
+git status --short
+ M hubs/main/docs/AGENT-APPROACH.md
+ M hubs/main/docs/figures/gen_figures.py
+ M hubs/main/docs/figures/researcher-lifecycle.svg
+```
+
+- The search for a character outside ASCII over the three files printed nothing.
+- The character-set check over this report printed nothing and exited 0.
+- In the image, the setting's frame holds six boxes and every other frame is as described above. No text is cut, overlaps, or leaves its box or the figure.
