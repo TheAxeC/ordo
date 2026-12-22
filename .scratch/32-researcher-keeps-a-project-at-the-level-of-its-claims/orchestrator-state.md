@@ -96,5 +96,6 @@ None.
 
 - 2026-12-22. Steps 1, 2 and 3 have landed on main, and step 2a on the main branch of `research-hub` (commit 6787a3336, not pushed). Nothing is in flight.
 - Verified: the verify list on main, `checks: 17 commands passed`, at the landing of step 3.
-- Next: step 4, the closing: the closing report, then the roadmap diff of `/roadmap done 32` for the user's approval, then the move of this folder to the archive.
+- Step 4, the closing, is under way: the closing report `agents/reviews/closing.md` is written.
+- Next: once the user has accepted what the last line below names, the roadmap diff of `/roadmap done 32` for the user's approval, then the move of this folder to the archive.
 - Open on the user's side: the gate's last part, the reading of step 1's diff against rulings D1 to D6 and D8 to D11, of step 2's against D12 and D13, and of the figure of step 2a with the paragraphs beside it; and the acceptance of the runs with the points repair round 1 of step 3 added to the record.

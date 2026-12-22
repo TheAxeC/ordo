@@ -2,7 +2,9 @@
 # A Claude row, five prices separated by spaces: model, input, cache write 5m, cache write 1h, cache read, output.
 # A GPT row, ten prices: model, then the short-context input, 30m write, 12h write, cached input and output, then the long-context input, 30m write, 12h write, cached input and output. Its two write columns are the page's 30m and 12h writes, where a Claude row's are the 5m and 1h writes. The page applies the long-context prices to every token of a request above 272,000 input tokens.
 claude-fable-5-2           8  10    16 0.20  40
+claude-opus-5-6            4  5     8  0.20  20
 claude-opus-5-5            4  5     8  0.20  20
+claude-sonnet-5-6          2  2.50  4  0.10  10
 claude-sonnet-5-5          2  2.50  4  0.10  10
 claude-sonnet-5            2  2.50  4  0.20  10
 claude-haiku-4-5-20251001  1  1.25  2  0.10  5
