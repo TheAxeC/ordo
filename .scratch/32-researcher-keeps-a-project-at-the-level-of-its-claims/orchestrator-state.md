@@ -57,7 +57,9 @@ dispatch:                    # or the block /spec writes (a list when plan.yaml'
   worktree: .agents/worktrees/32-researcher-keeps-a-project-at-the-level-of-its-claims-1
   launched: 2026-12-22
   report: .scratch/32-researcher-keeps-a-project-at-the-level-of-its-claims/agents/reviews/1-report.md
-  round: 0
+  builder_usage: 212313 tokens, 88 tool uses, 22.0 minutes
+  round: 1
+  reviewer_report: ".scratch/32-researcher-keeps-a-project-at-the-level-of-its-claims/agents/reviews/1-refuter.md (a5daaeae89be8a6a8, claude-opus-5-6, 272705 tokens, 37 tool uses, 5.8 minutes)"
   brief_check: ".scratch/32-researcher-keeps-a-project-at-the-level-of-its-claims/agents/reviews/1-brief-check.md (a373608c441f4b2d6, claude-opus-5-6, 237565 tokens, 28 tool uses, 7.6 minutes)"
 ```
 
