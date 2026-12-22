@@ -57,6 +57,10 @@ on the finished text, fresh agents run `/researcher` once on each of seven made-
 - The early check of the contribution (2026-12-22): at Frame, before anything is built, the level judge judges the lines on the contribution and on the difference from the closest work as if every claim held; a line not met stops the project with ways to strengthen the idea, and the user decides whether to go on; under the unattended setting it comes before the user's one approval; it is a run beside the two of D8 (the user).
 - The figure in the research hub (2026-12-22): this entry also brings the figures of `research-hub/hubs/main/docs/figures/` that show what it changes in line with it, which are `researcher-lifecycle.svg` alone, and adds step 2a (the user).
 - The commit in the research hub (2026-12-22): step 2a may make its one commit in `research-hub`, of the figure, `gen_figures.py` and `AGENT-APPROACH.md` alone, when it gets there (the user).
+- The acceptance of the gate (2026-12-22): the seven runs accepted with the corrections of repair round 1 of step 3, the changes of steps 1 and 2 to `researcher` accepted, and the figure of step 2a with the text beside it accepted (the user).
+- Open item A (2026-12-22): A, the README of the research hub is brought to the targets and the three settings, in a commit of its own (the user).
+- Open item B (2026-12-22): A, a sketch the call names no longer makes a folder a project underway, as a small roadmap entry of its own whose text the user approves (the user).
+- Open item C (2026-12-22): A, a correction round of the integrity check changes only what its corrections name, as a small roadmap entry of its own whose text the user approves (the user).
 
 ## Agents
 

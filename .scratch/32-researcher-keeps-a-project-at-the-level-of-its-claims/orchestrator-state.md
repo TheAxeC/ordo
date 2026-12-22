@@ -54,24 +54,13 @@ dispatch: []                 # or the block /spec writes (a list when plan.yaml'
 
 A finding that is neither closed in the repair rounds nor fixed at landing is an open item here, and goes where `plan-orchestration`'s "What earns a step of its own" says; what is settled belongs in the closed list.
 
-- Open item A (2026-12-22), raised by the brief check of step 2a, kind 1 (outside this repository). The README of the research hub describes `researcher` as it was before this entry. Its section on what a project's README holds says that `## Constraints and limits` holds "what counts as good enough" and "the setting (manual or automatic)", and that a result is held against "what was set as good enough". Now each claim has a target under the research questions, and there is a third setting. A person who sets up a project from that page looks for the wrong thing in the wrong place. Your permission for step 2a covers three other files, so the README is not changed.
-  - A. The two lines are brought to the new text in the commit of step 2a, which then holds four files. For it: the hub describes one skill in one way. Against it: the installed skills are still the version before this entry, so the README is ahead of them until you pin a new version. The figure of step 2a is ahead of them in the same way.
-  - B. The two lines wait until you pin a new version. For it: the README matches the installed skill at every moment. Against it: nothing reminds anyone to change it, and the figure and the README disagree until then.
-  - Recommended: A, since the figure and the page beside it already move now. The lazy option is B.
-
-- Open item B (2026-12-22), raised by the brief check of step 3. When you keep your sketch inside the new project's folder, as in `/researcher full my-project my-project/sketch.md`, the skill takes the folder for a project already underway, because it holds a file that `researcher` did not write. The run then goes to `research adopt`, which looks for finished stages in place of starting at Frame. The rule was there before this entry.
-  - A. The sketch file the call names no longer counts as a file of a project underway. For it: the most natural place for the file works. Against it: it is a change of `researcher` outside this entry's goal, so it needs a small roadmap entry of its own.
-  - B. It stays, and the sketch is kept beside the folder. For it: no work. Against it: nobody learns this before the run goes the wrong way.
-  - Recommended: A. The lazy option is B.
-
-- Open item C (2026-12-22), raised by run 7 of step 3. When the integrity check of a manuscript finds a small mistake, the skill corrects it with a full `/paper revision`, which ends in a prose review of the whole text. In run 7 the third failure was one phrase about a cited paper. Its correction took a peer reviewer, a draft writer, a citation check and four prose reviewers. The three rounds took the test manuscript from 552 to 1725 words by `wc -w`: 514 words came with the corrections the check asked for, and 659 with the prose reviews. None of the three failures came from a prose review. Two of them held wording that the integrity check itself had proposed. One rested on another version of the paper than the cited one, and the other on a fact only the owner had, which was asked too late. The rule was there before this entry.
-  - A. A correction round of the integrity check changes only what its corrections name and checks the citations it changed, the prose review runs once at the end, and a wording the integrity check proposes rests on the cited version of the source, with a fact the project's files do not give asked of the owner first. For it: a small mistake costs a small round, correct text stays as it was, and both causes of the wrong wordings in run 7 are met. Against it: a prose fault brought in by a correction is seen later, and it needs a small roadmap entry of its own, since it lies outside this entry's goal.
-  - B. The round stays as it is. For it: each round leaves reviewed prose. Against it: the cost, the rewriting nobody asked for and the wrong proposals stay.
-  - Recommended: A. The lazy option is B.
+None.
 
 ## Closed items (the log of what was raised and how it ended; no report carries it)
 
-None.
+- Open item A, the README of the research hub (2026-12-22): ruled A by the user, done in commit dc3628de9 of `research-hub`.
+- Open item B, a sketch inside the project's folder (2026-12-22): ruled A by the user, a roadmap entry drafted for approval.
+- Open item C, the correction round of the integrity check (2026-12-22): ruled A by the user, a roadmap entry drafted for approval.
 
 ## The standing demands (from Axel, in force)
 
@@ -97,5 +86,5 @@ None.
 - 2026-12-22. Steps 1, 2 and 3 have landed on main, and step 2a on the main branch of `research-hub` (commit 6787a3336, not pushed). Nothing is in flight.
 - Verified: the verify list on main, `checks: 17 commands passed`, at the landing of step 3.
 - Step 4, the closing, is under way: the closing report `agents/reviews/closing.md` is written.
-- Next: once the user has accepted what the last line below names, the roadmap diff of `/roadmap done 32` for the user's approval, then the move of this folder to the archive.
-- Open on the user's side: the gate's last part, the reading of step 1's diff against rulings D1 to D6 and D8 to D11, of step 2's against D12 and D13, and of the figure of step 2a with the paragraphs beside it; and the acceptance of the runs with the points repair round 1 of step 3 added to the record.
+- The user has accepted the runs, the changes of steps 1 and 2, and the figure.
+- Next: the user's approval of the roadmap diff, which marks entry 32 done and adds entries 33 and 34, then the move of this folder to the archive.
