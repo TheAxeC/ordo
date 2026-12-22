@@ -1,6 +1,6 @@
 # 0053. researcher's research mode is directed by the session through six stages that can loop, with a brief and a reviewer for each builder, and the project's README as its entry file
 
-Status: proposed; superseded by 0056 in the sentence "Jobs are submitted only after it.", and by 0057 in the bullet "The project's `README.md` is its entry file" and in the sentence "With no usable README it reads the project against each stage in order, shows what it found, and writes the README sections after the user confirms."
+Status: proposed; superseded by 0056 in the sentence "Jobs are submitted only after it.", and by 0057 in the bullet "The project's `README.md` is its entry file" and in the sentence "With no usable README it reads the project against each stage in order, shows what it found, and writes the README sections after the user confirms.", by 0065 in what counts as good enough and in what the setting does after a result, and by 0066 for the unattended setting in the sentence "After submitting, the session writes the job ids to the notes and stops; it polls only when the user asks for it."
 
 ## Context
 
