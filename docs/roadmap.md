@@ -20,6 +20,13 @@ Status: `[ ]` open, `[~]` in progress, `[x]` done (its gate ran and passed, with
 - Waits on: <entry numbers with the reason, or nothing>
 -->
 
+## 33. Plans build a manuscript step with paper and an application step with grant
+
+- Status: [ ]
+- Goal: `plan-orchestration` builds a step whose deliverable is manuscript content through `paper` and a step whose deliverable is grant-application content through `grant`, in place of academic-paper, which Ordo does not ship. The plan skills say how such a step names the mode it runs and hands over its brief, what the plan loop does at each stop of the two skills, with and without self-rule, how a finding of `/refute` is repaired through the same skill, and how the skill's output becomes the step's report. Every text and figure that names the executors says the same: `plan-orchestration`, `plan` with its state file template, `spec`, `land`, the plan terms, the glossary, the two plan figures and the README's description of them.
+- Gate: At the closing on main, `grep -rn 'academic-paper' skills/orchestration skills/ordo docs/glossary.md docs/figures/gen_figures.py docs/figures/orchestration` prints nothing, and `grep -n 'academic-paper' README.md` prints only the paragraph that names the sources of the academic skills. On a release candidate pinned with `utils/pin.sh <tag>`, a separate agent runs `/plan-orchestration` once on a scratch repository whose plan has two steps, the revision of a small made-up manuscript for given comments and the revision of a small made-up grant application for given comments; the user reads the transcript and accepts that the first step was built by an invocation of `/paper` and the second by one of `/grant`, each in the mode its step names, that each stop the two skills reached was handled as the plan skills say, that each step has its report and its review, and that both landed on the scratch repository's main. `sh skills/orchestration/land/templates/checks.sh <state file>` prints `checks: <n> commands passed`.
+- Waits on: nothing open; `paper` (entry 5, done) and `grant` (entry 8, done) are the skills the steps are built through.
+
 # Not yet specified
 
 <!-- An entry:
