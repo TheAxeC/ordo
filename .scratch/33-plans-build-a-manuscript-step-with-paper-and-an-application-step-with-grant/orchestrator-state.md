@@ -61,7 +61,15 @@ dispatch:                    # or the block /spec writes (a list when plan.yaml'
   landing: not-started
   brief_check: .scratch/33-plans-build-a-manuscript-step-with-paper-and-an-application-step-with-grant/agents/reviews/1a-brief-check.md (a10a5858b86759ed3, claude-opus-5-6, 232076 tokens, 41 tool uses, 2.9 minutes)
 - step: 2
-  landing: preparing
+  executor: inline
+  worker: claude:opus
+  session_id: inline
+  worktree: .agents/worktrees/33-plans-build-a-manuscript-step-with-paper-and-an-application-step-with-grant-2
+  base: 6ce39d31
+  launched: 2026-12-24
+  report: .scratch/33-plans-build-a-manuscript-step-with-paper-and-an-application-step-with-grant/agents/reviews/2-report.md
+  round: 0
+  landing: not-started
   brief_check: .scratch/33-plans-build-a-manuscript-step-with-paper-and-an-application-step-with-grant/agents/reviews/2-brief-check.md (aa6429eb1f32bd52c, claude-opus-5-6, 338805 tokens, 31 tool uses, 3.8 minutes)
 ```
 
