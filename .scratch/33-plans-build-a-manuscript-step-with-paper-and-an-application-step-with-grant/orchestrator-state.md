@@ -48,19 +48,6 @@ repair_reviewer: claude:sonnet  # from docs/plan.yaml.
 
 ```yaml
 dispatch:                    # or the block /spec writes (a list when plan.yaml's workers_at_once is above 1). /spec writes the entry at the end of its preflight with step and `landing: preparing`, writes `"running: <agent id>"` into brief_check while the brief-check agent runs, base after its preparation commit and worktree before it creates the worktree, and fills the entry at its Steps 9, so that it holds: step, executor, worker, worktree (<worktree_root>/<slug>-<step>), base, launched, report (the builder's report, at the path the brief names), brief_check (the brief check's report path, with the agent's id, its served model, tokens, tool uses and time, or `none, a small text step` for a small text step), landing, round. `landing` is `preparing` while /spec runs, then `not-started`, `cherry-picking` while /land cherry-picks, and `backed-out` after a red line took the step back out of main. The orchestrator adds session_id, the builder's agent id followed by the model the runner served it (<agent id> (<served model>)), as soon as the builder is dispatched and its model read, builders_before (the agent id and served model of each builder it replaced, as <agent id> (<served model>, stopped) or <agent id> (<served model>, dead), one after another), builder_usage (the builder's tokens, tool uses and time, read as plan-orchestration's "Launching an agent", the usage, says) beside report when the builder's report is saved, and reviewer_report (the refuter report's path, with each reviewer's agent id, served model, tokens, tool uses and time, or, for a reviewer stopped for another model, its agent id, served model and stopped) at the review. A value that holds `: ` (brief_check while its agent runs, builder_usage after a repair round, reviewer_report after a run over a round) is written in double quotes, so the block stays valid YAML. A diagnosis agent has no key here: the session that starts it writes its id and role into plan.md's Agents section, as the diagnose skill's Rules say. A step dispatched while another in flight, of this plan or of another open plan, names a file its brief also names carries shared_paths: each shared file, the other step's plan and step, and why the merge at landing is simple, as plan-orchestration's "Two steps in flight" says; with no shared file the key is left out.
-- step: 1a
-  executor: agent
-  worker: claude:opus
-  session_id: ab457ca4e5100afa8 (claude-opus-5-6)
-  worktree: .agents/worktrees/33-plans-build-a-manuscript-step-with-paper-and-an-application-step-with-grant-1a
-  base: 2f1df9ae
-  launched: 2026-12-24
-  report: .scratch/33-plans-build-a-manuscript-step-with-paper-and-an-application-step-with-grant/agents/reviews/1a-report.md
-  builder_usage: 152289 tokens, 22 tool uses, 2.1 minutes
-  reviewer_report: .scratch/33-plans-build-a-manuscript-step-with-paper-and-an-application-step-with-grant/agents/reviews/1a-refuter.md (ac490d128d1820435, claude-opus-5-6, 175622 tokens, 24 tool uses, 2.5 minutes)
-  round: 1
-  landing: not-started
-  brief_check: .scratch/33-plans-build-a-manuscript-step-with-paper-and-an-application-step-with-grant/agents/reviews/1a-brief-check.md (a10a5858b86759ed3, claude-opus-5-6, 232076 tokens, 41 tool uses, 2.9 minutes)
 - step: 2
   executor: inline
   worker: claude:opus
@@ -106,11 +93,11 @@ None.
 - Design: the Rulings of `plan.md`, ADR 0068 under `docs/adr/`. Ledger: `.scratch/33-plans-build-a-manuscript-step-with-paper-and-an-application-step-with-grant/`, with `agents/briefs/` and `agents/reviews/`.
 - Plan configuration: `docs/plan.yaml`. In a call, in front of the entry: nothing.
 - The data the steps read, and who may change it: the tree; the scratch repository of step 2 is the orchestrator's; step 1a changes three files under `research-hub/hubs/main/docs/`, a repository that holds uncommitted work of other sessions, which no step touches.
-- Anything running that a step must not disturb: the installed skills and agents, linked from the pinned worktree `~/.local/share/ordo-stable` at v11.6.0, which every session on this machine uses, until step 2 pins `v12.0.0-rc.1`.
+- Anything running that a step must not disturb: the installed skills and agents, linked from the pinned worktree `~/.local/share/ordo-stable` at `v12.0.0-rc.1`, which every session on this machine uses; and the agent of step 2 that runs `/plan-orchestration` in the scratch repository.
 
 ## Current position (rewritten before every step commit of this plan)
 
-- 2026-12-24. Step 1 has landed on main.
-- Verified: the verify list on main after the fixes at landing, 17 commands passed.
-- Next step: 1a, the research hub, and 2, the gate's run, which may run at the same time, because both are built on the text step 1 landed.
-- Open on the user's side, all due at the closing: the reading of `skills/orchestration/plan-orchestration/references/paper-and-grant-steps.md`, the page with the table of stops. It holds no step.
+- 2026-12-24. Steps 1 and 1a have landed. Step 2, the gate's run, is under way: `v12.0.0-rc.1` is tagged and pinned, agent a64b1094a511c62f8 opened the two plans of the scratch repository, and agent a82a015bee71afb8b runs `/plan-orchestration` there.
+- Verified: the verify list on main at the landing of step 1a, 17 commands passed.
+- Next step: the rest of step 2. Each stop of the running agent is answered as item 5 of `agents/briefs/2.md` says. Then its transcript and record are written, reviewed and landed, and step 3, the closing, follows.
+- Open on the user's side, all due at the closing: the reading of `skills/orchestration/plan-orchestration/references/paper-and-grant-steps.md`, the page with the table of stops; the reading of the research hub's plan figure; the reading of the gate's transcript; and open item A. None holds a step.
