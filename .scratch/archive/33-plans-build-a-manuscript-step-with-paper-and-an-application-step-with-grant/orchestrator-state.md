@@ -62,6 +62,8 @@ None.
 - 2026-12-24: Open item C, a run that was started before the run before it had ended, and first steps of the skill made before its call: closed under self-rule, C167.
 - 2026-12-24: Open item A, two more places in the research hub: ruled A by the user, changed in `87407107f` of that repository.
 - 2026-12-24: The roadmap diff, the tag and the pin: approved by the user.
+- 2026-12-24: C166, which findings of a closing review the session applies when the brief keeps some sentences as they are: agreed by the user.
+- 2026-12-24: C167, when the next run of a step starts, and what waits for the call of the skill: agreed by the user.
 
 ## The standing demands (from Axel, in force)
 
@@ -87,4 +89,4 @@ None.
 - 2026-12-24. Steps 1, 1a, 2 and 2a have landed. Step 2, the gate's run on `v12.0.0-rc.1`, left its transcript `agents/reviews/2-run.md` and its record `agents/reviews/2-report.md`. One part of the gate was not met, at the reply to `paper`'s closing review, and three rules on the order of a run's records were broken. Step 2a wrote the rules of open items B and C, closed under self-rule as C166 and C167, into the page.
 - Verified: the verify list on main at the landing of step 2a, 17 commands passed.
 - Step 3, the closing: the closing report `agents/reviews/closing.md` is committed, entry 33 is marked done in the roadmap, and this folder moves to the archive. The tag `v12.0.0` is made on the commit of that move and pinned.
-- Open on the user's side: the review of C166 and C167 in the choices file.
+- Open on the user's side: nothing.

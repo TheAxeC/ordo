@@ -72,8 +72,8 @@ At the closing on main, `grep -rn 'academic-paper' skills/orchestration skills/o
 - The research hub (2026-12-24): this plan also brings the approach page and the plan figure of `research-hub/hubs/main/docs/` in line with what step 1 lands, as step 1a (the user).
 - The release (2026-12-24): once the whole entry is completed, a release is made (the user).
 - The user's readings (2026-12-24): the page with the table of stops, the hub's figure and the transcript of the gate's run are all read at the closing, and the steps go on until then (the user).
-- Open item B (2026-12-24): A, the reply to a closing review, in `paper` and in `grant`, also leaves out the findings whose fix changes text the brief keeps as it is, which adds step 2a (self-rule).
-- Open item C (2026-12-24): A, "A run" of the page says that the next run waits for the end of the run before it, and that the call comes before any record of the run, which widens step 2a (self-rule).
+- Open item B (2026-12-24): A, the reply to a closing review, in `paper` and in `grant`, also leaves out the findings whose fix changes text the brief keeps as it is, which adds step 2a (the user).
+- Open item C (2026-12-24): A, "A run" of the page says that the next run waits for the end of the run before it, and that the call comes before any record of the run, which widens step 2a (the user).
 - Open item A (2026-12-24): A, both places in the research hub changed in one commit there, `87407107f` (the user).
 - The roadmap diff (2026-12-24): approved as drafted, with the readings of the page, the hub's plan figure and the transcript it states, and the gate accepted with the one part not met (the user).
 - The tag and the pin (2026-12-24): `v12.0.0` tagged on main and pinned (the user).
