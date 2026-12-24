@@ -47,6 +47,7 @@ At the closing on main, `grep -rn 'academic-paper' skills/orchestration skills/o
 - The step list (2026-12-24): approved as drafted, with the form of the call in a step line, `call:` followed by the command and placed before the check, and with `v12.0.0-rc.1` tagged and pinned in step 2 (the user).
 - The research hub (2026-12-24): this plan also brings the approach page and the plan figure of `research-hub/hubs/main/docs/` in line with what step 1 lands, as step 1a (the user).
 - The release (2026-12-24): once the whole entry is completed, a release is made (the user).
+- The user's readings (2026-12-24): the page with the table of stops, the hub's figure and the transcript of the gate's run are all read at the closing, and the steps go on until then (the user).
 
 ## Agents
 
