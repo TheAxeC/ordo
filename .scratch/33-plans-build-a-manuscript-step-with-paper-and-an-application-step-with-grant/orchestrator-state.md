@@ -56,7 +56,8 @@ dispatch:                    # or the block /spec writes (a list when plan.yaml'
   base: 6ce39d31
   launched: 2026-12-24
   report: .scratch/33-plans-build-a-manuscript-step-with-paper-and-an-application-step-with-grant/agents/reviews/2-report.md
-  round: 0
+  round: 1
+  reviewer_report: .scratch/33-plans-build-a-manuscript-step-with-paper-and-an-application-step-with-grant/agents/reviews/2-refuter.md (a4936ed01edc629e0, claude-opus-5-6, 352132 tokens, 45 tool uses, 5.9 minutes)
   landing: not-started
   brief_check: .scratch/33-plans-build-a-manuscript-step-with-paper-and-an-application-step-with-grant/agents/reviews/2-brief-check.md (aa6429eb1f32bd52c, claude-opus-5-6, 338805 tokens, 31 tool uses, 3.8 minutes)
 ```
@@ -75,6 +76,7 @@ A finding that is neither closed in the repair rounds nor fixed at landing is an
 ## Closed items (the log of what was raised and how it ended; no report carries it)
 
 - 2026-12-24: Open item B, which findings of a closing review the session applies when the brief keeps some sentences as they are: closed under self-rule, C166.
+- 2026-12-24: Open item C, a run that was started before the run before it had ended, and first steps of the skill made before its call: closed under self-rule, C167.
 
 ## The standing demands (from Axel, in force)
 
@@ -97,7 +99,7 @@ A finding that is neither closed in the repair rounds nor fixed at landing is an
 
 ## Current position (rewritten before every step commit of this plan)
 
-- 2026-12-24. Steps 1 and 1a have landed. Step 2, the gate's run, is made: `v12.0.0-rc.1` is tagged and pinned, agent a64b1094a511c62f8 opened the two plans of the scratch repository, and agent a82a015bee71afb8b ran `/plan-orchestration` there to its end. Its transcript is `agents/reviews/2-run.md` and its record `agents/reviews/2-report.md`. One part of the gate was not met at one stop, which open item B raised and C166 closed by adding step 2a.
+- 2026-12-24. Steps 1 and 1a have landed. Step 2, the gate's run, is made: `v12.0.0-rc.1` is tagged and pinned, agent a64b1094a511c62f8 opened the two plans of the scratch repository, and agent a82a015bee71afb8b ran `/plan-orchestration` there to its end. Its transcript is `agents/reviews/2-run.md` and its record `agents/reviews/2-report.md`. The review found six more places where the transcript or the record is short or wrong, and repair round 1 corrects them. Open items B and C, closed under self-rule as C166 and C167, add step 2a.
 - Verified: the verify list on main at the landing of step 1a, 17 commands passed.
-- Next step: the review of step 2 and its landing, then step 2a, then step 3, the closing.
+- Next step: repair round 1 of step 2 by `agents/briefs/2-round-1.md`, its review and the landing, then step 2a, then step 3, the closing.
 - Open on the user's side, all due at the closing: the reading of `skills/orchestration/plan-orchestration/references/paper-and-grant-steps.md`, the page with the table of stops; the reading of the research hub's plan figure; the reading of the gate's transcript; and open item A. None holds a step.
