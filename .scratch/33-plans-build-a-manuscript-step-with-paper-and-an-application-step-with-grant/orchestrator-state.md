@@ -74,7 +74,7 @@ A finding that is neither closed in the repair rounds nor fixed at landing is an
 
 ## Closed items (the log of what was raised and how it ended; no report carries it)
 
-None.
+- 2026-12-24: Open item B, which findings of a closing review the session applies when the brief keeps some sentences as they are: closed under self-rule, C166.
 
 ## The standing demands (from Axel, in force)
 
@@ -93,11 +93,11 @@ None.
 - Design: the Rulings of `plan.md`, ADR 0068 under `docs/adr/`. Ledger: `.scratch/33-plans-build-a-manuscript-step-with-paper-and-an-application-step-with-grant/`, with `agents/briefs/` and `agents/reviews/`.
 - Plan configuration: `docs/plan.yaml`. In a call, in front of the entry: nothing.
 - The data the steps read, and who may change it: the tree; the scratch repository of step 2 is the orchestrator's; step 1a changes three files under `research-hub/hubs/main/docs/`, a repository that holds uncommitted work of other sessions, which no step touches.
-- Anything running that a step must not disturb: the installed skills and agents, linked from the pinned worktree `~/.local/share/ordo-stable` at `v12.0.0-rc.1`, which every session on this machine uses; and the agent of step 2 that runs `/plan-orchestration` in the scratch repository.
+- Anything running that a step must not disturb: the installed skills and agents, linked from the pinned worktree `~/.local/share/ordo-stable` at `v12.0.0-rc.1`, which every session on this machine uses.
 
 ## Current position (rewritten before every step commit of this plan)
 
-- 2026-12-24. Steps 1 and 1a have landed. Step 2, the gate's run, is under way: `v12.0.0-rc.1` is tagged and pinned, agent a64b1094a511c62f8 opened the two plans of the scratch repository, and agent a82a015bee71afb8b runs `/plan-orchestration` there.
+- 2026-12-24. Steps 1 and 1a have landed. Step 2, the gate's run, is made: `v12.0.0-rc.1` is tagged and pinned, agent a64b1094a511c62f8 opened the two plans of the scratch repository, and agent a82a015bee71afb8b ran `/plan-orchestration` there to its end. Its transcript is `agents/reviews/2-run.md` and its record `agents/reviews/2-report.md`. One part of the gate was not met at one stop, which open item B raised and C166 closed by adding step 2a.
 - Verified: the verify list on main at the landing of step 1a, 17 commands passed.
-- Next step: the rest of step 2. Each stop of the running agent is answered as item 5 of `agents/briefs/2.md` says. Then its transcript and record are written, reviewed and landed, and step 3, the closing, follows.
+- Next step: the review of step 2 and its landing, then step 2a, then step 3, the closing.
 - Open on the user's side, all due at the closing: the reading of `skills/orchestration/plan-orchestration/references/paper-and-grant-steps.md`, the page with the table of stops; the reading of the research hub's plan figure; the reading of the gate's transcript; and open item A. None holds a step.
