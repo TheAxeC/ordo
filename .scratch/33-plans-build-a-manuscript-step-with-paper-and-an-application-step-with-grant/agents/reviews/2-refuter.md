@@ -132,3 +132,138 @@ Cases:
 - Whether the run is accepted: that is the user's reading at the closing. The transcript can be read in one sitting, and its order follows the brief.
 
 Reviewer usage: a4936ed01edc629e0, claude-opus-5-6, 352132 tokens, 45 tool uses, 5.9 minutes
+
+## Repair round 1, refuted
+
+```
+1. utils/pin.sh
+pinned: v12.0.0-rc.1, 25 skills linked in: /Users/axelfaes/.claude/skills, /Users/axelfaes/.claude-backup/skills, /Users/axelfaes/.claude-work/skills, /Users/axelfaes/.agents/skills
+pinned: 5 agents linked in: /Users/axelfaes/.claude/agents, /Users/axelfaes/.claude-backup/agents, /Users/axelfaes/.claude-work/agents
+pinned: 5 Codex agents copied into: /Users/axelfaes/.codex/agents
+exit 0
+git worktree list | grep stable
+/Users/axelfaes/.local/share/ordo-stable  8b8ed996 (detached HEAD)
+
+2. the character-set command over 2-report.md and 2-run.md
+(prints nothing) exit 0
+
+3. git status --short -- skills docs README.md agents utils
+(prints nothing)
+
+4. SubagentHandback messages of the two records, searched whole in 2-run.md
+a64b1094a511c62f8 messages 3 whole in transcript 3
+a82a015bee71afb8b messages 4 whole in transcript 4
+```
+
+The `diff -u` of `2-run.md` has no hunk in the prompts, messages or answers.
+
+### Answers to the four points
+
+1. Six of the seven first findings are closed. Proof 1 is closed only in part (finding 2 below).
+   - These agree with the records:
+     - three stops of `paper` and two of `grant`, five answers;
+     - the further run's and round 1's entries without a stop;
+     - "eight minutes later" (14:17:24 to 14:25:28) and "14 seconds later" (14:44:45.6 to 14:44:59.7);
+     - three runs of the brief's checks in the step's report;
+     - no `ended` written for the build;
+     - the 16 prompts as the only search hits over the 26 agents.
+2. Yes, see findings 1 and 3.
+3. B, C and step 2a state what happened, except as in findings 3 and 5.
+4. One further point is unnamed, finding 4.
+
+### Verdicts
+
+Items of "What to build":
+
+- 1: holds, check 1.
+- 2: holds. The round changed nothing on the opening of the plans; the first review's evidence stands.
+- 3: holds. There was one run, taken to the loop's end.
+- 4: holds. The two prompts in the transcript name no gate and no expected stop.
+- 5: holds. The answers are unchanged by the round.
+- 6: violated, findings 1, 2, 3 and 4.
+- 7: holds. The two tables stand, and the first line names the miss. The defects in the record's text are under findings 1 and 2.
+
+Cases:
+
+- The two invocations: met. The round changed nothing here.
+- Each stop handled as the page says: partial. The reply to the closing review (open item B) and the entries written before the call (open item C).
+- No text changed outside a run: met, on the first review's reading; the scratch repository's `git status --short` prints nothing.
+- Each repair or small fix is one run with the page's call: met.
+- Each step has its report and review, and both landed: met.
+- The comments are answered: met, on the first review's reading; the landed texts have no new commit in `git log`.
+- The payer's name comes only from the owner: met.
+- The text of the release candidate was served: met, on the first review's reading and check 1.
+- No agent read the ledger, the checkout or another pinned folder: met. My search of the tool inputs of the 26 agents hits only the 16 prompts.
+
+### Findings
+
+1. **Proof. `agents/reviews/2-run.md`, opening.**
+   - Quoted: "The run did three things otherwise than the plan skills say:".
+   - What is wrong: "Where the run and the plan skills differ" has four. The fourth is "The owner's reply on the writing findings of the application", written down after it was given to the draft writer, against the page's "the moment it is given".
+   - The same miss is absent from `2-report.md`. Its first line names the closing review and "two rules of the page on how a run starts and ends", and its stops row and case row do not name the late record.
+   - Failure scenario: the user reads the opening, takes three as the full count, and accepts that both of the application's stops were handled as the page says.
+   - Verdict: item 6, violated.
+
+2. **Proof. `2-run.md`, the paragraph on the repository; `2-report.md`, item 4 of "What was asked" and "Proof 1 ... Closed".**
+   - Quoted: "one of them read \"Start step 2 of plan 33: the gate's run\", so both agents had those words before them."
+   - What is wrong: this is true but not the whole of it. R's `session_context` entry at 13:55:46 also has status lines naming `.scratch/33-plans-build-a-manuscript-step-with-paper-and-an-application-step-with-grant/...`. That folder name states what is being tested. The first review's Proof 1 listed this, and round brief item 4 left it out.
+   - Failure scenario: the user judges how blind the run was from a commit message alone, while the agent that ran the plans also had the plan's title in its context.
+   - Verdict: item 6, violated.
+
+3. **Proof. `2-run.md`, "Records written before the call"; `plan.md`, open item C (and C167 in `.scratch/choices.md`).**
+   - Quoted: "the session made the run folder, wrote its `config.md` and wrote the entry in the answers file, and only then called `/paper`. These are the skill's own first steps."
+   - What is wrong: the answers file is `agents/briefs/1-answers.md`, which the page has the session write. It is no step of `paper`. Only the run folder and `config.md` are.
+   - Open item C also says "at the start and at the end of three runs of `paper`". Three runs are affected at their start, and one (the build) at its end.
+   - Failure scenario: the user reads that writing the answers file is the skill's job, or that three runs ended wrongly.
+   - Verdict: item 6, violated.
+
+4. **Spec, a further point not named. `2-run.md`, "The stops of the skill and their answers" and "The messages against the files".**
+   - Quoted: "so the skill asked nothing there."
+   - What is wrong: the scratch repository's `1-report.md`, under "Repair round 1", says "The run stopped once, with the session's questions: Closing review no, and the other answers as in the build." Its further-run section also lists that entry under "The answers given at its stops".
+   - The transcript says the skill asked nothing, and does not say that the step's report states a stop. "The messages against the files" does not cover the report.
+   - Failure scenario: the user opens the step's report, which the gate names, reads that round 1 stopped once, and cannot tell which of the two files is right.
+   - Verdict: item 6, violated.
+
+5. **Spec. `plan.md`, step line 2a and open item B; C166.**
+   - Quoted: "also leaves out a finding whose fix changes a sentence the brief keeps as it is".
+   - What is wrong: a fix that only joins or splits paragraphs changes no sentence. Item B's own "What goes wrong" names that harm ("and joins paragraphs that nobody commented on"), and the brief says "The text changes only where a comment asks for it".
+   - The gate run still gives `1`, because finding 8 also rewrites the Results' first sentence.
+   - Failure scenario: a later closing review has a finding that only joins two uncommented paragraphs. The row written by step 2a has the session apply it, against the brief.
+   - Verdict: none of step 2's items or cases; it concerns the step that open item B added.
+
+6. **Standards (plain prose). `2-run.md`, "The report, the review and the landing" of the paper.**
+   - Quoted: "The brief's checks were run three times: once for the build and the further run together, after the further run, then after the repair round and after the small fix."
+   - What is wrong: "once for the build and the further run together, after the further run" is one run of the checks written as if it were two list entries.
+   - Failure scenario: the user counts four and finds the sentence contradicting itself.
+   - Verdict: none.
+
+### Declined to judge
+
+- `git cat-file` and `git log` in the Ordo checkout are not among my commands, so that `v12.0.0-rc.1` is an annotated tag is not verified. `utils/pin.sh` names the tag, and the pinned worktree stands at 8b8ed996.
+- The second half of check 4, `grep -F` of the lines quoted from the scratch repository: not rerun. The diff shows the round added no quotation block.
+- Whether the build of the paper reached its "session's questions" stop any more than the later runs did: its entry and `config.md` were written in one command after the call (14:02:36), and no record shows the question put.
+- The plan's whole verify list: it runs at landing.
+- Whether the run is accepted: the user's reading at the closing.
+
+Reviewer usage: af2cbbcea3325b43e, claude-sonnet-5-6, 195196 tokens, 30 tool uses, 5.3 minutes
+
+## Closed
+
+First run, all seven closed in round 1, by `agents/briefs/2-round-1.md`:
+
+1. Spec 1 (the end of the build): closed. The cause is open item C, C167, step 2a. The late record of the owner's reply is named in the opening at landing.
+2. Spec 2 (records before the call): closed. The same open item.
+3. Spec 3 (parts of the gate not shown): closed.
+4. Proof 1 (what the agents knew): closed in round 1 for the commit message, and at landing for the folder's name.
+5. Proof 2 (finding 9): closed.
+6. Proof 3 (the checks of the build): closed.
+7. Proof 4 (the search): closed.
+
+Run over round 1, all six fixed at landing:
+
+1. Proof 1 (three differences where there are four): the opening of the transcript and the record name the fourth.
+2. Proof 2 (the folder's name in the start text): named in the transcript and in the record.
+3. Proof 3 (the answers file is no step of `paper`): the transcript, open item C and C167 say whose record it is, and at which end of which runs the fault lay.
+4. Spec 4 (the scratch report says that round 1 stopped once): named in the transcript.
+5. Spec 5 (a fix that only joins paragraphs): step 2a, open item B and C166 say "text the brief keeps as it is".
+6. Standards 6 (the sentence on the three runs of the checks): rewritten.

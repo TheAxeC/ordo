@@ -48,18 +48,6 @@ repair_reviewer: claude:sonnet  # from docs/plan.yaml.
 
 ```yaml
 dispatch:                    # or the block /spec writes (a list when plan.yaml's workers_at_once is above 1). /spec writes the entry at the end of its preflight with step and `landing: preparing`, writes `"running: <agent id>"` into brief_check while the brief-check agent runs, base after its preparation commit and worktree before it creates the worktree, and fills the entry at its Steps 9, so that it holds: step, executor, worker, worktree (<worktree_root>/<slug>-<step>), base, launched, report (the builder's report, at the path the brief names), brief_check (the brief check's report path, with the agent's id, its served model, tokens, tool uses and time, or `none, a small text step` for a small text step), landing, round. `landing` is `preparing` while /spec runs, then `not-started`, `cherry-picking` while /land cherry-picks, and `backed-out` after a red line took the step back out of main. The orchestrator adds session_id, the builder's agent id followed by the model the runner served it (<agent id> (<served model>)), as soon as the builder is dispatched and its model read, builders_before (the agent id and served model of each builder it replaced, as <agent id> (<served model>, stopped) or <agent id> (<served model>, dead), one after another), builder_usage (the builder's tokens, tool uses and time, read as plan-orchestration's "Launching an agent", the usage, says) beside report when the builder's report is saved, and reviewer_report (the refuter report's path, with each reviewer's agent id, served model, tokens, tool uses and time, or, for a reviewer stopped for another model, its agent id, served model and stopped) at the review. A value that holds `: ` (brief_check while its agent runs, builder_usage after a repair round, reviewer_report after a run over a round) is written in double quotes, so the block stays valid YAML. A diagnosis agent has no key here: the session that starts it writes its id and role into plan.md's Agents section, as the diagnose skill's Rules say. A step dispatched while another in flight, of this plan or of another open plan, names a file its brief also names carries shared_paths: each shared file, the other step's plan and step, and why the merge at landing is simple, as plan-orchestration's "Two steps in flight" says; with no shared file the key is left out.
-- step: 2
-  executor: inline
-  worker: claude:opus
-  session_id: inline
-  worktree: .agents/worktrees/33-plans-build-a-manuscript-step-with-paper-and-an-application-step-with-grant-2
-  base: 6ce39d31
-  launched: 2026-12-24
-  report: .scratch/33-plans-build-a-manuscript-step-with-paper-and-an-application-step-with-grant/agents/reviews/2-report.md
-  round: 1
-  reviewer_report: .scratch/33-plans-build-a-manuscript-step-with-paper-and-an-application-step-with-grant/agents/reviews/2-refuter.md (a4936ed01edc629e0, claude-opus-5-6, 352132 tokens, 45 tool uses, 5.9 minutes)
-  landing: not-started
-  brief_check: .scratch/33-plans-build-a-manuscript-step-with-paper-and-an-application-step-with-grant/agents/reviews/2-brief-check.md (aa6429eb1f32bd52c, claude-opus-5-6, 338805 tokens, 31 tool uses, 3.8 minutes)
 ```
 
 ## Open items (only what the user must rule on: a stop, and a proposal of the recurring-findings pass; repeated verbatim after the position line of the orchestrator's reports and the landing report until ruled or, under `self_rule: on`, until the orchestrator closes it as `plan-orchestration`'s `references/self-rule.md`, "Closing an open item", says)
@@ -99,7 +87,7 @@ A finding that is neither closed in the repair rounds nor fixed at landing is an
 
 ## Current position (rewritten before every step commit of this plan)
 
-- 2026-12-24. Steps 1 and 1a have landed. Step 2, the gate's run, is made: `v12.0.0-rc.1` is tagged and pinned, agent a64b1094a511c62f8 opened the two plans of the scratch repository, and agent a82a015bee71afb8b ran `/plan-orchestration` there to its end. Its transcript is `agents/reviews/2-run.md` and its record `agents/reviews/2-report.md`. The review found six more places where the transcript or the record is short or wrong, and repair round 1 corrects them. Open items B and C, closed under self-rule as C166 and C167, add step 2a.
-- Verified: the verify list on main at the landing of step 1a, 17 commands passed.
-- Next step: repair round 1 of step 2 by `agents/briefs/2-round-1.md`, its review and the landing, then step 2a, then step 3, the closing.
-- Open on the user's side, all due at the closing: the reading of `skills/orchestration/plan-orchestration/references/paper-and-grant-steps.md`, the page with the table of stops; the reading of the research hub's plan figure; the reading of the gate's transcript; and open item A. None holds a step.
+- 2026-12-24. Steps 1, 1a and 2 have landed. Step 2, the gate's run on `v12.0.0-rc.1`, left its transcript `agents/reviews/2-run.md` and its record `agents/reviews/2-report.md`. One part of the gate was not met, at the reply to `paper`'s closing review, and three rules on the order of a run's records were broken. Open items B and C, closed under self-rule as C166 and C167, add step 2a.
+- Verified: the verify list on main at the landing of step 2, 17 commands passed.
+- Next step: step 2a, two texts of `references/paper-and-grant-steps.md`, then step 3, the closing.
+- Open on the user's side, all due at the closing: the reading of `skills/orchestration/plan-orchestration/references/paper-and-grant-steps.md`, the page with the table of stops; the reading of the research hub's plan figure; the reading of the gate's transcript, and whether the gate is accepted with the part that was not met; and open item A. None holds a step.

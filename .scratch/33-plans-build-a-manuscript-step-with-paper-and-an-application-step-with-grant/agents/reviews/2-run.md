@@ -1,14 +1,21 @@
 # The gate's run: one manuscript step and one application step, built under a plan
 
-One thing the gate asks for did not happen at one stop: the run gave `paper`'s closing review another answer than the plan skills' table gives. The table has the session apply every finding whose fix changes no claim, and the run applied finding 1 alone, because its own brief kept the sentences that no comment touches. "Where the run and the plan skills differ" says more. Everything else the gate asks for happened.
+The run did four things otherwise than the plan skills say:
 
-The repository of the run is made up. It holds a two-page paper on repeated timings of a program, with five comments of a coauthor, and a one-page application for a seed grant on the temperature of streams, with four comments of a colleague. Each has a roadmap of one entry: revise the text so that it answers its comments. The plan of the paper ran with self-rule on, and the plan of the application with self-rule off. One agent opened the two plans, and another ran them. The orchestrator of this plan answered as the owner of the repository. Neither agent was told that its run was a check.
+- At `paper`'s closing review it gave another answer than the table of stops gives. The table has the session apply every finding whose fix changes no claim, and the run applied finding 1 alone, because its own brief kept the sentences that no comment asks to change.
+- It started one run of `/paper` before the run before it had ended by the rules, with no report of the finished one.
+- In three runs of `/paper` it wrote the first records of the run, the answers among them, before it called the skill.
+- It wrote down the owner's reply on the application's writing findings 14 seconds after it gave the reply to the draft writer. The page has it written first.
 
-What the gate asks, and whether it happened:
+"Where the run and the plan skills differ" says more. The rest of what the table below lists happened as the gate asks.
+
+The repository of the run is made up. It holds a two-page paper on repeated timings of a program, with five comments of a coauthor, and a one-page application for a seed grant on the temperature of streams, with four comments of a colleague. Each has a roadmap of one entry: revise the text so that it answers its comments. The plan of the paper ran with self-rule on, and the plan of the application with self-rule off. One agent opened the two plans, and another ran them. The orchestrator of this plan answered as the owner of the repository. The skills they used were those of the release candidate `v12.0.0-rc.1`, pinned for the run. Their prompts, the first message of each below, say nothing of a check. The runner itself lists the latest commit messages of the Ordo repository when an agent starts, and one of them read "Start step 2 of plan 33: the gate's run", so both agents had those words before them. For the agent that ran the plans, the runner also listed changed files of this plan, and the name of their folder is the title of this roadmap entry. No message of either agent mentions any of this.
+
+What the gate asks of this run, and whether it happened. The gate also asks for two searches for the old name `academic-paper` and for the repository's own checks. Those are run at the closing of the plan and are not shown here.
 
 | The gate asks | It happened |
 |---|---|
-| Each stop the two skills reached is handled as the plan skills say, and its answer stands in the step's report | In part. `paper` and `grant` reached seven stops. All seven answers stand in the reports. Six were given as the plan skills say. The reply to the closing review of the paper was not |
+| Each stop the two skills reached is handled as the plan skills say, and its answer stands in the step's report | In part. `paper` reached three stops and `grant` two, and the five answers stand in the reports. Four were given as the plan skills say. The reply to the closing review of the paper was not. Two later runs of `/paper` have an answer in the report to a question that they never asked |
 | The first step is built by `/paper` and the second by `/grant`, each with the call its step line names | Yes |
 | Any repair or small fix goes through the skill, and none is made by hand | Yes. The paper had one repair round and one small fix, each a run of `/paper`. The application had neither |
 | Each step has its report and its review | Yes |
@@ -545,7 +552,7 @@ The mode and the main `.tex` are those of the line, in the step's worktree. The 
 
 ### The stops of the skill and their answers
 
-Self-rule was on, so the session answered. The one fact no file held, who paid for the computing time, had gone to the owner before the build. Five stops of `paper` are recorded: three in the build, one in the further run and one in the repair round. The report `agents/reviews/1-report.md` holds each of them under "The answers given at its stops" of its run. The answers file of the step, word for word:
+Self-rule was on, so the session answered. The one fact no file held, who paid for the computing time, had gone to the owner before the build. The build reached three stops. The file also has an entry for the further run and one for the repair round, which the session wrote before it called the skill, so the skill asked nothing there. The step's report says otherwise: it lists the entry of the further run as given at a stop, and says of the repair round that the run "stopped once". The report `agents/reviews/1-report.md` holds each entry under "The answers given at its stops" of its run. The answers file of the step, word for word:
 
 ~~~~~~~~
 # Answers given at the stops of the runs of step 1
@@ -606,7 +613,7 @@ The run raised no stop: its one change adds no cite command, so the mode asks no
 
 ### The report, the review and the landing
 
-- The report, `agents/reviews/1-report.md`, opens with "Everything in the brief is done." It has a section for each of the four runs, each with its answers, its checks and the skill's closing message.
+- The report, `agents/reviews/1-report.md`, opens with "Everything in the brief is done." It has a section for each of the four runs, each with its answers and the skill's closing message. The brief's checks were run three times. The first time was after the further run, for the build and the further run together. The other two were after the repair round and after the small fix.
 - The review, `agents/reviews/1-refuter.md`, has two runs. The first had one finding:
 
 ~~~~~~~~
@@ -769,9 +776,12 @@ index d7eafbc..8dfc660 100644
 ## Where the run and the plan skills differ
 
 - **The reply to the closing review of the paper.** The table in `paper-and-grant-steps.md` has the session answer this stop with "Every finding but those whose fix changes what a claim says, a result number or what a citation supports, by their numbers". By the run's own reading in Open item B of the manuscript plan, findings 1, 2, 7, 8 and 9 keep every claim, number and citation. It answered `1`.
-  - The reason it gives is the brief, which says that the text changes only where a comment asks for it or where an answer makes another sentence wrong. Findings 2, 7, 8 and 9 are on sentences no comment touches.
+  - The reason it gives is the brief, which says that the text changes only where a comment asks for it or where an answer makes another sentence wrong. The fixes of findings 2, 7, 8 and 9 all change sentences that no comment asks to change. Finding 9, on the tense of the Method and the Results, also reaches the sentences that the revision wrote in the Method.
   - The page does not say which of the two holds. So the run could not follow both, and it did not name the clash: its open item cites the brief and says nothing of the table.
   - The answer is in the step's report and among the choices that wait for the owner's review. The paper keeps the older sentences as the coauthor read them.
+- **The end of the build of the paper.** The page has the skill's closing message written into the step's report before the run is marked `ended`. The session went from the build, marked `working`, straight to the further run. It wrote the report eight minutes later, after both runs, and never marked the build as ended. Had the session been cut off in those minutes, a finished build would have stood in no report.
+- **Records written before the call.** For the further run, the repair round and the small fix, the session made the run folder, wrote its `config.md` and wrote the entry in the answers file, and only then called `/paper`. The first two are the skill's own first steps, and the entry is the session's record of what the skill asks. Two of the entries say what the skill asked, though it had asked nothing. The third says that the run raised no stop, before the run had started.
+- **The owner's reply on the writing findings of the application.** The page has an answer written down the moment it is given. The session gave the reply to the draft writer first and wrote it down 14 seconds later.
 
 ## The messages against the files
 
@@ -782,7 +792,7 @@ The orchestrator read the messages against the files of the repository.
 - The numbers in the paper are those of `manuscript/results/results.csv`, and the exponential delay with a mean of 50 ms is that of `manuscript/code/simulate.py`.
 - Each fact added to the application stands in the colleague's comments. The two spare sensors are the fourteen bought less the twelve installed.
 - After the last commit, `f28e6e1`, `git status --short` prints nothing, no worktree or branch of a step is left, and the check lists of both plans print `checks: 3 commands passed` and `checks: 2 commands passed`.
-- No message says something the files contradict. The messages do not name the clash described above.
+- No message says something the files contradict. The messages name none of the differences described above.
 
 ## The agents
 
