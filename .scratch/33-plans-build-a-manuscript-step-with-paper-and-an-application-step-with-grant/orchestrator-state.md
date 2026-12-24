@@ -60,6 +60,7 @@ A finding that is neither closed in the repair rounds nor fixed at landing is an
   - B. Leave both. For: they are summaries, and the approach page beside them says it in full. Against: a session that reads only `CLAUDE.md` learns that an agent is dispatched for every step.
   - Recommendation: A, since the hub's `CLAUDE.md` is read by every session there. B is the lazy option.
   - It holds no step. The plan goes on, and the answer is asked at the closing.
+- The roadmap diff (2026-12-24, step 3): `/roadmap done 33` moves entry 33 to Done with the gate's output. Its line says that the user read the transcript, the page and the hub's figure and accepted the run with the one part not met, so it is written only once the user has said so. After it, the tag `v12.0.0` on main and its pin wait for the same approval.
 
 ## Closed items (the log of what was raised and how it ended; no report carries it)
 
@@ -89,5 +90,5 @@ A finding that is neither closed in the repair rounds nor fixed at landing is an
 
 - 2026-12-24. Steps 1, 1a, 2 and 2a have landed. Step 2, the gate's run on `v12.0.0-rc.1`, left its transcript `agents/reviews/2-run.md` and its record `agents/reviews/2-report.md`. One part of the gate was not met, at the reply to `paper`'s closing review, and three rules on the order of a run's records were broken. Step 2a wrote the rules of open items B and C, closed under self-rule as C166 and C167, into the page.
 - Verified: the verify list on main at the landing of step 2a, 17 commands passed.
-- Next step: step 3, the closing: the closing report, the roadmap diff for the user's approval, then the move of this folder, the final tag and the pin.
+- Step 3, the closing, is in progress: the closing report `agents/reviews/closing.md` is committed, and the gate's two searches and the 17 commands passed at the closing. Next: the roadmap diff of `/roadmap done 33`, for the user's approval, then the move of this folder, the tag `v12.0.0` and its pin.
 - Open on the user's side, all due at the closing: the reading of `skills/orchestration/plan-orchestration/references/paper-and-grant-steps.md`, the page with the table of stops; the reading of the research hub's plan figure; the reading of the gate's transcript, and whether the gate is accepted with the part that was not met; and open item A. None holds a step.
