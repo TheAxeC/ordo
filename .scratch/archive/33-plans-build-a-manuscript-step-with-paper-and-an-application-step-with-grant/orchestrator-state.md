@@ -54,18 +54,14 @@ dispatch:                    # or the block /spec writes (a list when plan.yaml'
 
 A finding that is neither closed in the repair rounds nor fixed at landing is an open item here, and goes where `plan-orchestration`'s "What earns a step of its own" says; what is settled belongs in the closed list.
 
-- Open item A (2026-12-24, step 1a, waits for the user as kind 1 of the self-rule page, since it is about another repository). Two more places in the research hub say that one agent builds each step. A step that writes a manuscript or an application is now built by a run of `/paper` or `/grant`, which starts several agents, so both are short of the truth for such a step. The ruling "The research hub" covers the approach page and the plan figure, and neither of these two.
-  - The places: `hubs/main/docs/figures/agent-three-modes.svg`, whose box "Instrumented craft (mine)" reads "one orchestrator, an agent per step,", drawn by `gen_figures.py` line 121; and line 37 of the hub's `CLAUDE.md`, "the packages in execution order, each one agent dispatch".
-  - A. Change both in one commit in the hub: the label to "one orchestrator, a step at a time," and the words of `CLAUDE.md` to "each one agent dispatch or one run of `/paper` or `/grant`". For: every page of the hub then agrees with how the plans work. Against: it changes a figure and an instruction file of yours that you did not name.
-  - B. Leave both. For: they are summaries, and the approach page beside them says it in full. Against: a session that reads only `CLAUDE.md` learns that an agent is dispatched for every step.
-  - Recommendation: A, since the hub's `CLAUDE.md` is read by every session there. B is the lazy option.
-  - It holds no step. The plan goes on, and the answer is asked at the closing.
-- The roadmap diff (2026-12-24, step 3): `/roadmap done 33` moves entry 33 to Done with the gate's output. Its line says that the user read the transcript, the page and the hub's figure and accepted the run with the one part not met, so it is written only once the user has said so. After it, the tag `v12.0.0` on main and its pin wait for the same approval.
+None.
 
 ## Closed items (the log of what was raised and how it ended; no report carries it)
 
 - 2026-12-24: Open item B, which findings of a closing review the session applies when the brief keeps some sentences as they are: closed under self-rule, C166.
 - 2026-12-24: Open item C, a run that was started before the run before it had ended, and first steps of the skill made before its call: closed under self-rule, C167.
+- 2026-12-24: Open item A, two more places in the research hub: ruled A by the user, changed in `87407107f` of that repository.
+- 2026-12-24: The roadmap diff, the tag and the pin: approved by the user.
 
 ## The standing demands (from Axel, in force)
 
@@ -90,5 +86,5 @@ A finding that is neither closed in the repair rounds nor fixed at landing is an
 
 - 2026-12-24. Steps 1, 1a, 2 and 2a have landed. Step 2, the gate's run on `v12.0.0-rc.1`, left its transcript `agents/reviews/2-run.md` and its record `agents/reviews/2-report.md`. One part of the gate was not met, at the reply to `paper`'s closing review, and three rules on the order of a run's records were broken. Step 2a wrote the rules of open items B and C, closed under self-rule as C166 and C167, into the page.
 - Verified: the verify list on main at the landing of step 2a, 17 commands passed.
-- Step 3, the closing, is in progress: the closing report `agents/reviews/closing.md` is committed, and the gate's two searches and the 17 commands passed at the closing. Next: the roadmap diff of `/roadmap done 33`, for the user's approval, then the move of this folder, the tag `v12.0.0` and its pin.
-- Open on the user's side, all due at the closing: the reading of `skills/orchestration/plan-orchestration/references/paper-and-grant-steps.md`, the page with the table of stops; the reading of the research hub's plan figure; the reading of the gate's transcript, and whether the gate is accepted with the part that was not met; and open item A. None holds a step.
+- Step 3, the closing: the closing report `agents/reviews/closing.md` is committed, entry 33 is marked done in the roadmap, and this folder moves to the archive. The tag `v12.0.0` is made on the commit of that move and pinned.
+- Open on the user's side: the review of C166 and C167 in the choices file.
