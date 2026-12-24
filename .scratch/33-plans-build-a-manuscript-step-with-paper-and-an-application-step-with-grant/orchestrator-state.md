@@ -56,8 +56,10 @@ dispatch:                    # or the block /spec writes (a list when plan.yaml'
   launched: 2026-12-24
   session_id: ab62c257d36a70b9a (claude-opus-5-6)
   report: .scratch/33-plans-build-a-manuscript-step-with-paper-and-an-application-step-with-grant/agents/reviews/1-report.md
+  builder_usage: 217879 tokens, 73 tool uses, 13.3 minutes
+  reviewer_report: ".scratch/33-plans-build-a-manuscript-step-with-paper-and-an-application-step-with-grant/agents/reviews/1-refuter.md (a6abb1565c68b3b1e, claude-opus-5-6, 131959 tokens, 47 tool uses, 24.8 minutes)"
   brief_check: ".scratch/33-plans-build-a-manuscript-step-with-paper-and-an-application-step-with-grant/agents/reviews/1-brief-check.md (aecd4b41fb728335e, claude-opus-5-6, 317025 tokens, 39 tool uses, 4.2 minutes)"
-  round: 0
+  round: 1
   landing: not-started
 ```
 
