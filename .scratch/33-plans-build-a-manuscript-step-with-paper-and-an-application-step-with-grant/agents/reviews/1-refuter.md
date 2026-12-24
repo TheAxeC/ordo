@@ -201,3 +201,169 @@ Every other claim I could rerun was reproduced.
 - Whether `/paper lit-review`, `outline-only` and `plan` should be calls of a step at all (1.3), and whether a forbidden claim is removed or waits (1.6): the rulings belong to the orchestrator or the user.
 
 Reviewer usage: a6abb1565c68b3b1e, claude-opus-5-6, 131959 tokens, 47 tool uses, 24.8 minutes.
+
+## Repair round 1, refuted
+
+"The page" is `skills/orchestration/plan-orchestration/references/paper-and-grant-steps.md`. Paths below are relative to `/Users/axelfaes/workspace/ordo/.agents/worktrees/33-plans-build-a-manuscript-step-with-paper-and-an-application-step-with-grant-1`. One ruling is not closed (6, finding Spec 1). Three smaller findings stand under Spec, one under Proof and one under Standards.
+
+```
+1. python3 skills/ordo/ordo-init/templates/sync_rules.py . --only glossary
+   ok: the plan-terms block equals the template
+   (exit 0)
+2. sh skills/ordo/ordo-init/templates/sync_rules.test.sh 2>&1 | tail -1
+   PASS: sync_rules.py scratch tests
+3. the brief's perl character-set check over the 24 changed and untracked files
+   (nothing printed, exit 0)
+4. grep -rn 'academic-paper' skills/orchestration skills/ordo docs/glossary.md docs/figures/gen_figures.py docs/figures/orchestration
+   (nothing printed, exit 1)
+5. grep -n 'academic-paper' README.md
+   line 56 only
+6. both figure scripts, run on a copy of the tree under the scratchpad, then diff -rq of docs/figures against the worktree
+   49 files, no difference (diff exit 0)
+7. the description lengths, highest first
+   1023 referee, 1023 paper, 1022 roadmap, 1022 submit, 1022 grant; none above 1024
+8. git diff 69e82dba --stat -- skills/academic
+   (nothing printed)
+9. and 10. by reading
+report quotes: python3 length of the plan-orchestration description: 1020
+report quotes: wc -l and git diff 69e82dba --numstat agree with its table of files
+git status --short | wc -l: 24
+```
+
+`docs/figures/orchestration/plan-orchestration.svg` was rendered with `rsvg-convert` and looked at: the label "a repair round, one run each: at most repair_rounds" overlaps nothing and is not cut off.
+
+### Findings of the first review
+
+- 1.1 closed: `spec` Steps 1 appends to a list whenever another entry stands, and turns a one-entry form into the first item; `templates/orchestrator-state.md` and `plan-terms.md` say the same (Standards 1 is what is left of the definition).
+- 1.2 closed: the page, "A finding outside the main text" and "The conversion run"; no sentence names the step's own call for a converted file or `grant-fields.md` (grep of "own call").
+- 1.3 closed: the page, "A deliverable in the run folder", with `refute`, "The four headings", agreeing.
+- 1.4 closed: the page, "The run folder", moves the folder into the worktree (Spec 3 is a new effect of the move).
+- 1.5 closed: both rows carry the waiting case, and the list binds every row.
+- 1.6 not closed: Spec 1.
+- 1.7 closed: the page, "The step line and the call", lists every file of the text.
+- 1.8 closed: "The stops of a later run" points at "The questions before the build".
+- 1.9 closed: each answer names its run and folder, and "How long an answer holds" states its reach.
+- 1.10 closed: "The run folder", next free number and the path in the report.
+- 1.11 closed: "The report", written before the state is `ended`; `plan-orchestration`, "Resuming", agrees.
+- 1.12 closed: "A run that was cut off" 4.
+- 1.13 closed: `plan-orchestration` Steps 2, the two new sub-bullets.
+- 1.14 closed: "A run", third bullet.
+- 2.1 closed: read again through the writing of the second entry; both entries stand.
+- 3.1 closed: four `###` headings; a grep for paragraphs opening in bold in the page and in `spec` prints nothing.
+- 3.2 closed: the label names `repair_rounds` in the script and the picture.
+
+### Rulings of the round
+
+- 1 closed: `spec` Steps 1, the template, `plan-terms.md`, glossary.
+- 2 closed: page, `plan-orchestration` Steps 9 and "Rules", glossary "run", `land`, "The step not ready", `refute`, `ordo-help` take the conversion run in (Spec 4 on its paths).
+- 3 closed: the table of three modes; `intake_agent.md` has Existing Materials (Step 8) for `lit-review` and `outline-only` and "Materials" as plan mode's second question; `plan` waits at every question.
+- 4 closed: page, `spec`, "The brief of a manuscript or an application step" 3, `templates/brief.md`.
+- 5 closed: rows "The intake confirmation", "The intake" (`grant`) and "The outline"; the three rows for an existing file wait for any file the step's runs did not write, which is stricter (Spec 2 is on the question `/spec` asks).
+- 6 not closed: Spec 1.
+- 7 closed: page and `spec`, "Stops", row "A call that cannot be made".
+- 8 closed: "The stops of a later run".
+- 9 closed: "The answers".
+- 10 closed: "The run folder".
+- 11 closed: "The report" and "A run".
+- 12 closed: "A run that was cut off" 4.
+- 13 closed: `plan-orchestration` Steps 2.
+- 14 closed: "A run".
+- 15 closed: the report's row for the case describes the second entry, and `spec` Steps 1 bears it out.
+- 16 closed: the four headings, and each mention of one of them names a heading that exists.
+- 17 closed: figure run again and looked at.
+
+### Verdicts
+
+Items of the brief's "What to build", over the whole diff since the base:
+
+- 1: holds, by reading; the page says when it is read and the plan skills name its sections.
+- 2: holds, `plan-orchestration` Steps 4, `spec` Steps 9, `plan` templates.
+- 3: holds, "The step line and the call" and `spec` Steps 2 and "Stops".
+- 4: holds, `spec`, "The brief of a manuscript or an application step", and `templates/brief.md`.
+- 5: holds, "The questions before the build" (Spec 2).
+- 6: violated, Spec 1.
+- 7: holds, "The stops of `grant`".
+- 8: holds, "The answers", "The key `run`", `self-rule.md`.
+- 9: holds, "The report", "The run folder", "The skill's agents" (Spec 3).
+- 10: holds as ruled, "The repair round" and "The conversion run".
+- 11: holds, "The small fix", "The landing", `land` Steps 1, 4, 6.
+- 12: holds, "A run", `plan-orchestration` Steps 2 and "Two steps in flight", `spec` Steps 1.
+- 13: holds, `refute`, "The four headings".
+- 14: holds, the sequence of `ordo-help`.
+- 15: holds, checks 1, 5, 6 and the figure looked at (Standards 1).
+- 16: holds, the version lines of the diff and check 7.
+
+Cases of the brief, all by reading of the finished texts:
+
+- `/paper revision` line with `executor: agent`: met, `plan-orchestration` Steps 4.
+- The same line under `inline`: met, Steps 4.
+- A figure script and a results section in one line: met, "The step line and the call".
+- A manuscript line with no `call:`: met, same list.
+- An unknown mode or a missing file: met, same list and `spec` Steps 2.
+- Self-rule off, `/paper revision`: met, "The questions before the build" and "The answers".
+- Self-rule on, an unsupported claim: met, row "A claim the run cannot support" and "A stop that waits".
+- Self-rule on, a narrowed patch structural again: met, row "A structural patch".
+- Self-rule on, ten closing-review findings: met, row "The reply to the closing review".
+- A wrong affiliation alone: met, "The call of a round".
+- The affiliation and an overstating paragraph: met, "The call of a round".
+- A sentence in an application: met, "The call of a round".
+- A typo after the last round: met, "The small fix".
+- The verify list fails because of the manuscript: met, "The landing".
+- The session ends while a run waits: met, "A run that was cut off" 1 to 4.
+- `workers_at_once: 1`, a waiting run and another step: met, "Runs beside other work" and `spec` Steps 1.
+- Self-rule on, a fact nothing holds: met, `self-rule.md`, "The six kinds left open".
+- A comments file saved and not committed: met, "The step line and the call".
+- A referee revision with an added requirement: met, `spec`, "The brief of a manuscript or an application step" 2.
+- One false statement in the response letter: met, "A finding outside the main text".
+- A small-fix run cut off: met, "The copy before a run" and "A run that was cut off" 1.
+- Two choices, then a back-out: met, "The counts" and `spec`, "Steps / A stop" 3.
+- A code step under `executor: agent`: met; the builder's bullets keep their sense in the diff.
+
+### 1. Spec
+
+1. The page, "The stops of `paper`", row "A claim the run cannot support": "For a sentence that states a claim of the row Claims not to make, that the passage is revised: the sentence takes the wording the citation report suggests when that wording no longer states the claim, and is taken out otherwise"; what is wrong: the answer is given and nothing carries it out. `paper` Steps 12 only resumes the citation compliance agent "for the claims after the one that stopped the check", and `agents/citation_compliance_agent.md`, "Claims the paper must not make", says "The agent writes no patch for these issues". In the stop's words "revises the passage" is something the user does. The page forbids the session to edit ("The text of the step is changed only by a run"), and no section makes this sentence a finding or an item for a later run. "The report" then asks for "the sentence that a stop on the row Claims not to make had revised or taken out". Failure scenario: self-rule on, `/paper full`, the draft states a listed claim. The session answers "revise", the agent goes on, the claim stays in `main.tex`, and the report records it as revised or taken out. Only `/refute` noticing it would catch it. With self-rule off, the user's reply "revise it to X" meets the same gap. Verdict: item 6 violated; first-review 1.6 and ruling 6 not closed. Small enough for landing: yes. Proposed change: in the row, "that the passage is to be revised"; under the table, "- Neither the stop nor the citation compliance agent changes a sentence that states a claim of the row Claims not to make. It is a finding of the step: the further run before `/refute`, or the next round when that run is used, gets the suggested wording or the order to take the sentence out in its input file."; in "The report", "the sentence that a stop on the row Claims not to make named, and the run that revised it or took it out".
+
+2. The page, "The questions before the build": "The stop also asks whether the run may replace a text that no run of the step wrote, when it would and nothing asks for it" followed by "A mode that leaves no such question raises no stop."; and `spec`, "Stops", row "The questions of the call": "With `self_rule: off`, the mode will ask a question that no ruling settles". What is wrong: the replacement question is not a question of the mode, so both sentences say no stop is raised when it is the only thing to ask. Failure scenario: self-rule off, every mode question is settled by rulings, and the run would replace an existing text. One reading of the page asks the user and the other raises nothing. For `/paper response-letter` over a committed `response-letter.md`, which no stop of the run covers, the second reading overwrites the letter unasked. Verdict: none. Small enough: yes. Proposed words: "A mode that leaves no such question, in a run that would replace nothing unasked, raises no stop.", and in the `spec` row's "When": "or the run would replace a text that no run of the step wrote and nothing asks for it".
+
+3. The page, "The run folder": "When the run has ended, the session moves it into `paper-runs/` or `grant-runs/` at the worktree's root"; what is wrong: the skill looks for earlier records beside the manuscript, which for a root-level main `.tex` is outside the repository. `paper` gives `format-convert` "the latest `citation-report.md` and `review-<r>.md` beside the manuscript" and gives `disclosure` "the run folders beside the manuscript". Neither finds the moved folders, and the page tells the session nothing about handing them over. Failure scenario: `main.tex` at the root; the build checks the citations, its folder is moved, the conversion run's formatter finds no citation report and its closing message says the citations were not checked against their sources; a later `disclosure` step marks the AI use without the earlier runs' records. Verdict: none. Small enough: yes. Proposed bullet: "- A later run that reads the run folders beside the manuscript, such as `format-convert` or `disclosure`, is given the moved folders in the session's direction."
+
+4. `spec`, "The brief of a manuscript or an application step" 3: "Under \"Paths this step writes\", the files the mode writes and the run folder's parent, `paper-runs/` or `grant-runs/`, at the place the skill gives it."; what is wrong: the page's "The conversion run" runs `/paper format-convert` "for an application too", so an application step also writes a `paper-runs/` folder, which its brief's paths do not name. Failure scenario: a `grant` step ends with a conversion run; the step writes `paper-runs/format-convert-<date>/` outside its listed paths, and the comparison of paths with another step in flight that writes `paper-runs/` sees no shared folder. Verdict: none. Small enough: yes. Proposed words: add "For an application step whose DOCX, Markdown or PDF file a later change can leave outdated, `paper-runs/` too."
+
+### 2. Proof
+
+1. `.scratch/33-plans-build-a-manuscript-step-with-paper-and-an-application-step-with-grant/agents/reviews/1-report.md`, "Repair round 1": "The stop accepts the evidence, a revised passage or an override. The agent's issue quotes the sentence and suggests wording, and it writes no patch. The answer is therefore \"revises the passage\"." with row 6 "DONE"; what is wrong: the reading shows that the agent writes no patch and names no other actor that revises the passage, and `paper` Steps 12 has none (Spec 1). The closing of ruling 6 rests on this claim. Failure scenario: the ruling is booked as closed and the step lands with a rule under which a forbidden claim stays and is reported as revised. Verdict: item 6 violated. Closed by the fix of Spec 1 and a corrected row.
+
+### 3. Standards
+
+1. `docs/glossary.md` and `skills/ordo/ordo-init/templates/plan-terms.md`, **dispatch block**: "The entries stand as a list when the plan configuration's `workers_at_once` is above 1 or when more than one stands in the block, and one entry alone is otherwise `dispatch:` followed by its keys."; what is wrong: nothing turns a list back into the one-entry form. After the second entry is removed at `workers_at_once: 1`, the remaining entry stands alone as a list item, which the entry says cannot be. Failure scenario: a session resuming after that landing reads one entry in list form against the glossary and rewrites the block or takes it for a second entry gone missing. Verdict: none. Small enough: yes. Proposed words: "The entries stand as a list when the plan configuration's `workers_at_once` is above 1, and from the time a second entry is added; an entry written alone is otherwise `dispatch:` followed by its keys." (in both files).
+
+### 4. Behaviour
+
+- none.
+
+### Declined to judge
+
+- The report's "Runs behind the sentences on commands" (scratch-repository runs of `git cat-file`, `restore`, `check-ignore` and `land.sh` at a conflict): outside the git commands this review may run.
+- How a real run of `paper` or `grant` behaves under these texts: no skill may be invoked, so every verdict on a stop or a run rests on reading.
+- Whether `git cat-file -e HEAD:<path>` holds for a call whose project or application folder is the repository root itself: the same git limit.
+- Whether an application's DOCX made by the conversion run keeps the funder's layout: `grant`'s own `revise` mode writes no Format Profile row either, so the answer depends on `grant`, which this step does not change.
+
+Reviewer usage: a9a4ee73204cbe76a, claude-sonnet-5-6, 312041 tokens, 59 tool uses, 6.2 minutes.
+
+## Closed
+
+"The page" is `skills/orchestration/plan-orchestration/references/paper-and-grant-steps.md`.
+
+First review:
+
+- Spec 1 to 5 and 7 to 14, Proof 1, Standards 1 and 2: closed in round 1 by the rulings of `agents/briefs/1-round-1.md`, at the places the table "Repair round 1" of `agents/reviews/1-report.md` names. The run over round 1 gives each as closed.
+- Spec 6 (a claim the user ruled out): closed by round 1 and the fix at landing of Spec 1 below.
+
+Run over round 1, each fixed at landing:
+
+- Spec 1 (nothing carries out the revision of a claim the user ruled out): the page, "The stops of `paper`", the row "A claim the run cannot support" and the first bullet under the table, which makes the sentence a finding of the step and names its run, its call and its wording; "The report" names the run that changed the sentence.
+- Spec 2 (the question on a text to replace, alone): the page, "The questions before the build", and `spec`, "Stops", the row "The questions of the call".
+- Spec 3 (records of a run folder that was moved): the page, "The run folder", the last bullet on the move.
+- Spec 4 (the folder of the conversion run in an application step): `spec`, "The brief of a manuscript or an application step" 3.
+- Proof 1 (the report's row on ruling 6): the row of ruling 6 in `agents/reviews/1-report.md` names the fix.
+- Standards 1 (the form of the dispatch block): **dispatch block** in `skills/ordo/ordo-init/templates/plan-terms.md` and `docs/glossary.md`.

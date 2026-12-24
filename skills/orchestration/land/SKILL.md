@@ -1,8 +1,8 @@
 ---
 name: land
-description: "Bring a refuted step from its worktree onto main and book it: the step's builder and reviewers stopped, a wip commit in the worktree, the cherry-pick of the whole range onto main, the verification commands on main, the look at the changed views where the configuration block's look: says, the interleaved A/B against the staged base binaries, the booking in the plan with each agent's tokens, tool uses and time, the state file rewritten, the landing report, the commit that names its paths, the worktree and its branches removed. Refuses while a finding is left neither closed nor raised to the user as an open item, or with any red line. Triggers on: land <entry> <step>, land the step, cherry-pick the step, book the step."
+description: "Bring a refuted step from its worktree onto main and book it: the step's agents stopped, a wip commit in the worktree, the cherry-pick of the whole range onto main, the verification commands on main, the look at the changed views where the configuration block's look: says, the interleaved A/B against the staged base binaries, the booking in the plan with each agent's tokens, tool uses and time, the state file rewritten, the landing report, the commit that names its paths, the worktree and its branches removed. Refuses while a finding is left neither closed nor raised to the user as an open item, or with any red line. Triggers on: land <entry> <step>, land the step, cherry-pick the step, book the step."
 metadata:
-  version: "6.1.0"
+  version: "7.0.0"
 ---
 
 # Land a step
@@ -47,6 +47,7 @@ metadata:
 ## Steps
 
 1. Stop the step's builder and every reviewer of the step, before anything in the worktree is committed.
+   - For a manuscript or an application step, whose executor is `paper` or `grant`, the skill's agents are stopped in the builder's place: those with a bullet for the step in `plan.md`'s Agents section that the runner still lists.
    - An agent is stopped as `plan-orchestration`'s "Launching an agent", the stop, says, on the runner of the session.
    - Then the runner's agent listing of that section must show none of them left.
    - A check that fails is a refusal before main is touched ("Stops").
@@ -71,6 +72,7 @@ metadata:
 4. On main: `git cherry-pick -n <base>..<slug>-<step>`, the whole range from the recorded base, so the landing applies the complete reviewed change and never only the last fix.
    - A conflict is resolved by the orchestrator or the session, never by an agent.
    - `templates/land.sh` prints the conflicting paths and exits 2 instead.
+   - A conflict in the text of a manuscript or an application step is not resolved here: it takes the step back out of main, as the `plan-orchestration` skill's `references/paper-and-grant-steps.md`, "The landing", says.
    - A range with no commit, as when the step's only output is a ledger file, has nothing to copy, and the landing goes on to Steps 6.
 5. Restore to main's copy, before anything else, a ledger file the cherry-pick deleted or rewrote, since the ledger is written only on main.
    - `templates/land.sh` leaves the ledger root out of the worktree's add, so a ledger file left uncommitted in the worktree (a builder's report, any other ledger copy) never reaches main, though a ledger file that a commit of the range holds still does.
@@ -78,6 +80,7 @@ metadata:
    - `templates/land.sh` runs the step's verify list through `templates/checks.sh <state file>` from the root of the checkout it checks (main here).
    - The lines `checks.sh` prints are what the booking quotes.
    - The plan's whole verify list runs on main for a small text step as for every other step.
+   - The text of a manuscript or an application step is never fixed on main, whatever a bullet below says: the `plan-orchestration` skill's `references/paper-and-grant-steps.md`, "The small fix" and "The landing", say what is done in its place.
    - A finding of the refutation of the last repair round that is small and inside the brief is fixed on main here.
      - It is counted and named the same way as a red line.
    - A finding of a small text step's review that is small and inside the brief is fixed on main here the same way.
@@ -130,13 +133,15 @@ metadata:
      - The brief-check agent from `brief_check`: `brief check of step <n>`.
      - Each first-run reviewer from `reviewer_report`, a stopped one included: `reviewer of step <n>`.
      - Each reviewer over a round, a stopped one included: `reviewer of step <n> over round <r>`.
-   - An `inline` or `academic-paper` builder has no agent id and gets no bullet.
+   - Under the executors `inline`, `paper` and `grant` the entry names no builder agent, and the booking writes no bullet for a builder.
+   - The agents of `paper` and `grant` have their bullets already, which the session wrote right after their start, so the booking adds none.
+     - The booking states their usage as the sum `builder_usage` holds, with their number.
    - An agent whose id already has a bullet or a numbered item in the section gets none, so a brief-check agent booked at a back-out, or at a stop of `/spec`, is not booked twice.
    - A diagnosis agent has its numbered item already, which the session wrote right after its start as the `diagnose` skill's "Rules" say, so the booking adds none.
    - A `plan.md` without the section gets it before `## Blocked, and by what`.
    - The section is read back after the write, and each agent of the entry has exactly one bullet.
    - It names the change Steps 2 made to the plan's verify list, when it made one.
-   - It states whether the builder's first report passed its bar, and the fixes at landing.
+   - It states whether the builder's first report passed its bar, and the fixes at landing, a small fix that a run of `paper` or `grant` made before the landing among them.
    - It names each diagnosis record of the step (`agents/reviews/<step>-diagnosis.md`, one heading per diagnosis) with its cause and its diagnosis agent's usage from the record's head, or with "cause not found" and the open item it was raised as.
    - Tick the step.
    - Done when the booking is in `plan.md`, the step is ticked, and the Agents section, read back, holds each agent of the step once.
@@ -173,7 +178,7 @@ metadata:
 
 - When the configuration block's `look:` names where a changed view is shown and the step changes a view, the shell or anything a reader sees, the changed views are opened there at Steps 7.
 - A screenshot is taken of each changed view and of each state the step's brief names, under the themes the step touches.
-- What is wrong in them is fixed at landing when it is small and inside the brief, and raised to the user as an open item, as `plan-orchestration`'s Stops section says otherwise.
+- What is wrong in them, other than in the text of a manuscript or an application step (Steps 6), is fixed at landing when it is small and inside the brief, and raised to the user as an open item, as `plan-orchestration`'s Stops section says otherwise.
 - The landing note names every view and state looked at and what was seen.
 - An empty `look:` means the step has no look, and the note says so.
 
@@ -223,7 +228,7 @@ metadata:
    - Each path must be under the ledger root, the plan configuration's `ledger_root` (in the `projects:` form, the one that holds the state file's folder), since the ledger is written only on main and its copies in the worktree are records already saved there or copies the orchestrator put there.
    - Any other path is a stop ("Stops") that names it, and nothing is removed.
 3. Run `git worktree remove --force <worktree>`, when it still exists, since without `--force` git refuses a worktree holding untracked or modified files, such as those ledger copies.
-4. Run `rm -r` on each `<worktree>-round-<n>` folder beside the worktree, when it exists.
+4. Run `rm -r` on each `<worktree>-round-<n>` folder and on the `<worktree>-before-run` folder beside the worktree, when it exists.
 5. Run `git branch -D` for `<branch>` and for `<branch>-land`, each only when it exists, since after a cherry-pick neither is merged into main (the cherry-pick made new commits) and only `-D` deletes an unmerged branch.
 6. These commands run without asking the user, since the step's work is committed on main.
    - When the runner refuses one of them, the session gives the user the command to run and waits.
@@ -239,7 +244,7 @@ metadata:
 | No ledger folder | No folder under `<ledger_root>/` holds a `plan.md` that opens with `# Plan: <entry>` | A refusal that names `/plan` | `/plan`, then the step prepared, built and refuted |
 | No dispatch block | The state file holds no dispatch block naming this step, or its entry reads `landing: preparing` | That the block is missing, or the step's landing state | `/spec` for the step |
 | No verify runner | `templates/checks.sh` is not beside `templates/land.sh`, and `land.sh` exits 64 before anything is touched | The path it looked for | The `land` skill installed whole, then `/land` again |
-| The step not ready | No builder's report; or no refuter report that is either newer than the builder's report or, after the step's repair rounds (up to `repair_rounds`, or one more under plan-orchestration's exception), carrying a run over the last round when `refute_after_repair: yes` (the orchestrator's read of the round when `no`); or a run over the last round owed and missing; or a finding, the last run's included, neither closed under the refuter report's Closed heading nor raised to the user as an open item | Which of these it is | What is missing supplied, then `/land` again |
+| The step not ready | No builder's report; or no refuter report that is either newer than the builder's report or, after the step's repair rounds (up to `repair_rounds`, or one more under plan-orchestration's exception), carrying a run over the last round when `refute_after_repair: yes` (the orchestrator's read of the round when `no`); or a run over the last round owed and missing; or a finding, the last run's included, neither closed under the refuter report's Closed heading nor raised to the user as an open item. In a manuscript or an application step a converted file left outdated also makes the step not ready, as the `plan-orchestration` skill's `references/paper-and-grant-steps.md`, "The conversion run", says, and a section that the small fix or the conversion run added to the report does not make the refuter report older than it | Which of these it is | What is missing supplied, then `/land` again |
 | Main not clean | On main something staged, a git operation in progress, or one of the step's paths carrying an unrelated change of the user's | What it saw, the user's unrelated changes listed by path | Main put right, then `/land` again |
 | Agents still running | The check of Steps 1 fails: an agent still listed | Each one left | Each one stopped, then `/land` again |
 | A worktree that cannot be removed | At Steps 13, the worktree holds a path outside the ledger root, or a removal command fails ("Removing a step's worktree") | The open item, with the worktree path and both branches, as Steps 10 read them, and what stopped the removal (each path outside the ledger root, or the command and what it printed) | The cause put right, such as the path moved out of the worktree or removed by the user, then "Removing a step's worktree" run on the worktree and branches the open item names |

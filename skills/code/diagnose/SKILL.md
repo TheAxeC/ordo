@@ -2,7 +2,7 @@
 name: diagnose
 description: "Find the cause of a defect before changing anything: one command run red on the exact symptom, the case shrunk until each remaining part is needed for the red, three to five ranked hypotheses that each name the result that would falsify them, one change per probe tied to one hypothesis, the fix with a test run red without it where the failure costs something, and the cause written where it is kept. Run by a person, it waits for the reply to the hypotheses before the first probe. Run unattended in a plan's loop, it runs in a fresh agent, probes on a scratch copy, leaves the step's worktree unchanged and hands the fix over by where the defect was found. It leaves behind the diagnosis record. Triggers on: diagnose, diagnose this, debug this, this is broken, find the cause of, why does this fail, why is this slow, this got slower, this test is flaky, fails only sometimes, the cause is not known, diagnose the finding, find the cause a step's text asks for."
 metadata:
-  version: "3.1.0"
+  version: "3.2.0"
 ---
 
 # Diagnose a defect
@@ -293,6 +293,7 @@ metadata:
     - Done when the test is green, the red command is green, the original case is green and each other input gives the result its class requires at every place of the defect, each quoted in the record, with an input written as not fixed quoted with its result.
 20. Inside a plan, hand the fix over by where the defect was found.
     - For a finding and a red line, the step's worktree is left unchanged, as "Rules" says.
+    - In a manuscript or an application step, whose executor is `paper` or `grant`, a fix in the text goes to a run of that skill where a bullet below gives it to the builder or to the landing, as the `plan-orchestration` skill's `references/paper-and-grant-steps.md`, "The repair round" and "The small fix", says.
     - A finding of the reviewer's first run of a full step: its fix and its test are the ruling of the next repair round, as `plan-orchestration`'s Steps 8 sends a round.
       - The ruling quotes the hypotheses with their results, the cause, the fix, both runs of the test and the record's path.
       - The red command is the round's check.

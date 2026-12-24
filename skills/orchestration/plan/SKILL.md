@@ -2,7 +2,7 @@
 name: plan
 description: "Open a plan for one roadmap entry: create its ledger folder from the repository's plan configuration, write plan.md with the entry's goal, gate and a drafted step list for approval, the gate and each step's check asked whether it could pass without the goal being reached, each approved step tagged (approved), and orchestrator-state.md with the configuration block filled from the repository. Triggers on: open a plan, start a plan, plan <roadmap entry>, new plan for <entry>."
 metadata:
-  version: "7.1.0"
+  version: "8.0.0"
 ---
 
 # Open a plan
@@ -131,6 +131,7 @@ metadata:
      - A run the builder itself makes, read by the user, is part of the step's check.
      - The user's reading of such a run blocks nothing after it.
      - A gate's check runs inside the step that delivers what it checks.
+     - Manuscript text and grant-application text are drafted as steps apart from other work and from each other, each line with its one `call:`, as the `plan-orchestration` skill's `references/paper-and-grant-steps.md`, "The step line and the call", says.
      - Wiring in, terms and documentation belong to the step that builds the thing.
      - Bookkeeping is done in a commit the orchestrator already makes and is never drafted as a step.
      - The number of steps follows from the parts of the entry.
@@ -204,8 +205,8 @@ metadata:
    - The verify list is the verification page's commands, each test command with the filter the page names for its summary line, so the copy and the compare of the `spec` skill's Steps 1 follow one rule.
    - A `repair_reviewer` that `plan.yaml` leaves out is written with the `reviewer` value.
    - The block's `executor:` is not a project specific and is not in `plan.yaml`.
-   - `executor:` is written as `agent` unless the user says otherwise when the plan is opened.
-   - The orchestrator chooses the executor per step over that default.
+   - `executor:` is written as `agent`, or as `inline` when the user says so when the plan is opened.
+   - The orchestrator chooses the executor per step over that default, and a step of manuscript or application text takes `paper` or `grant` whatever the default is.
    - The dispatch block is empty.
    - The open items are empty.
    - The position names the first step.
@@ -255,7 +256,7 @@ metadata:
 ## Rules
 
 - A step is a part of its entry, as Steps 2 says, with the command that proves it.
-- A step is built by one dispatch of its executor (a builder agent by default; `inline` or `academic-paper` when chosen), or run by the orchestrator without an agent.
+- A step is built by one dispatch of its executor (a builder agent by default, `inline` when chosen, `paper` for manuscript content, `grant` for grant-application content), or run by the orchestrator without an agent.
 - A step the orchestrator runs without an agent keeps the mark `orchestrator, no agent` on its line.
 - Every step line of `plan.md` ends with its authority.
   - `(approved)` for a step of the list the user approved.

@@ -239,6 +239,7 @@ def _single(
     )
 
 
+SKILL_RUN_LEGEND = Legend("paper", "Teal box: a run of another skill")
 STEP_LEGEND = Legend("step", "Rounded box: a step the session does itself")
 SHIPPED_LEGEND = Legend("script", "Grey box: a script the skill ships, which the session runs")
 STEP_LOOP_LEGEND = Legend("loop", "Dotted loop on one box: a step repeated, with its cap")
@@ -251,6 +252,7 @@ def _steps(name: str, title: str, flow: Graph, note: str) -> str:
     rows = (
         (SIMPLE_LEGEND[0], "agent" in kinds),
         (SIMPLE_LEGEND[1], "maybe" in kinds),
+        (SKILL_RUN_LEGEND, "paper" in kinds),
         (STEP_LEGEND, "step" in kinds),
         (SHIPPED_LEGEND, "script" in kinds),
         (SIMPLE_LEGEND[2], "stop" in kinds),
@@ -1907,18 +1909,19 @@ def plan_loop() -> str:
             Node("e", "A user-visible choice", "stop"),
             Node("f", "A brief check finding the brief cannot absorb", "stop"),
             Node("g", "A cause not found", "stop"),
-            Node("h", MODEL, "stop"),
-            Node("i", "A step that does not converge", "stop"),
+            Node("h", "A call that cannot be made", "stop"),
+            Node("i", "The questions of the call", "stop"),
+            Node("j", MODEL, "stop"),
+            Node("k", "A step that does not converge", "stop"),
         ),
         columns=2,
     )
     build = Lane(
         "build it",
         (
+            Node("a", "Builder agent, when the executor is agent", "maybe"),
             Node(
-                "a",
-                "Builder agent, unless the executor is inline or academic-paper",
-                "maybe",
+                "b", "paper or grant, for a manuscript or an application step", "paper"
             ),
         ),
     )
@@ -1931,7 +1934,12 @@ def plan_loop() -> str:
         (
             Node("a", "Builder agent: a repair round of a full step", "maybe"),
             Node(
-                "b", "Diagnosis agent, for a finding whose cause is not known", "maybe"
+                "b",
+                "paper or grant: one run per round of a manuscript or an application step",
+                "paper",
+            ),
+            Node(
+                "c", "Diagnosis agent, for a finding whose cause is not known", "maybe"
             ),
         ),
     )
@@ -1961,6 +1969,7 @@ def plan_loop() -> str:
             Node("e", "A finding that is the user's", "stop"),
             Node("f", "The roadmap diff", "stop"),
             Node("g", MODEL, "stop"),
+            Node("h", "A stop of paper or grant that waits", "stop"),
         ),
         columns=4,
     )
@@ -1984,9 +1993,8 @@ def plan_loop() -> str:
         "/ordo-help starts no agent and has no stop. /land starts no agent. A refusal names "
         "its cause and leaves nothing, so it is not drawn."
     )
-    return lanes_figure(
-        "orchestration/plan-loop.svg", label, rows, SIMPLE_LEGEND, note, FIGURE_KINDS
-    )
+    legend = (*SIMPLE_LEGEND, SKILL_RUN_LEGEND)
+    return lanes_figure("orchestration/plan-loop.svg", label, rows, legend, note, FIGURE_KINDS)
 
 
 SKILLS_LEGEND = (
@@ -2226,7 +2234,8 @@ def land() -> str:
     )
     note = (
         "The skill has one mode, /land <entry> <step>, and starts no agent. A red line that a "
-        "fix inside the brief closes is fixed on main. The refusals are not drawn."
+        "fix inside the brief closes is fixed on main, except in the text of a manuscript or an "
+        "application step, which takes the step back out. The refusals are not drawn."
     )
     return _steps("orchestration/land.svg", "The land skill", graph(nodes, edges), note)
 
@@ -2272,10 +2281,15 @@ def plan_orchestration() -> str:
         Node("WP", "A wrong premise", "stop"),
         Node(
             "B",
-            "Builder agent in the step's worktree, unless the executor is inline or "
-            "academic-paper",
+            "Builder agent in the step's worktree, when the executor is agent",
             "maybe",
         ),
+        Node(
+            "PG",
+            "paper or grant in the step's worktree, for a manuscript or an application step",
+            "paper",
+        ),
+        Node("PW", "A stop of paper or grant that waits", "stop"),
         Node("MO", MODEL, "stop"),
         Node(
             "R",
@@ -2292,6 +2306,11 @@ def plan_orchestration() -> str:
         Edge("P", "S"),
         Edge("S", "WP", "a premise the plan cannot absorb"),
         Edge("S", "B"),
+        Edge("S", "PG", "the call on the step's line"),
+        Edge("PG", "PW"),
+        Edge("PG", "R"),
+        Edge("PG", "PG", "an item unbuilt: one further run, not a round", "back"),
+        Edge("R", "PG", "a repair round, one run each: at most repair_rounds", "back"),
         Edge("B", "MO", "served a model other than the configured one"),
         Edge("B", "B", "an item unbuilt with no proof: sent back once, not reviewed, not a round", "back"),
         Edge("B", "FU", "unbuilt after being sent back"),
@@ -2442,6 +2461,8 @@ def spec() -> str:
         Node("FP", "A false premise the plan cannot absorb", "stop"),
         Node("AD", "A rule clash with an ADR", "stop"),
         Node("CN", "A cause not found", "stop"),
+        Node("CM", "A call that cannot be made", "stop"),
+        Node("QC", "The questions of the call", "stop"),
         Node("L", "Libraries looked for, as libraries: says", "step"),
         Node("UC", "A user-visible choice", "stop"),
         Node(
@@ -2463,6 +2484,8 @@ def spec() -> str:
         Edge("P", "DA", "a part that asks for a cause"),
         Edge("P", "FP"),
         Edge("P", "AD", "the step contradicts an ADR in force"),
+        Edge("P", "CM", "a manuscript or an application step"),
+        Edge("P", "QC", "a question that waits for you"),
         Edge("DA", "CN"),
         Edge("DA", "MO"),
         Edge("P", "L"),

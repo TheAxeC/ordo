@@ -22,12 +22,23 @@ A design ruling decides what is built. It never exempts the code: every line is 
 
 <text word for word, only where the wording itself is the requirement, such as a rule sentence the user ruled>
 
+## The call
+
+<only for a manuscript or an application step; the whole section is left out of every other brief>
+
+- The call, made by the session with the worktree as the folder it runs in: `/<paper or grant> <mode> <its arguments, each path in the step's worktree>`.
+  - <for a step prepared again with its patch, the two calls, and that "The patch as applied" says which one is made>.
+- Reads: <each input file the call reads, `<ledger>/agents/briefs/<step>-input.md` among them when it exists>.
+- <each question the mode will ask, named with its stop>: <the answer>, from <the call, the file, the ruling or the mode's default it comes from>.
+- <when the run would replace a text that no run of the step wrote: the text, and the ruling or the sentence of the step's line that asks for it, quoted, or that nothing asks for it>.
+- `/refute` reads the prose of the text against <the path of the manuscript prose standard, or for a form field of the prose standard>.
+
 ## Cases
 
 - <every must-pass and must-refuse example this brief gives, in one list: the input, then its expected result; each case checks what the step changes, and no case asks the builder to quote or explain a place the step does not change>.
 - <for a code step (a script, or a product's code), each input the step's text implies but never states that has happened or whose wrong answer would cost something, as the rules file's case rule says, such as a value that reaches a command or a path, with its expected result>.
 
-The builder's first task, before any change, is the first run of every case above on the unchanged tree, with each case's result noted.
+The builder's first task, before any change, is the first run of every case above on the unchanged tree, with each case's result noted. In a manuscript or an application step the session reads the cases before it makes the call.
 
 - A case of a code step (a script, or a product's code) becomes a test of the step only when the rules file's test rule calls for a test of it.
 - A case kept as a test is run on the unchanged tree first.
@@ -42,6 +53,7 @@ When the first run finds a case the brief's own rules get wrong, the builder sto
 
 - `<path>`
 - `<path>` lines <a>-<b>
+- `<for a manuscript or an application step: the parent folder of the run folder, paper-runs/ or grant-runs/, at its place, or at the worktree's root when that place lies outside the worktree>`
 - `<ledger>/agents/reviews/<step>-report.md`
 
 One path per line: a whole file, or a range of lines of a shared document, numbered as on main at the base. The step writes these paths and nothing else.
@@ -105,6 +117,7 @@ Write it to `<ledger>/agents/reviews/<step>-report.md`, in the rules file's char
 - Every judgment call the brief left open.
 - Every host- or user-visible change with its before and after.
 - Anything in the brief that was wrong or impossible, with the evidence.
+- For a manuscript or an application step, what `plan-orchestration`'s `references/paper-and-grant-steps.md`, "The report", adds: the answers given at stops, the skill's closing message in full and the run folder, with a section per later run.
 - A section "Doc text", when the brief keeps a shared document out of the step's paths because other steps run beside it.
   - It gives the exact lines for that document: the current line as `grep -n` prints it and its replacement, or the line a new one follows.
   - The orchestrator applies them at landing.

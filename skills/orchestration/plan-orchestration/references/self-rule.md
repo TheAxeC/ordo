@@ -22,6 +22,11 @@ The open item names its kind by its number:
    - The steps go on while the reading is open.
 6. A choice with no clear recommendation: two options or more that the written rules, the rulings and the ADRs do not rank.
 
+Two stops of a manuscript or an application step also wait for the user. They are none of the six kinds, and their open item names the stop in place of a kind:
+
+- the `spec` skill's "The questions of the call", which under self-rule is raised only for a fact that nothing holds;
+- "A stop of `paper` or `grant` that waits" of `SKILL.md`, "Stops".
+
 ## A skill with its own approval stop
 
 - An option that runs `/roadmap move`, `drop` or `done`, `/roadmap add` of work no finding names, or `/ordo-init` under a quoted ruling meets that skill's approval stop, since those commands take only a bullet ending "(the user)" as a quoted ruling.
@@ -32,7 +37,7 @@ The open item names its kind by its number:
 
 ## Closing an open item
 
-An open item that "The six kinds left open" and "A skill with its own approval stop" do not hold, and that is not one of the stops "The counts" names, is closed by the orchestrator the moment it is raised, whether a skill the loop invokes raised it or the loop's own "Stops" did:
+An open item that "The six kinds left open" and "A skill with its own approval stop" do not hold, and that is not one of the stops "The counts" names, is closed by the orchestrator the moment it is raised, whether a skill the loop invokes raised it or the loop's own "Stops" did. For a stop of `paper` or `grant`, `references/paper-and-grant-steps.md`, "The answers", says which answers are closed this way.
 
 1. The open item is written in full first, as a stop is, with its options, the pros and cons of each, one recommendation and the lazy option named.
 2. The option taken is the recommended one.
@@ -42,12 +47,12 @@ An open item that "The six kinds left open" and "A skill with its own approval s
 5. The choice is written to the choices file, as "The choices file" says.
 6. The open item, the step's Step 0, the Rulings bullet, the Closed items, the step text the ruling rewrote and the choices file are committed at once, a resume point of the step's plan.
    - The commit is made in the form `SKILL.md`, "Resuming, and handing the plan over", states.
-7. The loop goes on with the step as the ruling leaves it: `/spec` again for a step stopped before its build, the repair round or the landing for a step stopped after it.
+7. The loop goes on with the step as the ruling leaves it: `/spec` again for a step stopped before its build, the run of `paper` or `grant` for an answer given to it, the repair round or the landing for a step stopped after its build.
 
 ## The counts
 
 - The stops a count of "Rules" raises, "A step that does not converge" and the second failure of a step's landing (the `land` skill's Steps 6), stay open for the user under self-rule, since each ends a step the unattended loop has not brought to an end, and closing it would let the loop run without bound.
-- An item closed under self-rule counts as a stop of its step (the `spec` skill's "Steps / A stop" 3).
+- An item closed under self-rule counts as a stop of its step (the `spec` skill's "Steps / A stop" 3), except an answer to a stop of `paper` or `grant` (`references/paper-and-grant-steps.md`, "The answers").
 
 ## Next-entry mode
 
@@ -157,6 +162,7 @@ C<n> => <the user's ruling, one clause per question the open item asked>
     - Its dispatch entry is removed.
     - The committed brief, if any, is left for the new `/spec` to write over.
   - A step tagged `(approved)` keeps its tag.
+  - The line of a fix step for manuscript or application text carries its `call:` before the check, as `references/paper-and-grant-steps.md`, "The step line and the call", says.
   - When a step of `Builds on it:` has landed and the plan is open, a fix step is added before the closing, `- <k> <what changes to follow C<n>>; check: <the check> (<n> commit) (ruling <the new bullet's name>)`, here `(ruling C<n> <the decision, as a phrase>)`, with its own Step 0 naming the steps it corrects.
   - A step of `Builds on it:` in flight at the review, one at `landing: preparing` excepted, gets its fix step at its landing, in the same form.
   - At the landing of a step whose tag or Step 0 names a bullet ending "(self-rule, replaced by <name>).", for any name, `C<n>` or another, the orchestrator adds that fix step.

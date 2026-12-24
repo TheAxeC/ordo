@@ -1,8 +1,8 @@
 ---
 name: refute
-description: "Review a built step without changing anything: a fresh reviewer reads the diff against the brief and the repository's standards, reruns the checks the brief names and every command the builder's report quotes, treats an unreproduced claim as a finding (a count, a path or a measurement only when a decision rests on it), and writes a report that gives a verdict per item of the brief and per case (holds, violated or not applicable; met, partial, unmet or not verifiable) and findings under four headings (spec, proof, standards, behaviour), each with its failure scenario. Run once per step before its first repair round, and once alone for a small text step. Run again over each repair round when the configuration block says refute_after_repair: yes, up to repair_rounds. One more round is allowed only for a red verification command or an unbuilt acceptance item whose fix is too large for landing. Triggers on: refute <entry> <step>, review the step, refute the diff, run the refuter."
+description: "Review a built step without changing anything: a fresh reviewer reads the diff against the brief and the standards it names, reruns the checks the brief names and every command the builder's report quotes, treats an unreproduced claim as a finding (a count, a path or a measurement only when a decision rests on it), and writes a report that gives a verdict per item of the brief and per case (holds, violated or not applicable; met, partial, unmet or not verifiable) and findings under four headings (spec, proof, standards, behaviour), each with its failure scenario. Run once per step before its first repair round, and once alone for a small text step. Run again over each repair round when the configuration block says refute_after_repair: yes, up to repair_rounds. One more round is allowed only for a red verification command or an unbuilt acceptance item whose fix is too large for landing. Triggers on: refute <entry> <step>, review the step, refute the diff, run the refuter."
 metadata:
-  version: "6.1.0"
+  version: "6.2.0"
 ---
 
 # Refute a step
@@ -38,6 +38,7 @@ metadata:
 4. The brief `agents/briefs/<step>.md`, the rules file and the standards it points at, and the plan's text for the step.
    - The cases ruling `agents/briefs/<step>-cases.md` when one exists, read with the brief.
      - Where it rules a case, the diff is judged against the ruling.
+   - For a manuscript or an application step, whose dispatch entry's executor is `paper` or `grant`, the last label of "The four headings" says what the text is read against and how the run folder is read.
 5. The diff since the base, from inside the worktree, the new files whole, and a sample of a mechanical sweep with the sample named.
    - `git diff <base>`, `git status --short` and `git show <base>:<path>`, read-only, are the only git the reviewer runs.
      - `git show <base>:<path>` reads a file of the unchanged tree.
@@ -112,6 +113,7 @@ metadata:
    - Done when the run's section is appended and its record is in `reviewer_report`.
 7. The findings of the run over the last round are never sent to the builder.
    - Each is fixed at landing when it is small and inside the brief, or raised to the user as "Finding dispositions" says.
+   - A small finding of a manuscript or an application step is fixed by a run before the landing starts, as the `plan-orchestration` skill's `references/paper-and-grant-steps.md`, "The small fix", says.
 8. With `refute_after_repair: no` these runs do not happen.
    - The orchestrator's read of the delta stands in for them.
 
@@ -156,6 +158,13 @@ metadata:
     - Such a test is not a Proof pass.
   - code larger than its job: a branch, an option or a case for an input that has not happened and whose wrong answer costs nothing, judged by reading.
 - **Behaviour.** A finding is a host- or user-visible change the report does not state, or states without the before and after.
+- **A manuscript or an application step.** Its text and its run are read under these bullets:
+  - The prose of the text is held to the standard that the brief's section "The call" names, in place of the repository's prose standard.
+  - The deliverable of `lit-review`, `outline-only` or `plan` of `paper` stands in the run folder the report names, and is held to that standard as the text (the `plan-orchestration` skill's `references/paper-and-grant-steps.md`, "A deliverable in the run folder").
+  - The other files of a run folder are records: they are read as evidence of what the run did, and are not themselves held to the prose standard or the change standard.
+  - A converted file that a later change of the text made outdated is no finding, since the conversion run makes it again before the landing.
+  - A change the run made for a check of its own is no "change no item asks for" when the run's records name it: a compile fix, a citation patch, an answered finding of a closing review or a cut to a limit.
+  - The report is the session's, and what this skill says of the builder's report holds for it.
 - Each finding, under any of the four headings, carries its failure scenario: the concrete input or state and the wrong result it gives, or, for a finding in text, the reader and what the text leads them to do wrong.
 
 ## The verdicts
@@ -176,6 +185,7 @@ metadata:
 
 - A finding is closed by the builder in a repair round (at most `repair_rounds`, or one more under `plan-orchestration`'s exception), or at landing, or raised to the user as an open item in the state file, as `plan-orchestration`'s Stops section says.
   - It becomes a step only as `plan-orchestration`'s "What earns a step of its own" says.
+- In a manuscript or an application step, a finding in the text is closed by a run of `paper` or `grant` where a bullet here says by the builder or at landing, as the `plan-orchestration` skill's `references/paper-and-grant-steps.md`, "The repair round" and "The small fix", says.
 - A contradiction of an ADR that the brief asked for is a rule clash: it is raised to the user as an open item, never closed in a repair round or at landing, since only the user rules between the step and the ADR.
 - A contradiction of an ADR that the builder made against the brief is closed like any other finding, by a change that follows the ADR.
 - A finding of an unapproved script is never closed by naming the script in a report, nor fixed at landing.

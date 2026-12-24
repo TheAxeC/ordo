@@ -1,8 +1,8 @@
 ---
 name: plan-orchestration
-description: "Run every open plan unattended in one session, or the plan named, step by step, from its ledger folder: pick the next unblocked step, prepare its brief and worktree, dispatch one builder agent in the step's worktree, have a reviewer refute the result, send its findings back to the builder for the repair rounds plan.yaml allows, read the delta, land the step with the small fixes made at landing, book it, and repeat, and under self_rule: on and next_entry: on go on to the next roadmap entry after a closing; stop only where a decision is for the user. Every project specific comes from plan.yaml and the ledger, so the same skill runs a code tool, a research project or a manuscript under Claude Code or Codex, and one orchestrator session can hand the plans to another mid-way. Triggers on: run every open plan, run the plan, next step, orchestrate the plan, plan orchestration, dispatch the next step, continue the plan, resume the plan, C<n> Agree, C<n> => <ruling> (the review of a choice taken under self-rule)."
+description: "Run every open plan unattended in one session, or the plan named, step by step, from its ledger folder: pick the next unblocked step, prepare its brief and worktree, have it built in the worktree by one builder agent, or through paper or grant, have a reviewer refute it, have its findings repaired in the rounds plan.yaml allows, read the delta, land the step with the small fixes made at landing, book it, and repeat, and under self_rule: on and next_entry: on go on to the next roadmap entry after a closing; stop only where a decision is for the user. Every project specific comes from plan.yaml and the ledger, so the same skill runs a code tool, a research project or a manuscript under Claude Code or Codex, and one orchestrator session can hand the plans to another mid-way. Triggers on: run every open plan, run the plan, next step, orchestrate the plan, plan orchestration, dispatch the next step, continue the plan, resume the plan, C<n> Agree, C<n> => <ruling> (the review of a choice taken under self-rule)."
 metadata:
-  version: "10.1.0"
+  version: "11.0.0"
 ---
 
 # Plan orchestration
@@ -52,7 +52,8 @@ continue the plan                    the same as /plan-orchestration with no ent
 4. The builder's report, the diff since the step's base, and the refuter reports of the step.
 5. For the recurring-findings pass of a plan, the refuter reports of that plan written since its last pass.
 6. Under `self_rule: on`, and for the review of a choice, the choices file `<ledger_root>/choices.md`.
-7. Under `self_rule: on` and `next_entry: on`, after a closing: the roadmap file and the ledger folders under `<ledger_root>/` and `<archive_root>/`, for the next entry and its plan.
+7. For a step whose executor is `paper` or `grant`: `references/paper-and-grant-steps.md`, at the sections Steps and the later sections name.
+8. Under `self_rule: on` and `next_entry: on`, after a closing: the roadmap file and the ledger folders under `<ledger_root>/` and `<archive_root>/`, for the next entry and its plan.
 
 ## Steps
 
@@ -69,6 +70,8 @@ The loop runs over the plans that `/plan` opened. Each step goes through the sam
    - Each pair of the picked step with the steps in flight is judged under "Two steps in flight".
    - A step that waits because its shared file is not simple to merge is blocked, and the slot goes to the next pick.
    - A step that must run alone ("Two steps in flight"), when it is the next pick, holds the loop: no further step is dispatched until nothing else is in flight and it has been dispatched.
+     - While the only steps in flight are ones whose run of `paper` or `grant` waits for the user, such a pick is blocked and does not hold the loop: the slot goes to the next pick.
+     - It is picked once nothing is in flight.
    - The closing step is the last step of a plan, which `/plan` writes itself.
      - It runs without `/spec` and without a dispatch entry.
      - It takes no slot under the limit.
@@ -82,7 +85,7 @@ The loop runs over the plans that `/plan` opened. Each step goes through the sam
 3. Invoke `/spec <entry> <step>`, which writes the step's dispatch entry at the end of its preflight, checks the premises, writes the brief, runs for a full step the brief check before the preparation commit (the `spec` skill's "Steps / The brief check"), makes the worktree and fills the dispatch entry.
    - Before dispatching the builder of a full step, read the brief check's report and the changes to the brief its "Closed" heading names.
    - A stop it raises goes to the user by "Stops".
-     - Under `self_rule: on`, the orchestrator closes it instead, as `references/self-rule.md`, "Closing an open item", says, unless it is of a kind its "The six kinds left open" names.
+     - Under `self_rule: on`, the orchestrator closes it instead, as `references/self-rule.md`, "Closing an open item", says, unless its "The six kinds left open" leaves it open.
    - A stop, here or at any later step, blocks its own step.
      - The loop moves on to the next unblocked step.
    - Its refusal of a step without its authority (the `spec` skill's Steps 1) is raised as a stop of the kind "A finding that is the user's", since a step enters the plan only as "What earns a step of its own" says.
@@ -90,12 +93,16 @@ The loop runs over the plans that `/plan` opened. Each step goes through the sam
 4. Choose the step's executor.
    - Write it into the dispatch block.
    - Then build by that choice.
-   - **Choice.** `academic-paper` for a step whose deliverable is manuscript content, always; otherwise what the invocation named (`/plan-orchestration <entry> inline` runs every code step inline); else the configuration block's `executor:`, which is `agent` by default and `inline` when the plan chose it.
+   - **Choice.** The kind of the step's deliverable decides first: `paper` for manuscript content, which makes the step a manuscript step, and `grant` for grant-application content, which makes it an application step, always.
+     - `/spec` has then written that executor into the dispatch entry, from the call on the step's line.
+     - For any other step it is what the invocation named (`/plan-orchestration <entry> inline` runs every code step inline).
+     - Otherwise it is the configuration block's `executor:`, which is `agent` by default and `inline` when the plan chose it.
    - **`agent`.** Dispatch one builder with the worktree path and the brief, as an effort agent of "Launching an agent" on the configuration key `worker`, at the level `worker_effort` names, with the role `builder` in its task name under Codex.
      - The moment it is launched, write its agent id into the dispatch block under `session_id`.
    - **The launch commit.** Under every executor, the dispatch entry is committed once its builder's identity is in it, and the commit is a resume point.
      - Under `agent` it comes right after the launch and the served-model read of "Launching an agent", since the builder's agent id exists only once it is launched.
-     - Under `inline` and `academic-paper` it comes before the build starts.
+     - Under `inline` it comes before the build starts.
+     - Under `paper` and `grant` it comes before the skill is invoked.
      - The commit is made in the form "Resuming, and handing the plan over" states, with the state file and the session's own records of the step's plan since the last resume point.
        - The brief and the brief-check report of a `/spec` waiting on its brief check are not among those records (the `spec` skill's "Steps / The brief check" 1).
    - **The prompt.** It states, in its own words:
@@ -114,15 +121,19 @@ The loop runs over the plans that `/plan` opened. Each step goes through the sam
      - It makes the launch commit.
      - It then builds the step itself in the worktree under the brief and the rules file.
      - Steps 5 and 8 read "the builder" as itself.
-   - **`academic-paper`.** The session writes `academic-paper` as the builder's identity under `session_id`.
+   - **`paper` and `grant`.** The session writes the skill's name, `paper` or `grant`, as the builder's identity under `session_id`.
+     - No builder agent is dispatched.
      - It makes the launch commit.
-     - The step is then built through that skill with the brief as its input.
-     - That skill's output is the step's report.
-5. While the builder runs, or a `/spec` waits on its brief check, do ledger work and the skills of other steps: the next step's premise checks, the bookings, and `/spec`, `/refute` and `/land` for other steps, as "Two steps in flight" says.
+     - It reads the brief's cases, then invokes the skill through the runner with the call of the brief's section "The call", the step's worktree being the folder the session runs in.
+     - The run, its stops and its agents are handled as `references/paper-and-grant-steps.md`, "A run", "The answers" and "The skill's agents", say.
+5. While the builder or the agents of a `paper` or `grant` run work, or a `/spec` waits on its brief check, do ledger work and the skills of other steps: the next step's premise checks, the bookings, and `/spec`, `/refute` and `/land` for other steps, as "Two steps in flight" says.
    - Never dispatch beyond the limit "Two steps in flight" states.
    - Never dispatch a step of a plan a pause holds ("Stops").
 6. On the report, save it into the main ledger at the dispatch block's `report` path, on disk and not committed on its own.
    - Then read the whole diff.
+   - Under the executors `paper` and `grant` the session writes the report itself, as `references/paper-and-grant-steps.md`, "The report", says, and then reads the whole diff. The bullets below on a builder's report, its send-back and its hand-back do not hold for such a step.
+     - An item the run left unbuilt is handled as that page's "An item left unbuilt" says.
+     - A case or an item that the brief gets wrong, found before the call or in the run, is ruled on as the bullets on a case below say, with no builder to resume: what the ruling asks of the text goes into the input file of the next run.
    - The orchestrator copies the report from where Steps 4 ("The builder") says the builder writes it.
    - When the builder wrote no report file, the orchestrator takes the report as "Launching an agent", the report, says, into the `report` path.
    - The saved report is checked with the character-set check before it is read.
@@ -140,7 +151,7 @@ The loop runs over the plans that `/plan` opened. Each step goes through the sam
      - The builder's next report is saved at the `report` path and read by this step from its start.
      - A report is sent back once, and the file's existence is the count.
      - A second report that still leaves an item unbuilt with no such proof is not reviewed, and is the stop "A finding that is the user's", by "Stops".
-     - Under the executors `inline` and `academic-paper` there is no builder to resume: the session, or the session through that skill, builds the item before the report is read, and writes no send-back file.
+     - Under the executor `inline` there is no builder to resume: the session builds the item before the report is read, and writes no send-back file.
      - An item handed back with its proof is not sent back: it is read as a hand-back, and the orchestrator rules on it as the bullets on a case below say.
    - A builder whose first run of the brief's "Cases" finds a case the brief's rules get wrong stops before changing any code and hands back the first run and that case, with the rule and the result.
      - Read that hand-back the same way as a report.
@@ -157,6 +168,7 @@ The loop runs over the plans that `/plan` opened. Each step goes through the sam
    - Done when the report is saved at the `report` path, `builder_usage` is written, the whole diff is read, and every item of the brief is built or handed back with its proof.
 7. Invoke `/refute <entry> <step>` when the block's `review:` calls for it on this step (`every`; or `earned`, by "The review, earned").
    - A small text step is reviewed once under `every` and `earned` alike.
+   - A manuscript or an application step is reviewed under `earned` as under `every`.
    - Read the diff yourself while it runs.
    - Save its report.
      - Write its path, with the reviewer's agent id, its served model and its tokens, tool uses and time read as "Launching an agent", the usage, says, into the dispatch entry under `reviewer_report` in the form of the `refute` skill's Steps 7, on disk.
@@ -166,6 +178,10 @@ The loop runs over the plans that `/plan` opened. Each step goes through the sam
    - **A small text step.** It has no repair round, so no finding of its review is sent back.
      - Each finding is fixed at landing when it is small and inside the brief, or raised to the user as an open item, as the `refute` skill's "Finding dispositions" says.
      - A review that finds the step is not a small text step (the `refute` skill's "The four headings", Spec) makes it a full step, and the bullets below apply.
+   - **A manuscript or an application step.** Its round is one run of the skill in place of a resumed builder, as `references/paper-and-grant-steps.md`, "The repair round", says.
+     - That section gives the round's call and its input file, which is the round's brief.
+     - The bullets "Dictated text", "Before the resume", "Only known fixes", "Sent back", "Not sent back", "Outside the part" and "The end of the rounds" hold for it, the run in place of the resume.
+     - After the run the session reads the whole delta and adds the round's section to the report, and `/refute` runs over the round as "After each reply" says.
    - **How.** The builder is resumed on its agent id in `session_id` as "Launching an agent", the resume, says, the numbered list as the message.
    - **Dictated text.** Text a round's brief or a cases ruling gives the builder word for word is held line by line before the round's brief or the ruling is committed, as the `spec` skill's "Steps / The brief check" 2 "Dictated text" holds a brief's, since the brief check never reads those files.
      - A dictated sentence that says how a script behaves is run on the script before the round is committed, and the run is quoted in the round's brief.
@@ -203,6 +219,8 @@ The loop runs over the plans that `/plan` opened. Each step goes through the sam
    - **The end of the rounds.** A refutation that finds nothing, or the last round the round cap allows ("Rules"), ends the rounds, and the loop goes to step 9.
    - Done when each finding is closed in a round, left to landing or raised as a stop.
 9. Invoke `/land <entry> <step>`, whose refusals are its own.
+   - For a manuscript or an application step, first make the run for the small findings of the last review, as `references/paper-and-grant-steps.md`, "The small fix", says.
+     - Then make the conversion run when a converted file is outdated, as that page's "The conversion run" says.
    - A red line the orchestrator cannot fix at landing takes the step back out of main.
      - Its failure is recorded in the step's Step 0 in `plan.md`.
    - The step keeps its line and its tag.
@@ -228,13 +246,14 @@ The loop runs over the plans that `/plan` opened. Each step goes through the sam
 
 ## The two tiers, and the models
 
-- Two tiers take part: the orchestrator, and the agents it starts (the builders, the reviewers, the brief-check agents and the diagnosis agents).
+- Two tiers take part: the orchestrator, and the agents it starts (the builders, the reviewers, the brief-check agents, the diagnosis agents and, in a manuscript or an application step, the agents of `paper` or `grant`).
 - **Orchestrator.** It runs on the model of its own session.
   - It reads, decides, invokes the skills, lands and books.
   - It never writes step code itself beyond a fix at landing, unless the step's executor is `inline`.
+  - The text of a manuscript or an application step is changed only through `paper` or `grant`.
 - **Agents.** A builder, a reviewer, a brief-check agent and a diagnosis agent each run on the model the configuration block names for them on the session's runner, by the key the bullets below give, read as "Launching an agent", the configuration read, says.
   - An agent started with the warning of "Launching an agent" follows the session instead.
-- **Builder.** One per step, in the step's worktree, under the brief and the rules file, on the model the configuration block's `worker:` names, at the effort `worker_effort` names, launched as "Launching an agent" says.
+- **Builder.** One per step whose executor is `agent`, in the step's worktree, under the brief and the rules file, on the model the configuration block's `worker:` names, at the effort `worker_effort` names, launched as "Launching an agent" says.
 - **Reviewer.** The model is set per run of `/refute`.
   - The first run of a step runs on the model the configuration block's `reviewer:` names.
   - Each run over a repair round runs on the model the configuration block's `repair_reviewer:` names, or on the `reviewer:` value when the block has no `repair_reviewer:` key.
@@ -242,6 +261,7 @@ The loop runs over the plans that `/plan` opened. Each step goes through the sam
 - **Brief-check agent.** One per full step, in the `/spec` run that first reaches the `spec` skill's "Steps / The brief check", read-only, on the model the configuration block's `reviewer:` names, at the effort `reviewer_effort` names, launched as the `refute` and `spec` skills say.
 - **Diagnosis agent.** One per diagnosis run with no person present, started by the orchestrator or by the `/spec` session as the `diagnose` skill's "Rules" say, on the model the configuration block's `reviewer:` names, at the effort `reviewer_effort` names.
   - It changes no file of the main checkout or of the step's worktree.
+- **The agents of `paper` and `grant`.** They run on the runner's default agent, as "A fresh agent on the runner's default agent" says, and none of the configuration block's keys sets their model or effort.
 - **Runner.** The session's runner, Claude Code or Codex, runs both tiers, and no agent is started on the other runner (ADR 0063).
 - Any combination of these models is chosen per step.
 - A new combination is booked in the rulings with what decides it.
@@ -254,7 +274,7 @@ The ledger is the whole handoff. An orchestrator may stop after any step, and an
 
 - Nothing needed to continue lives only in a runner's memory, its transcript, its scratch folder or a machine-local temp file: every decision, ruling, path a step depends on, sharp edge and landing report is in the ledger folder of its plan in the main checkout.
 - A step's commits are only the points another session resumes from: a stop (its open item and Step 0), the preparation commit, the dispatch entry once the builder's identity is in it, a repair round sent (its round brief and the round's entry), a send-back sent (its file), a step taken back out of main at its landing (its entry and Step 0), a choice taken under self-rule, a review of a choice, the landing, and a handover.
-- Every other ledger record (a builder's report saved, the builder's usage under `builder_usage`, a refuter report saved, a reviewer recorded, a ruling booked) is written to disk in the main checkout.
+- Every other ledger record (a builder's report saved, the builder's usage under `builder_usage`, an answer given at a stop of `paper` or `grant`, the entry's `run`, a refuter report saved, a reviewer recorded, a ruling booked) is written to disk in the main checkout.
   - It is carried by the next of those commits of its plan.
 - **The form of a commit.** Every commit the session makes on main names its paths, so that it records only what it names, whatever another skill has staged.
   - Each new or changed path is staged with `git add -- <path> ...`.
@@ -287,7 +307,12 @@ On resumption, the dispatch blocks are read this way:
 
 For each step, a resolved block holds:
 
-- The builder is checked first, in the runner's agent listing of "Launching an agent", by its agent id in `session_id`.
+- A step whose `session_id` is `paper` or `grant` has no builder to look for, and its entry's key `run` (`references/paper-and-grant-steps.md`, "The key `run`") says where it stands:
+  - No key `run`: the call has not been made yet, and the session makes it.
+  - `ended`: the closing message stands in the report already. The rest of the report's section on that run is written when it is missing, and otherwise read, and the step goes on from there.
+  - `working` or `waiting` after a compaction in the same session: the session reads the skill's `SKILL.md` and the run folder again and goes on with the run.
+  - `working` or `waiting` found by another session: the run was cut off, and is started again as that page's "A run that was cut off" says.
+- For any other step the builder is checked first, in the runner's agent listing of "Launching an agent", by its agent id in `session_id`.
 - A builder still running is waited for.
 - A finished builder resumes at the read of its report.
 - A step at `landing: cherry-picking` is checked on main (`git status`, `git diff --cached`) before anything is applied again.
@@ -322,6 +347,7 @@ On every resumption, with a dispatch block or without one:
 - Under `review: earned` the reviewer stage is decided per step from the landing reports of the builder's earlier steps and the diff, never from the builder's name.
 - A small text step is reviewed once, as Steps 7 says.
 - The reviewer runs on a builder's first step under this rule, and when any of the builder's last three landing reports shows a first report that did not pass the bar with at most one fix at landing.
+- A manuscript or an application step is always reviewed, since no builder's record speaks for it.
 - Whatever the record, the reviewer runs when the step's brief touches a public surface, a server module, a state layer or a wire shape.
 - A failed bar puts the reviewer back for the builder's next three steps.
 - The runs over the repair rounds follow `refute_after_repair`.
@@ -352,6 +378,7 @@ The orchestrator, still one, may have as many steps running at once as the limit
 
 - **The limit.** The plan configuration's `workers_at_once` is the most steps in flight at once, read at each pick and counted over the dispatch blocks of every open plan, which "What it reads" 1 defines for a call.
   - A step is in flight from the start of its `/spec`: its dispatch entry at `landing: preparing` counts toward the limit (the `spec` skill's Steps 1).
+  - A step whose dispatch entry says that its run waits for the user (`run: ... waiting`) does not count toward the limit while it waits.
   - In the `projects:` form, the limit is the smallest `workers_at_once` among the projects that have an open plan.
   - A configuration block that holds a `workers_at_once` line is read as if the line were not there.
 - Every rule below holds for a pair of steps from two plans as for a pair from one plan.
@@ -367,6 +394,7 @@ The orchestrator, still one, may have as many steps running at once as the limit
   - With no shared file the key is left out.
 - When the merge is not simple, the later step waits until the earlier one lands.
 - No script checks that judgment.
+- Two steps that change one manuscript or one application never run at once, whatever the judgment, and the runs of such steps are worked as `references/paper-and-grant-steps.md`, "Runs beside other work", says.
 - A step that touches a configuration file or a rule file runs alone across all plans.
 - Each step has its own worktree, base, builder, reviewer, rounds and dispatch entry.
 - Each step is prepared, built and reviewed under its own plan's configuration block: worker, reviewer, efforts, review cadence and repair rounds.
@@ -493,6 +521,7 @@ The agents of `writing`, `code-comments`, `codebase-design`, `referee`, `submit`
 - **Work outside the entry's goal.** It is a new roadmap entry through `/roadmap add` and never a step of this plan.
 - **A finding that changes a public shape or an established decision.** It is an open item, by "Stops".
 - A new step and a new roadmap entry each need a ruling of the user or, under `self_rule: on`, a choice `references/self-rule.md`, "Closing an open item", books.
+- The line of a new or rewritten step for manuscript or application text carries its `call:`, as `references/paper-and-grant-steps.md`, "The step line and the call", says.
 - `/spec` refuses a step line without its tag.
 - A report that asks for a step names the reason of this list that applies.
 
@@ -536,7 +565,7 @@ The agents of `writing`, `code-comments`, `codebase-design`, `referee`, `submit`
 When the user sets a time by which no agent may run, the loop keeps a night rule and writes it into the state file of every open plan:
 
 - The cut-off holds every agent of the session, whichever plan it works for.
-- A builder is dispatched only while the longest step so far still fits before the cut-off.
+- A builder is dispatched, or a run of `paper` or `grant` started, only while the longest step so far still fits before the cut-off.
 - A reviewer or a repair round is dispatched only while its usual length fits before the cut-off.
 - At the cut-off anything still running is stopped.
   - Its worktree is kept.
@@ -546,7 +575,7 @@ When the user sets a time by which no agent may run, the loop keeps a night rule
 
 ## Stops
 
-The table holds seven kinds of stop, each for a decision for the user, and five refusals, the last five rows, each of which names its cause and leaves no open item:
+The table holds eight kinds of stop, each for a decision for the user, and five refusals, the last five rows, each of which names its cause and leaves no open item:
 
 | Stop | When | What it shows | What resumes it |
 |---|---|---|---|
@@ -557,6 +586,7 @@ The table holds seven kinds of stop, each for a decision for the user, and five 
 | A finding that is the user's | A finding that changes a public shape or an established decision; or one that neither the repair rounds nor a fix at landing close (a finding outside the step's part, work the last round left undone, a report still unfinished after its send-back, a changed view not fixed at landing), which goes where "What earns a step of its own" says, by a ruling of the user or, under `self_rule: on`, a choice `references/self-rule.md`, "Closing an open item", books | The stop message, below | The user's ruling |
 | The roadmap diff | The closing step's `/roadmap done`, which shows its diff of the roadmap | The diff, in the stop message | The user's approval of the diff |
 | A model other than the configured one | The runner served a builder, a reviewer, a brief-check agent or a diagnosis agent launched as an effort agent a model that is not the configured one: a different model family, or an older version than the newest the configured alias names in the runner's model list ("Launching an agent") | The stop message, below, with the configured value, the served model and the runner's version | The user's ruling |
+| A stop of `paper` or `grant` that waits | A run of a manuscript or an application step stops, and `references/paper-and-grant-steps.md`, "The answers", leaves the answer to the user | The stop as the skill shows it, word for word, with the skill's own reply form | The user's reply, given to the skill, whose run goes on |
 | No configuration | A refusal: no `plan.yaml` is in the folder the call names or in the three places at the repository root ("What it reads" 1); a path of that file refused as `/plan`'s Stops row "A path refused" says is refused here too, and that row says what the refusal shows and what resumes it, with this skill's call in place of `/plan` | The places looked in, and `/ordo-init` | `/ordo-init`, then the invocation again |
 | The configured effort cannot apply | A refusal (Steps 1): under Claude Code, the effort variable check of "Launching an agent" finds the variable set | The variable's value | The variable unset, then a new session |
 | The runner is not known | A refusal (Steps 1): the runner check of "Launching an agent" finds both runners or neither | The two variables the check reads, and how to start the session without the other runner's, as that section says | A session started on one runner, then the invocation again |
@@ -565,12 +595,12 @@ The table holds seven kinds of stop, each for a decision for the user, and five 
 
 - Fixing a defect in what the user asked for is never a stop, whatever the fix makes visible.
 - A stop is booked in the state file's open items the moment it is raised, and under the step's Step 0 in `plan.md`.
-  - Under `self_rule: on`, a stop of a kind that `references/self-rule.md`, "The six kinds left open", does not name, and that is not one of the stops its "The counts" names, is then closed as its "Closing an open item" says.
+  - Under `self_rule: on`, a stop that `references/self-rule.md`, "The six kinds left open", does not leave open, and that is not one of the stops its "The counts" names, is then closed as its "Closing an open item" says.
 - The ledger files of the step's plan that the session wrote are then committed as a resume point, in the form "Resuming, and handing the plan over" states, so the stop survives the session.
 - A ruling that adds or splits a step is booked as the `spec` skill's "Steps / A ruling" says: the new line in the step list ends with `(ruling <name>)`, naming the ruling's line in the Rulings section.
 - A stop is repeated in every report until the user has ruled, or, under `self_rule: on`, until the orchestrator closes it as `references/self-rule.md`, "Closing an open item", says.
-- The stop message is plain text in the report: an open item with its options inside the written rules, the pros and cons of each, and one recommendation with its reasons.
-  - It never goes through a question-box or multiple-choice tool.
+- The stop message of every row but "A stop of `paper` or `grant` that waits" is plain text in the report: an open item with its options inside the written rules, the pros and cons of each, and one recommendation with its reasons.
+  - No stop, that row's included, goes through a question-box or multiple-choice tool.
   - An open item that offers options is raised only when each option costs something the user would weigh.
   - Each option meets every wish the user has stated, and an option that drops one is not offered.
   - Each option states in full every approval it would need later whose content exists when the option is written, such as a change to the configuration or the verification list.
@@ -614,11 +644,12 @@ The table holds seven kinds of stop, each for a decision for the user, and five 
   - a full step gets one brief check (the `spec` skill's "Steps / The brief check" 4), the repair rounds of the round cap, one refutation before the first round and one over each round;
   - a small text step gets one refutation, no brief check and no repair round;
   - each report of a builder, the first one and each round's reply, gets at most one send-back (Steps 6 and 8);
+  - a manuscript or an application step gets at most one further run in place of the send-back, one run per repair round, one run for the small fixes and one conversion run (`references/paper-and-grant-steps.md`, "A run");
   - every step gets two stops before its build (the `spec` skill's "Steps / A stop" 3) and one return out of main (the `land` skill's Steps 6).
 - A step that cannot go on within those counts stops for the user by "Stops", and the loop moves to the next step.
 - After its last round a step lands.
-  - Its small findings, the last review's included, are fixed at landing.
+  - Its small findings, the last review's included, are fixed at landing, and those of a manuscript or an application step by a run before the landing starts (Steps 9).
 - Everything else that the rounds left undone, or that lies outside the step's part, is raised to the user as an open item, by "Stops".
   - It is never sent back to the builder.
   - It goes where "What earns a step of its own" says.
-- Every skill the orchestrator invokes (`/spec`, `/refute`, `/land`, `academic-paper` for manuscript content, `/roadmap` at the closing, `/grill <entry> --self-rule` and `/plan <entry> --self-rule` in next-entry mode, and `/plan`, `/roadmap`, `/ordo-init` or `/grill` run under a quoted ruling) is invoked through the runner every time, after a compaction too, and never carried out from remembered text.
+- Every skill the orchestrator invokes (`/spec`, `/refute`, `/land`, `/paper` for a manuscript step and `/grant` for an application step, `/roadmap` at the closing, `/grill <entry> --self-rule` and `/plan <entry> --self-rule` in next-entry mode, and `/plan`, `/roadmap`, `/ordo-init` or `/grill` run under a quoted ruling) is invoked through the runner every time, after a compaction too, and never carried out from remembered text.

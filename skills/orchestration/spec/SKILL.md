@@ -2,7 +2,7 @@
 name: spec
 description: "Prepare one step of an open plan: refuse a step without its authority ((approved) or (ruling <name>)), check each premise of the step's text against the tree, under libraries: check, look for a library for each capability the step builds, a candidate being the user's choice, or under self-rule the orchestrator's, write the brief (checked premises, fix text, verification list, report shape, pointer to the rules file, cases, libraries checked, paths it writes), compare those paths with the briefs of steps in flight, a shared file judged by the orchestrator, run for a full step the brief check by a fresh read-only agent, create the worktree at main's head, stage the base binaries, and record the dispatch in the state file. A step a red line took back out of main is prepared again, its old work saved as a patch in the ledger and applied in the new worktree. Triggers on: spec <entry> <step>, brief <step>, prepare step <n>, write the brief; and on a ruling typed in reply to a stop (Ruled: ...)."
 metadata:
-  version: "8.1.0"
+  version: "9.0.0"
 ---
 
 # Prepare a step
@@ -39,6 +39,7 @@ Ruled: <the choice>      the reply to a stop, booked as "Steps / A ruling" says;
    - A step is refused when the steps in flight of all open plans already reach that limit ("Stops").
    - A step is in flight from the start of its `/spec`: its dispatch entry at `landing: preparing` counts, as `plan-orchestration`'s "Two steps in flight" says.
    - The count leaves out this step's own entry, which an earlier `/spec` of this step may have left (Steps 1).
+   - The count leaves out a step whose entry says that its run of `paper` or `grant` waits for the user (`run: ... waiting`).
    - A dispatch entry of this step that reads `landing: backed-out` is not a step in flight.
      - The step goes through "Steps / A step taken back out of main", which reads the entry's `base` and `worktree`.
    - The brief of each step in flight in those dispatch blocks, `agents/briefs/<step>.md` beside its own plan's state file, for its "Paths this step writes" (Steps 5).
@@ -72,6 +73,7 @@ Ruled: <the choice>      the reply to a stop, booked as "Steps / A ruling" says;
      - a diagnosis record, with the text the diagnosis wrote in Step 0;
      - the diagnosis agent's numbered item in the Agents section;
      - the verify list it rewrote in the state file, as the compare below says;
+     - what a run of `paper` or `grant` has it write: the answers file, the agents' bullets, the entry's `run` and the report;
      - the brief, the brief-check report, the `preparing` entry and the `plan.md` changes of an interrupted `/spec` of this step that this run takes over ("Steps / A `/spec` taken over");
      - the brief-check report that a wait of this step at Steps 5 left on disk.
    - The brief and the brief-check report of a `/spec` waiting on its brief check are carried as "Steps / The brief check" 1 says.
@@ -96,7 +98,7 @@ Ruled: <the choice>      the reply to a stop, booked as "Steps / A ruling" says;
    - The step's worktree path `<worktree_root>/<slug>-<step>` and its branch `<slug>-<step>` do not exist, `<slug>` being the name of the plan's ledger folder, apart from those of this step's own dispatch entry that reads `landing: backed-out`.
    - A `/spec` taken over after its preparation commit finds the worktree and the branch its interrupted run made, which are no refusal.
    - A path or a branch that exists is the refusal "A worktree or branch that exists" ("Stops"), which names it and writes nothing.
-   - The steps in flight of all open plans, this step's own entry left out, are fewer than the plan configuration's `workers_at_once` ("What it reads" 3).
+   - The steps in flight of all open plans, this step's own entry and each step whose run waits left out, are fewer than the plan configuration's `workers_at_once` ("What it reads" 3).
      - Otherwise the refusal is "A step in flight" ("Stops"), which names them and writes nothing.
    - This step's own dispatch entry at `landing: preparing` belongs to an earlier `/spec` of the step.
      - When its `brief_check` reads `"running: <agent id>"` and the runner still lists that agent, that `/spec` is waiting on its brief check.
@@ -119,8 +121,9 @@ Ruled: <the choice>      the reply to a stop, booked as "Steps / A ruling" says;
      - On a difference, the session rewrites the `verify:` list of the state file to the page's commands, and Steps 4 names the change in the brief under "What is on the tree".
      - The rewritten list is one of the session's own records, so a step that waits at Steps 5 keeps it.
    - Then write this step's dispatch entry into the state file, in the shape the `plan` skill's `templates/orchestrator-state.md` gives, holding `step: <n>` and `landing: preparing`.
-     - With the plan configuration's `workers_at_once` 1, the entry is `dispatch:` followed by its keys.
-     - With the plan configuration's `workers_at_once` above 1, the entry is appended to the list of entries.
+     - When another entry stands in the block, whatever `workers_at_once` is, the entry is appended to the list of entries.
+       - An entry in the one-entry form, `dispatch:` followed by its keys, is first turned into the first item of the list, its keys unchanged.
+     - When no other entry stands there, the entry is the first item of a list with the plan configuration's `workers_at_once` above 1, and `dispatch:` followed by its keys with 1.
      - A `/spec` taken over has its entry already and writes none.
      - The step is in flight from here: the entry counts toward the limit, and the steps that reach their Steps 5 afterwards compare their briefs with this step's once it is written.
    - A stop, a wait at Steps 5 and each refusal after the entry is written remove it: the state file reads back with only this step's entry removed.
@@ -147,6 +150,10 @@ Ruled: <the choice>      the reply to a stop, booked as "Steps / A ruling" says;
    - A step's text that contradicts the part in force of an ADR is a rule clash, a stop ("Stops").
      - The open item names the ADR and quotes the step's words that contradict it.
      - Its options are the step changed to follow the ADR, or a new ADR that supersedes it, as the ADR folder's `README.md` says.
+   - For a step whose deliverable is manuscript or grant-application content, check the call on its line as the `plan-orchestration` skill's `references/paper-and-grant-steps.md`, "The step line and the call", says.
+     - A call that check refuses is the stop "A call that cannot be made" ("Stops").
+   - Then settle the questions the call's mode will ask, as that page's "The questions before the build" says.
+     - The questions it leaves to the user are the stop "The questions of the call" ("Stops").
 3. Look for libraries, as the plan configuration's `libraries` says, before the brief is written.
    - Under `libraries: check`, the session looks for existing libraries for every capability the step builds.
    - A candidate that could replace code the step would write by hand is a stop ("A user-visible choice", "Stops").
@@ -163,7 +170,7 @@ Ruled: <the choice>      the reply to a stop, booked as "Steps / A ruling" says;
    - The first line points at the rules file the configuration names, and at the standards it lists.
    - The line under the title is the size line, written from the step's text before the build.
      - `Size: a small text step: no brief check, one review, no repair round` for a step that is a small text step, as the glossary's entry **small text step** says.
-     - `Size: a full step` for every other step.
+     - `Size: a full step` for every other step, a manuscript and an application step always among them.
      - The glossary is the page `/plan`'s "What it reads" 1 names, read at its path in the configuration block's `standards` list.
      - With no glossary, the entry **small text step** is read from the `ordo-init` skill's `templates/plan-terms.md`, and the brief says under "What is on the tree" that the repository has no glossary.
    - The premises as checked, with the command that checked each.
@@ -173,6 +180,7 @@ Ruled: <the choice>      the reply to a stop, booked as "Steps / A ruling" says;
      - What must hold when the part is done.
      - Each file the part touches, with the constraint it is under.
      - The behaviour the part has.
+   - For a manuscript or an application step, the section "The call" and the input file, as "Steps / The brief of a manuscript or an application step" says.
    - Text is dictated word for word only where the wording itself is the requirement, such as a rule sentence the user ruled.
    - Under "Verify before you report", each check of the configuration block's verify list that covers a file the step changes, then the step's own gate.
      - Each check has the directory it runs from and the output that counts as a pass.
@@ -217,7 +225,7 @@ Ruled: <the choice>      the reply to a stop, booked as "Steps / A ruling" says;
      - Steps 9 writes `shared_paths:` in its dispatch entry, naming each shared file, the other step's plan and step, and why the merge is simple, as `plan-orchestration`'s "Two steps in flight" says.
    - When it is not judged simple, the step waits until the other step lands.
      - This run leaves only the session's own records of Steps 1's list, the report of its brief check among them when one stands, which the next resume point of its plan carries.
-     - The brief is restored to main's copy (`git restore -- <path>`, or deleted when main has none).
+     - The brief is restored to main's copy (`git restore -- <path>`, or deleted when main has none), and so is the input file of a manuscript or an application step.
      - `plan.md` is put back as Steps 1 says.
      - No commit or worktree is made, and this step's dispatch entry is removed (Steps 1).
    - What "Steps / A step taken back out of main" did stays done.
@@ -232,7 +240,7 @@ Ruled: <the choice>      the reply to a stop, booked as "Steps / A ruling" says;
    - Steps 5 is done when every finding of the brief check is closed in the brief and the comparison holds for the paths as they stand, or when the step waits or has stopped.
 6. Make the preparation commit, a resume point ("Rules").
    - A commit made since this run's Steps 2 that changed a file the brief's "What is on the tree" or "Paths this step writes" names has the premises on that file checked again on main's head before this commit, and the brief corrected where they changed.
-   - It holds the brief, the brief check's report of a full step, the patch of a step taken back out of main, and each of the session's own records of this plan (Steps 1).
+   - It holds the brief, the input file of a manuscript or an application step, the brief check's report of a full step, the patch of a step taken back out of main, and each of the session's own records of this plan (Steps 1).
    - It names `plan.md` and the state file only when they differ from main's head ("Steps / The brief check" 1).
    - It holds the choices file `<ledger_root>/choices.md` when this run changed its `Builds on it:` line.
    - The paths are written out in the `git add -- <path> ...` command.
@@ -254,7 +262,9 @@ Ruled: <the choice>      the reply to a stop, booked as "Steps / A ruling" says;
    - Before the dispatch commit, the session adds the section "The patch as applied" to the brief.
      - The section lists the files applied clean and the files left with conflict markers, which the builder finishes from the markers.
      - It lists the files skipped, which the builder rebuilds against main's tree from their part of the patch, named by path.
+     - For a manuscript or an application step, it says which of the brief's two calls the session makes, and the text is put back to main's copy where the patch did not apply clean to it, as the `plan-orchestration` skill's `references/paper-and-grant-steps.md`, "The step prepared again", says.
      - It lists the binary files given the patch's copy, which the builder checks against main's change to them, the commits `git log --oneline <old base>..main -- <path>` lists, the old base being the `base` of the removed entry.
+   - Then, for a manuscript or an application step, copy its input file into the worktree's copy of the ledger when the worktree lacks it.
    - Nothing is committed in the worktree: `/land`'s wip `git add -A` stages the files the builder finishes, so the builder runs no git command that changes state.
    - Then the dependency install the project needs.
 8. Stage the base binaries for the landing's A/B, copied aside from the current build.
@@ -263,17 +273,47 @@ Ruled: <the choice>      the reply to a stop, booked as "Steps / A ruling" says;
 9. Fill this step's dispatch entry in the state file, the one Steps 1 wrote, in place of writing a new one: add executor, worker, launched, report path and `round: 0` beside the `base` that Steps 6 wrote and the `worktree` that Steps 7 wrote, set `brief_check` ("Steps / The brief check"), and set `landing: not-started`.
    - A small text step's `brief_check` reads `none, a small text step`, since no brief-check agent ran.
    - The entry keeps the shape Steps 1 wrote, which the `plan` skill's `templates/orchestrator-state.md` gives.
-   - The executor is the configuration block's default, until the orchestrator chooses for the step.
+   - The executor is `paper` or `grant`, the skill that the call on the step's line names, for a manuscript or an application step.
+     - For any other step it is the configuration block's default, until the orchestrator chooses for the step.
    - A step whose brief shares a file with a step in flight, judged simple to merge at Steps 5, gets `shared_paths:` in its entry.
      - It names each shared file, the other step's plan and step, and why the merge is simple, as `plan-orchestration`'s "Two steps in flight" says.
    - With no shared file the key is left out.
    - The entry is not committed here.
-     - It is committed, in the form Steps 6 states, once the builder's identity is in it: under `agent` right after the launch, and under `inline` and `academic-paper` before the build starts.
+     - It is committed, in the form Steps 6 states, once the builder's identity is in it: under `agent` right after the launch, under `inline` before the build starts, and under `paper` and `grant` before the skill is invoked.
    - For a step whose patch Steps 7 applied, that commit also carries the brief with its section "The patch as applied".
    - Under `plan-orchestration`, its Steps 4 makes that commit under every executor.
-   - Run by hand, the session writes itself as the identity.
+   - Run by hand, the session writes itself as the identity, or the skill's name, `paper` or `grant`, for a manuscript or an application step.
      - It makes that commit before the build starts, in the form Steps 6 states.
    - The worker's identity goes into the block the moment it is known.
+
+### The brief of a manuscript or an application step
+
+A manuscript step is one whose executor is `paper`, and an application step one whose executor is `grant`. Steps 4 writes these into the step's brief, beside what it writes for every step:
+
+1. The section "The call", which holds:
+   - the call exactly as the session makes it, each path in the step's worktree;
+   - each input file the call reads;
+   - each question the mode will ask at "The session's questions", "The intake confirmation", "The intake" or "Which config", with its answer and where the answer comes from;
+   - when the run would replace a text that no run of the step wrote, the user's ruling or the sentence of the step's line that asks for it, quoted, or that nothing asks for it;
+   - the standard `/refute` reads the text against, by its path: the manuscript prose standard, `references/manuscript-prose-standard.md` in the `writing` skill's folder.
+     - For a form field of an application it is the prose standard alone, as the `grant` skill's "Rules" say.
+2. The input file `agents/briefs/<step>-input.md`, beside the brief in the ledger, when a requirement of the brief is not in the user's own input file, or when `plan-orchestration`'s `references/paper-and-grant-steps.md`, "The step line and the call", has a file copied into it.
+   - It has the form the mode reads.
+   - For a call that takes a comments file or an edits file, it holds the user's input word for word first and the added requirements after it, and the call names it in place of the user's file.
+   - In a comments file the added requirements stand under a heading of their own. The heading says that they are requirements of the authors and no referee comments, and that a response letter leaves them out.
+   - In an edits file each added requirement is a line of the form the `paper` skill's Steps, "edit" item 1, reads, with an id no other line has.
+   - For a mode that takes neither, `lit-review`, `outline-only` and `plan` of `paper` among them, the input file is named among the materials the mode takes, in the call or in the answer to the question that asks for them.
+   - A requirement that the mode has no way to take is the stop "A call that cannot be made" ("Stops"), which proposes a call that takes it.
+   - The user's own file is never changed.
+3. Under "Paths this step writes", the files the mode writes and the run folder's parent, `paper-runs/` or `grant-runs/`, at the place the skill gives it.
+   - For an application step with a DOCX, Markdown or PDF file that a later change of the text can leave outdated, `paper-runs/` too, since the conversion run is a run of `paper`.
+   - When that place lies outside the worktree, as for a main `.tex` or an application at the repository root, the path is `paper-runs/` or `grant-runs/` at the worktree's root, where the session moves the folder.
+4. Under "Verify before you report", the character-set check over the text and the run folder, where the verify list holds one.
+5. Under "Cases", cases that the session reads before the call, as cases of a text or judgment step.
+
+- For a step prepared again with its patch, the call that repairs the failure has an input file of its own, as that page's "The step prepared again" says.
+- What this skill and `plan-orchestration` say of the step's uncommitted brief holds for each of these input files too: its refusal at the preflight, its removal at a stop or a wait, its place in the preparation commit and its takeover.
+- The section is done when the brief holds the call with an answer to each question, and each requirement of the brief stands in a file the call reads.
 
 ### A step taken back out of main
 
@@ -289,7 +329,7 @@ A step whose dispatch entry reads `landing: backed-out` has its old worktree and
    - Two diffs that differ are a refusal ("Stops"), and nothing is removed.
    - An empty diff writes no patch.
      - It removes a patch an earlier back-out of the step left there.
-4. Remove the worktree and branches, as the `land` skill's "Removing a step's worktree" says: `git worktree remove --force <worktree>`, then `rm -r` on each `<worktree>-round-<n>` folder beside the worktree, then `git branch -D` for `<branch>` and `<branch>-land`, each only when it exists.
+4. Remove the worktree and branches, as the `land` skill's "Removing a step's worktree" says: `git worktree remove --force <worktree>`, then `rm -r` on each `<worktree>-round-<n>` folder and the `<worktree>-before-run` folder beside the worktree, then `git branch -D` for `<branch>` and `<branch>-land`, each only when it exists.
    - These commands run without asking the user, since the step's work is saved in the checked patch.
    - When the runner refuses one of them, the session gives the user the command to run and waits.
 5. Remove the backed-out entry from the dispatch block.
@@ -297,6 +337,7 @@ A step whose dispatch entry reads `landing: backed-out` has its old worktree and
 6. Go on with the rest of Steps 1, which writes this step's `preparing` entry after the backed-out one was removed.
    - Then go on with Steps 2, which prepares the step as any step, from main's head.
    - Steps 4 writes a new brief over the old one, which stays in git's history, with the failure and the patch.
+     - The brief of a manuscript or an application step gives two calls, as the `plan-orchestration` skill's `references/paper-and-grant-steps.md`, "The step prepared again", says.
    - Steps 6 makes a new preparation commit.
    - Steps 7 makes a new worktree with the patch applied by `git apply --3way`.
    - Steps 9 fills the `preparing` entry that Steps 1 wrote, at `round: 0`, `landing: not-started`.
@@ -334,6 +375,7 @@ A step whose dispatch entry reads `landing: preparing`, other than one whose `/s
 2. No brief, no worktree and no dispatch block exist for the stopped step.
    - The entry Steps 1 wrote is removed before the commit of item 1, the state file reading back with only this step's entry removed and the open item kept.
 3. A step stops at most twice before its build, counted as the open items under its Step 0.
+   - An open item that a run of `paper` or `grant` raised, and an answer to such a stop closed under self-rule, are left out of the count.
    - A run that finds a third choice for the user is the stop "A step that does not converge" ("Stops"): the step is booked under `plan.md`'s "Blocked, and by what" with every choice left.
    - `/spec` refuses the step from then on, until a ruling of the user rewrites, splits or removes it.
 
@@ -353,6 +395,7 @@ A step whose dispatch entry reads `landing: preparing`, other than one whose `/s
    - the open item is closed with the ruling's text and its date;
    - the step's text in `plan.md` is rewritten to what was ruled;
    - a step the ruling adds or splits gets its own line in the step list, ending with `(ruling <name>)`;
+   - the line of such a step, or of one the ruling rewrites, carries its `call:` when the step is for manuscript or application text, as the `plan-orchestration` skill's `references/paper-and-grant-steps.md`, "The step line and the call", says;
    - that step gets its own Step 0, its carried premises with it;
    - a ruling on a part not yet built rewrites that step's line, which then also ends with `(ruling <name>)`, and adds no step;
    - a ruling that removes a step not yet built deletes the step's line, its Step 0 and its line under "Blocked, and by what", and the Rulings line records the removal;
@@ -461,7 +504,7 @@ Steps 5 says when this runs.
 
 ## Stops
 
-The first seven rows are stops, which leave an open item as "Steps / A stop" says. The rest are refusals. A refusal names its cause and leaves nothing beyond what "Steps / A step taken back out of main" has already done, the entry of Steps 1 removed when it was written (Steps 1).
+The first nine rows are stops, which leave an open item as "Steps / A stop" says. The rest are refusals. A refusal names its cause and leaves nothing beyond what "Steps / A step taken back out of main" has already done, the entry of Steps 1 removed when it was written (Steps 1).
 
 | Stop | When | What it shows | What resumes it |
 |---|---|---|---|
@@ -470,6 +513,8 @@ The first seven rows are stops, which leave an open item as "Steps / A stop" say
 | A user-visible choice | The brief would have to choose a public shape, a wire format, a config key or a vocabulary, or, under `libraries: check`, a library could replace code the step would write by hand (Steps 3) | The open item, booked in the open items | A ruling |
 | A brief check finding the brief cannot absorb | A finding of the brief check whose fix would change the part the step builds or make a choice the user would see, or a finding the session cannot close by a change to the brief ("Steps / The brief check") | The open item, booked in the open items, with the report's path | A ruling |
 | A cause not found | A part of the step's text asks for a cause to be found and the diagnosis did not find it, and the step has no other part (Steps 2) | The open item the `diagnose` skill's Steps 15 raised, with the diagnosis record's path | A ruling |
+| A call that cannot be made | The line of a step for manuscript or application text names no call or two, mixes that text with other work or both kinds of text, or names a call that the skill does not take, that cannot take a requirement of the brief, or that reads a file that does not exist, or a file of the manuscript or the application is not committed or has an uncommitted change (Steps 2, "Steps / The brief of a manuscript or an application step") | The open item, booked in the open items, with the split or the corrected call it proposes | A ruling |
+| The questions of the call | With `self_rule: off`, the mode will ask a question that no ruling settles, or the run would replace a text that no run of the step wrote and nothing asks for it; with `self_rule: on`, a question needs a fact that nothing holds (Steps 2) | The open item, booked in the open items, with every such question in one message, each with the answer found or the mode's default | The user's ruling, under `self_rule: on` too |
 | A model other than the configured one | The runner served a brief-check agent or a diagnosis agent started as the effort agent a model that is not the configured one: a different model family, or an older version than the newest the configured alias names in the runner's model list ("Steps / The brief check") | The open item, booked in the open items, with the configured value, the served model and the runner's version | A ruling |
 | A step that does not converge | The step has stopped twice before its build (two open items under its Step 0) and this run finds a third choice for the user ("Steps / A stop" 3) | The open item, booked in the open items, with the two rulings given and every choice left | A ruling that rewrites, splits or removes the step |
 | A repair round as a step | The step's line fixes what a run or a review of another step found and runs that check again (Steps 1) | The step, the step whose finding it fixes, and `plan-orchestration`'s "What earns a step of its own" | The failure raised to the user as an open item on the approach, as `plan-orchestration`'s "What earns a step of its own" says |
@@ -478,7 +523,7 @@ The first seven rows are stops, which leave an open item as "Steps / A stop" say
 | A failed preflight | Not on `main`, something staged, a git operation in progress, an uncommitted change at the brief's path or at the brief check's report path, or one on this plan's `plan.md` or state file that the session did not make (Steps 1) | What it saw | The tree put right, then `/spec` again |
 | A required key missing | A required key is not in the `plan.yaml` found, in the folder the call names or else at the repository root; the refusal names it; a path of that file refused as `/plan`'s Stops row "A path refused" says is refused here too, and that row says what the refusal shows and what resumes it, with this skill's call in place of `/plan` | The key | The key added, then `/spec` again |
 | No ledger folder | No folder under `<ledger_root>/` holds a `plan.md` that opens with `# Plan: <entry>` | A refusal that names `/plan` | `/plan`, then `/spec` |
-| A step in flight | The steps in flight of all open plans, this step's own entry left out, already reach the plan configuration's `workers_at_once` ("What it reads" 3, Steps 1) | The steps in flight, each named with its plan and its `landing` value | A step landed, a red line took its landing back out of main and its dispatch block reads `landing: backed-out` (the `land` skill's Steps 6), or the `/spec` of a step at `landing: preparing` stopped or waited and removed its entry (Steps 1) |
+| A step in flight | The steps in flight of all open plans, this step's own entry and each step whose run waits left out, already reach the plan configuration's `workers_at_once` ("What it reads" 3, Steps 1) | The steps in flight, each named with its plan and its `landing` value | A step landed, a red line took its landing back out of main and its dispatch block reads `landing: backed-out` (the `land` skill's Steps 6), or the `/spec` of a step at `landing: preparing` stopped or waited and removed its entry (Steps 1) |
 | A brief check still running | This step's own dispatch entry reads `landing: preparing`, its `brief_check` reads `"running: <agent id>"`, and the runner still lists that agent (Steps 1) | The step and the agent id | The agent ends: a `/spec` still waiting on it goes on, and with none waiting, as after a compaction, `/spec` again takes the entry over ("Steps / A `/spec` taken over") |
 | A worktree or branch that exists | The step's worktree path `<worktree_root>/<slug>-<step>` or its branch `<slug>-<step>` exists, other than those of this step's own entry that reads `landing: backed-out`, and those the interrupted run of a `/spec` taken over made (Steps 1) | The path or the branch, named | The step that holds it landed, then `/spec` again |
 | No such step | The step is not in `plan.md`'s list (Steps 1) | The list | `/spec` with a step in the list |
