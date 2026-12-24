@@ -56,12 +56,13 @@ dispatch:                    # or the block /spec writes (a list when plan.yaml'
   base: 2f1df9ae
   launched: 2026-12-24
   report: .scratch/33-plans-build-a-manuscript-step-with-paper-and-an-application-step-with-grant/agents/reviews/1a-report.md
+  builder_usage: 152289 tokens, 22 tool uses, 2.1 minutes
   round: 0
   landing: not-started
   brief_check: .scratch/33-plans-build-a-manuscript-step-with-paper-and-an-application-step-with-grant/agents/reviews/1a-brief-check.md (a10a5858b86759ed3, claude-opus-5-6, 232076 tokens, 41 tool uses, 2.9 minutes)
 - step: 2
   landing: preparing
-  brief_check: "running: aa6429eb1f32bd52c"
+  brief_check: .scratch/33-plans-build-a-manuscript-step-with-paper-and-an-application-step-with-grant/agents/reviews/2-brief-check.md (aa6429eb1f32bd52c, claude-opus-5-6, 338805 tokens, 31 tool uses, 3.8 minutes)
 ```
 
 ## Open items (only what the user must rule on: a stop, and a proposal of the recurring-findings pass; repeated verbatim after the position line of the orchestrator's reports and the landing report until ruled or, under `self_rule: on`, until the orchestrator closes it as `plan-orchestration`'s `references/self-rule.md`, "Closing an open item", says)
