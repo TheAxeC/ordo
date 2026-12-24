@@ -100,6 +100,11 @@ These rules hold for each of them:
 - Every input file the session wrote for a run is copied to the same path in the worktree's copy of the ledger before the call, and the call names that copy.
 - The text of the step is changed only by a run, in the worktree and on main. The session and every agent the orchestrator starts leave it as the run wrote it.
 - A run has ended once its last stop is answered, the reply to a closing review included, and its closing message stands in the report ("The report").
+- A run that the user gives up at a stop gets no closing message from the skill. The user's reply and the skill's last output stand in the report in its place.
+- The next run of a step starts only once the run before it has ended.
+- The call of a run comes before its run folder and its entries in the answers file:
+  - The session makes the run folder and writes files into it only after the call.
+  - The session writes an entry in the answers file only for a stop that the run has reached, in this start of the run or in an earlier one.
 
 ### Runs beside other work
 
@@ -212,7 +217,7 @@ The rows follow the table "Stops" of the `paper` skill.
 | A patch that does not apply | The retry, once | When the patch is rejected again | No |
 | The target to settle | The target of the brief | When the brief gives no target the mode supports | No |
 | A converted file to replace | It confirms the replacement of a file that this step's runs wrote | For any other file | No |
-| The reply to the closing review | Every finding but those whose fix changes what a claim says, a result number or what a citation supports, by their numbers | Never; the report names the findings left | Yes |
+| The reply to the closing review | By their numbers, every finding but those whose fix, in whole or in part, changes what a claim says, a result number, what a citation supports, or any text or paragraph break that the brief keeps as it is | Never; the report names the findings left | Yes |
 | The calibration's folder | It cannot meet this stop, since no step's call is the calibration | Never | No |
 | The calibration's pairs | It cannot meet this stop, since no step's call is the calibration | Never | No |
 | A script failed | It puts the cause right from the printed output and makes the call again, once | When the script fails again | No |

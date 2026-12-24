@@ -17,7 +17,7 @@ Last number: C167
   - Recommendation: A, since the brief carries what the user asked for, and the skill's own findings are advice on it.
 
 Taken: A
-Booked: `.scratch/33-plans-build-a-manuscript-step-with-paper-and-an-application-step-with-grant/plan.md:74` (Open item B)
+Booked: `.scratch/33-plans-build-a-manuscript-step-with-paper-and-an-application-step-with-grant/plan.md:75` (Open item B)
 Builds on it: 2a
 
 ## C167. when the next run of a step starts, and what waits for the call of the skill (2026-12-24)
@@ -30,5 +30,5 @@ Builds on it: 2a
   - Recommendation: A.
 
 Taken: A
-Booked: `.scratch/33-plans-build-a-manuscript-step-with-paper-and-an-application-step-with-grant/plan.md:75` (Open item C)
+Booked: `.scratch/33-plans-build-a-manuscript-step-with-paper-and-an-application-step-with-grant/plan.md:76` (Open item C)
 Builds on it: 2a
